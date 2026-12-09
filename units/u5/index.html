@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>P.6 Unit 5 · Caught in the Act</title>
+<style>
+  :root {
+    --ink: #0f172a;
+    --muted: #475569;
+    --paper: #fdfaf3;
+    --card: #ffffff;
+    --blue: #2563eb;
+    --teal: #0d9488;
+    --purple: #7c3aed;
+    --amber: #d97706;
+    --red: #dc2626;
+    --green: #15803d;
+    --navy: #1e293b;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Trebuchet MS", "Segoe UI", "Noto Sans CJK TC", "PingFang TC", sans-serif;
+    background-color: var(--paper);
+    background-image: radial-gradient(#cbd5e1 1.1px, transparent 1.1px);
+    background-size: 22px 22px;
+    color: var(--ink);
+    font-size: 21px;
+    line-height: 1.55;
+  }
+  header {
+    background: linear-gradient(135deg, #1e293b 0%, #1d4ed8 60%, #0d9488 100%);
+    color: #ffffff;
+    padding: 30px 24px 26px;
+    border-bottom: 4px solid #0f172a;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
+  .kicker { font-size: 16px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; opacity: .9; }
+  h1 { margin: 6px 0 4px; font-size: clamp(32px, 4.5vw, 44px); line-height: 1.15; }
+  .sub { font-size: 19px; opacity: .94; margin: 0; }
+  .sticky-nav {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(253, 250, 243, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 2.5px solid #cbd5e1;
+    padding: 10px 0;
+  }
+  .nav-inner { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pill {
+    text-decoration: none; color: var(--ink); background: #fff;
+    border: 2px solid var(--ink); border-radius: 999px;
+    padding: 5px 14px; font-size: 16px; font-weight: 800;
+    box-shadow: 2px 2px 0 var(--ink); transition: transform .12s ease, background .12s ease;
+  }
+  .pill:hover { transform: translateY(-2px); background: #fef08a; }
+  main { padding: 26px 0 60px; }
+  .card {
+    background: var(--card); border: 2px solid #cbd5e1;
+    border-left: 9px solid var(--blue); border-radius: 20px;
+    padding: 24px 26px; margin-bottom: 26px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, .06);
+    scroll-margin-top: 76px;
+  }
+  .card.teal { border-left-color: var(--teal); }
+  .card.purple { border-left-color: var(--purple); }
+  .card.amber { border-left-color: var(--amber); }
+  .card.red { border-left-color: var(--red); }
+  .card.navy { border-left-color: var(--navy); }
+  .badge {
+    display: inline-block; color: #fff; background: var(--blue);
+    font-size: 14px; font-weight: 900; letter-spacing: .04em;
+    padding: 4px 13px; border-radius: 999px; margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .badge.teal { background: var(--teal); }
+  .badge.purple { background: var(--purple); }
+  .badge.amber { background: var(--amber); }
+  .badge.red { background: var(--red); }
+  .badge.navy { background: var(--navy); }
+  h2 { margin: 2px 0 12px; font-size: 30px; line-height: 1.25; }
+  .zh { color: var(--muted); font-size: 19px; margin: 4px 0 14px; }
+
+  /* Vocab grid */
+  .vocab-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+  .vgroup {
+    border: 2px solid #e2e8f0; border-radius: 16px; padding: 16px 18px; background: #f8fafc;
+  }
+  .vgroup h3 { margin: 0 0 10px; font-size: 21px; display: flex; justify-content: space-between; align-items: center; }
+  .chip-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .vchip {
+    background: #fff; border: 2px solid #0f172a; border-radius: 12px;
+    padding: 6px 12px; font-size: 19px; font-weight: 800; cursor: pointer;
+    box-shadow: 2px 2px 0 #0f172a; transition: background .12s;
+  }
+  .vchip:hover { background: #fef08a; }
+  .vchip .mini-zh { display: block; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .prep-tag { font-size: 13px; font-weight: 900; padding: 3px 10px; border-radius: 999px; color: #fff; }
+
+  /* Plural -s table & sorter */
+  table.clean { width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: 20px; }
+  table.clean th, table.clean td { border: 2px solid #cbd5e1; padding: 10px 14px; text-align: left; }
+  table.clean th { background: #f1f5f9; font-weight: 900; }
+  .sorter-box { background: #f8fafc; border: 2px dashed #94a3b8; border-radius: 16px; padding: 16px 18px; margin-top: 12px; }
+  .sorter-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; }
+  .word-pill { font-size: 24px; font-weight: 900; padding: 6px 18px; border-radius: 12px; background: #fff; border: 2.5px solid #0f172a; }
+  .btn {
+    font-family: inherit; font-size: 18px; font-weight: 900; cursor: pointer;
+    border: 2.5px solid #0f172a; border-radius: 12px; padding: 8px 18px;
+    background: #fff; color: #0f172a; box-shadow: 3px 3px 0 #0f172a;
+    transition: transform .1s, background .12s;
+  }
+  .btn:hover { background: #fef08a; transform: translateY(-1px); }
+  .btn.primary { background: #2563eb; color: #fff; }
+  .btn.primary:hover { background: #1d4ed8; }
+  .btn.teal { background: #0d9488; color: #fff; }
+  .btn.purple { background: #7c3aed; color: #fff; }
+  .btn.selected { background: #fde047; }
+  .feedback { margin-top: 10px; font-size: 19px; font-weight: 800; padding: 10px 14px; border-radius: 12px; display: none; }
+  .feedback.ok { display: block; background: #dcfce7; color: #166534; border: 2px solid #86efac; }
+  .feedback.no { display: block; background: #fee2e2; color: #991b1b; border: 2px solid #fca5a5; }
+
+  /* Pattern & Adjective callout boxes */
+  .ext-subhead {
+    font-size: 15px; font-weight: 900; text-transform: uppercase; letter-spacing: .05em;
+    color: #475569; margin: 12px 0 6px;
+  }
+  .ext-subhead:first-of-type { margin-top: 2px; }
+  .tip-strip {
+    background: #eff6ff; border: 2px solid #93c5fd; border-radius: 14px;
+    padding: 12px 16px; margin-top: 14px; font-size: 19px;
+  }
+  .pill.game-link {
+    background: #1e293b; color: #fde047; border-color: #0f172a;
+  }
+  .pill.game-link:hover { background: #334155; color: #fff; }
+
+  /* Grammar Formulas */
+  .formula {
+    background: #f1f5f9; border: 2px solid #cbd5e1; border-radius: 14px;
+    padding: 14px 18px; font-size: 25px; font-weight: 900; margin: 10px 0 12px;
+  }
+  .hl-in { background: #dbeafe; color: #1d4ed8; padding: 2px 8px; border-radius: 8px; }
+  .hl-with { background: #ccfbf1; color: #0f766e; padding: 2px 8px; border-radius: 8px; }
+  .hl-who { background: #ede9fe; color: #6d28d9; padding: 2px 8px; border-radius: 8px; }
+  .hl-bad { background: #fee2e2; color: #b91c1c; padding: 2px 8px; border-radius: 8px; text-decoration: line-through; }
+  .ex-ok { font-size: 23px; font-weight: 800; color: var(--green); margin: 8px 0; }
+  details.trap {
+    background: #fef2f2; border: 2px solid #fecaca; border-radius: 14px;
+    padding: 12px 16px; margin-top: 12px; color: #991b1b; font-size: 20px;
+  }
+  details.trap summary { cursor: pointer; font-weight: 900; }
+
+  /* Quiz Items */
+  .q-card {
+    background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 16px;
+    padding: 18px 20px; margin-bottom: 16px;
+  }
+  .q-stem { font-size: 23px; font-weight: 800; margin-bottom: 10px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 10px; }
+  .tile-zone {
+    min-height: 54px; background: #fff; border: 2.5px dashed #64748b; border-radius: 12px;
+    padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px;
+  }
+  .tile-bank { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .tile {
+    background: #fff; border: 2px solid #0f172a; border-radius: 10px;
+    padding: 6px 14px; font-size: 20px; font-weight: 800; cursor: pointer;
+    box-shadow: 2px 2px 0 #0f172a;
+  }
+  .tile.used { opacity: .35; pointer-events: none; }
+  .chk-list { list-style: none; padding: 0; margin: 10px 0 0; }
+  .chk-list li { margin: 8px 0; font-size: 20px; display: flex; align-items: center; gap: 10px; }
+  .chk-list input { width: 22px; height: 22px; accent-color: var(--teal); cursor: pointer; }
+  .score-bar { font-size: 20px; font-weight: 900; color: var(--navy); background: #fef08a; border: 2px solid #0f172a; border-radius: 12px; padding: 8px 16px; display: inline-block; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">P.6 English · Head Start 6A · pp. 46–55</div>
+    <h1>Unit 5 · Caught in the Act</h1>
+    <p class="sub">Clothing, Accessories &amp; Special Features · Extension Word Bank · Plural -s · in / with / who</p>
+  </div>
+</header>
+
+<nav class="sticky-nav">
+  <div class="wrap nav-inner">
+    <a class="pill" href="#vocab">1. Core Vocab</a>
+    <a class="pill" href="#extension">2. Extension Bank</a>
+    <a class="pill" href="#phonics">3. Plural -s</a>
+    <a class="pill" href="#in-with">4. in vs with</a>
+    <a class="pill" href="#who">5. Relative 'who'</a>
+    <a class="pill" href="#practice">6. Practice</a>
+    <a class="pill" href="#task">7. Storytelling</a>
+    <a class="pill game-link" href="P6_U5_Game1_999_Eyewitness_CCTV.html">📹 Game 1: CCTV</a>
+    <a class="pill game-link" href="P6_U5_Game2_Guess_Who_Chester_Town.html">🕵️ Game 2: Guess Who?</a>
+    <a class="pill" href="P6_U5_Vocabulary_and_Extension.pptx" download>📊 Vocab PPT</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- 1. VOCABULARY -->
+  <section id="vocab" class="card">
+    <span class="badge">Stage 1 · Book p. 47 · WB p. 22</span>
+    <h2>Target Vocabulary (Tap any word to hear it)</h2>
+    <p class="zh">記住分類已經等於記住一半文法：服裝用 <strong>in</strong>；配飾同外貌特徵用 <strong>with</strong>！</p>
+    <div class="vocab-groups">
+      <div class="vgroup">
+        <h3>Clothing Items <span class="prep-tag" style="background:var(--blue)">Use IN</span></h3>
+        <div class="chip-list">
+          <button class="vchip" onclick="speak('suits')">suits <span class="mini-zh">西裝／套裝</span></button>
+          <button class="vchip" onclick="speak('gloves')">gloves <span class="mini-zh">手套</span></button>
+          <button class="vchip" onclick="speak('sandals')">sandals <span class="mini-zh">涼鞋</span></button>
+          <button class="vchip" onclick="speak('a dress')">a dress <span class="mini-zh">連身裙</span></button>
+          <button class="vchip" onclick="speak('a school uniform')">a school uniform <span class="mini-zh">校服</span></button>
+        </div>
+      </div>
+      <div class="vgroup">
+        <h3>Accessories <span class="prep-tag" style="background:var(--teal)">Use WITH</span></h3>
+        <div class="chip-list">
+          <button class="vchip" onclick="speak('a handbag')">a handbag <span class="mini-zh">手袋</span></button>
+          <button class="vchip" onclick="speak('a necklace')">a necklace <span class="mini-zh">頸鏈</span></button>
+          <button class="vchip" onclick="speak('earrings')">earrings <span class="mini-zh">耳環</span></button>
+          <button class="vchip" onclick="speak('glasses')">glasses <span class="mini-zh">眼鏡</span></button>
+          <button class="vchip" onclick="speak('sunglasses')">sunglasses <span class="mini-zh">太陽眼鏡</span></button>
+        </div>
+      </div>
+      <div class="vgroup">
+        <h3>Special Features <span class="prep-tag" style="background:var(--purple)">Use WITH</span></h3>
+        <div class="chip-list">
+          <button class="vchip" onclick="speak('a beard')">a beard <span class="mini-zh">下巴鬍鬚</span></button>
+          <button class="vchip" onclick="speak('a moustache')">a moustache <span class="mini-zh">上唇八字鬚</span></button>
+          <button class="vchip" onclick="speak('curly hair')">curly hair <span class="mini-zh">捲髮</span></button>
+          <button class="vchip" onclick="speak('straight hair')">straight hair <span class="mini-zh">直髮</span></button>
+          <button class="vchip" onclick="speak('a ponytail')">a ponytail <span class="mini-zh">馬尾</span></button>
+          <button class="vchip" onclick="speak('bald')">bald <span class="mini-zh">光頭 (WB)</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. EXTENSION VOCABULARY BANK -->
+  <section id="extension" class="card navy">
+    <span class="badge navy">Extension Word Bank · Enrich Your Descriptions</span>
+    <h2>More Clothing, Accessories &amp; Special Features (Tap to hear)</h2>
+    <p class="zh">寫作同口試描述人物時，加入更仔細嘅衣著款式、隨身物品同面部特徵，句子會即刻豐富好多！</p>
+
+    <div class="vocab-groups">
+      <!-- Extension Clothing -> IN -->
+      <div class="vgroup">
+        <h3>More Clothing &amp; Footwear <span class="prep-tag" style="background:var(--blue)">Use IN</span></h3>
+        <div class="ext-subhead">Tops &amp; Outerwear</div>
+        <div class="chip-list">
+          <button class="vchip" onclick="speak('a hoodie')">a hoodie <span class="mini-zh">連帽衛衣</span></button>
+          <button class="vchip" onclick="speak('a cardigan')">a cardigan <span class="mini-zh">開胸冷衫</span></button>
+          <button class="vchip" onclick="speak('a waistcoat')">a waistcoat <span class="mini-zh">背心外套</span></button>
+          <button class="vchip" onclick="speak('a leather jacket')">a leather jacket <span class="mini-zh">皮褸</span></button>
+          <button class="vchip" onclick="speak('a raincoat')">a raincoat <span class="mini-zh">雨衣</span></button>
+          <button class="vchip" onclick="speak('a tracksuit')">a tracksuit <span class="mini-zh">運動套裝</span></button>
+          <button class="vchip" onclick="speak('a checked shirt')">a checked shirt <span class="mini-zh">格仔恤衫</span></button>
+          <button class="vchip" onclick="speak('a striped polo shirt')">a striped polo shirt <span class="mini-zh">間條有領衫</span></button>
+        </div>
+        <div class="ext-subhead">Bottoms &amp; Footwear</div>
+        <div class="chip-list">
+          <button class="vchip" onclick="speak('denim jeans')">denim jeans <span class="mini-zh">牛仔褲</span></button>
+          <button class="vchip" onclick="speak('trainers')">trainers <span class="mini-zh">運動波鞋</span></button>
+          <button class="vchip" onclick="speak('leather boots')">leather boots <span class="mini-zh">皮靴</span></button>
+          <button class="vchip" onclick="speak('high heels')">high heels <span class="mini-zh">高跟鞋</span></button>
+          <button class="vchip" onclick="speak('slippers')">slippers <span class="mini-zh">拖鞋</span></button>
+        </div>
+      </div>
+
+      <!-- Extension Accessories -> WITH -->
+      <div class="vgroup">
+        <h3>More Accessories &amp; Items <span class="prep-tag" style="background:var(--teal)">Use WITH</span></h3>
+        <div class="ext-subhead">Jewellery &amp; Wearables</div>
+        <div class="chip-list">
+          <button class="vchip" onclick="speak('a bracelet')">a bracelet <span class="mini-zh">手鏈／手鈪</span></button>
+          <button class="vchip" onclick="speak('a smartwatch')">a smartwatch <span class="mini-zh">智能手錶</span></button>
+          <button class="vchip" onclick="speak('a silver ring')">a silver ring <span class="mini-zh">銀戒指</span></button>
+          <button class="vchip" onclick="speak('a brooch')">a brooch <span class="mini-zh">胸針</span></button>
+          <button class="vchip" onclick="speak('headphones')">headphones <span class="mini-zh">頭戴式耳機</span></button>
+          <button class="vchip" onclick="speak('a name badge')">a name badge <span class="mini-zh">名牌</span></button>
+        </div>
+        <div class="ext-subhead">Bags &amp; Carried Items</div>
+        <div class="chip-list">
+          <button class="vchip" onclick="speak('a backpack')">a backpack <span class="mini-zh">背囊</span></button>
+          <button class="vchip" onclick="speak('a briefcase')">a briefcase <span class="mini-zh">公事包</span></button>
+          <button class="vchip" onclick="speak('a wallet')">a wallet <span class="mini-zh">銀包</span></button>
+          <button class="vchip" onclick="speak('a walking stick')">a walking stick <span class="mini-zh">拐杖</span></button>
+          <button class="vchip" onclick="speak('an umbrella')">an umbrella <span class="mini-zh">雨傘</span></button>
+        </div>
+      </div>
+
+      <!-- Extension Special Features -> WITH -->
+      <div class="vgroup">
+        <h3>More Special Features <span class="prep-tag" style="background:var(--purple)">Use WITH</span></h3>
+        <div class="ext-subhead">Hairstyles</div>
+        <div class="chip-list">
+          <button class="vchip" onclick="speak('wavy hair')">wavy hair <span class="mini-zh">波浪微捲髮</span></button>
+          <button class="vchip" onclick="speak('spiky hair')">spiky hair <span class="mini-zh">刺蝟短髮</span></button>
+          <button class="vchip" onclick="speak('plaits')">plaits / braids <span class="mini-zh">孖辮／麻花辮</span></button>
+          <button class="vchip" onclick="speak('a bun')">a bun <span class="mini-zh">髮髻／丸子頭</span></button>
+          <button class="vchip" onclick="speak('a fringe')">a fringe <span class="mini-zh">瀏海</span></button>
+          <button class="vchip" onclick="speak('shoulder-length hair')">shoulder-length hair <span class="mini-zh">及肩髮</span></button>
+        </div>
+        <div class="ext-subhead">Facial Details</div>
+        <div class="chip-list">
+          <button class="vchip" onclick="speak('dimples')">dimples <span class="mini-zh">酒窩</span></button>
+          <button class="vchip" onclick="speak('freckles')">freckles <span class="mini-zh">雀斑</span></button>
+          <button class="vchip" onclick="speak('a mole')">a mole <span class="mini-zh">癦／痣</span></button>
+          <button class="vchip" onclick="speak('a scar')">a scar <span class="mini-zh">疤痕</span></button>
+          <button class="vchip" onclick="speak('bushy eyebrows')">bushy eyebrows <span class="mini-zh">濃眉</span></button>
+          <button class="vchip" onclick="speak('braces')">braces <span class="mini-zh">牙箍</span></button>
+          <button class="vchip" onclick="speak('wrinkles')">wrinkles <span class="mini-zh">皺紋</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip-strip">
+      <strong>🎨 Pattern Adjectives before Clothing:</strong>
+      <button class="vchip" style="font-size:16px;padding:3px 10px;margin:0 3px" onclick="speak('striped')">striped 間條</button>
+      <button class="vchip" style="font-size:16px;padding:3px 10px;margin:0 3px" onclick="speak('checked')">checked 格仔</button>
+      <button class="vchip" style="font-size:16px;padding:3px 10px;margin:0 3px" onclick="speak('spotted')">spotted 波點</button>
+      <button class="vchip" style="font-size:16px;padding:3px 10px;margin:0 3px" onclick="speak('floral')">floral 碎花</button>
+      <div style="margin-top:8px;color:#1e293b">
+        e.g. <em>The suspect is the man <span class="hl-in">in</span> the checked shirt and leather boots, <span class="hl-with">with</span> bushy eyebrows, a scar and a black briefcase.</em>
+      </div>
+    </div>
+
+    <details class="trap">
+      <summary>Watch Out · Adjective vs Noun Feature (bald / slim / tall 唔可以配 with!)</summary>
+      <p style="margin:8px 0 0">
+        <strong>bald</strong>（光頭）、<strong>tall</strong>（高）、<strong>slim</strong>（瘦削）、<strong>chubby</strong>（微胖）係<strong>形容詞（Adjectives）</strong>，唔係名詞：<br>
+        ✗ the man <span class="hl-bad">with bald</span> &nbsp;→&nbsp; ✓ the <strong>bald</strong> man &nbsp;/&nbsp; ✓ the man <span class="hl-who">who is</span> <strong>bald</strong><br>
+        ✓ 名詞特徵（<em>freckles, dimples, plaits, braces, a scar</em>）先至用 <span class="hl-with">with</span>：<em>the girl <strong>with</strong> plaits and freckles</em>
+      </p>
+    </details>
+
+    <div class="sorter-box">
+      <strong>Extension Quick Drill · Choose <span class="hl-in">in</span>, <span class="hl-with">with</span>, or <span class="hl-who">who is</span>:</strong>
+      <div class="sorter-row">
+        <span>The witness is the person</span>
+        <span class="word-pill" id="ext-word">a yellow raincoat</span>
+        <button class="btn" onclick="speak(document.getElementById('ext-word').textContent)">🔊 Hear</button>
+        <button class="btn" onclick="checkExt('in')">in</button>
+        <button class="btn" onclick="checkExt('with')">with</button>
+        <button class="btn" onclick="checkExt('who is')">who is</button>
+        <button class="btn primary" onclick="nextExt()">Next →</button>
+      </div>
+      <div id="ext-fb" class="feedback"></div>
+    </div>
+  </section>
+
+  <!-- 3. PHONICS -->
+  <section id="phonics" class="card amber">
+    <span class="badge amber">Pronunciation · Book p. 47</span>
+    <h2>Plural '-s' Endings: /s/, /z/ and /ɪz/</h2>
+    <table class="clean">
+      <thead>
+        <tr><th>Sound</th><th>Words ending in ...</th><th>Examples (Tap in Vocab above)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>/s/</strong></td><td>p, t, k, f, th sounds (no throat vibration)</td><td>caps, socks, suits, T-shirts, boots, jackets</td></tr>
+        <tr><td><strong>/z/</strong></td><td>b, d, g, l, r, w, m, n, v, y sounds (voiced)</td><td>gloves, handbags, sandals, jeans, trainers, freckles</td></tr>
+        <tr><td><strong>/ɪz/</strong></td><td>s, z, ce, ch, sh, dge sounds (+ extra syllable!)</td><td>glasses, necklaces, watches, dresses, braces, briefcases</td></tr>
+      </tbody>
+    </table>
+    <div class="sorter-box">
+      <strong>Quick Check · Pick the plural '-s' sound:</strong>
+      <div class="sorter-row">
+        <span class="word-pill" id="ps-word">jeans</span>
+        <button class="btn" onclick="speak(document.getElementById('ps-word').textContent)">🔊 Hear</button>
+        <button class="btn" onclick="checkPS('s')">/s/</button>
+        <button class="btn" onclick="checkPS('z')">/z/</button>
+        <button class="btn" onclick="checkPS('iz')">/ɪz/</button>
+        <button class="btn primary" onclick="nextPS()">Next Word →</button>
+      </div>
+      <div id="ps-fb" class="feedback"></div>
+    </div>
+  </section>
+
+  <!-- 4. GRAMMAR: IN vs WITH -->
+  <section id="in-with" class="card teal">
+    <span class="badge teal">Grammar (1) · Book p. 51 · WB p. 23 · GB pp. 22–23</span>
+    <h2>Describing People: <span class="hl-in">in</span> vs <span class="hl-with">with</span></h2>
+    <div class="formula">
+      Who's the man / woman <span class="hl-in">in</span> the + [clothing]?<br>
+      Who's the man / woman <span class="hl-with">with</span> the + [feature / accessory]?
+    </div>
+    <p class="zh"><strong>in</strong> = 着喺身嘅衫褲鞋襪手套；<strong>with</strong> = 外貌特徵（鬍鬚、頭髮）或者配飾（眼鏡、手袋、耳環）。指定某個人時前面記得加 <strong>the</strong>！</p>
+    <div class="ex-ok">✓ The woman <span class="hl-in">in</span> the blue suit is Detective Mel.</div>
+    <div class="ex-ok">✓ The man <span class="hl-with">with</span> the white beard is Mr Cole.</div>
+    <div class="ex-ok">✓ The boy <span class="hl-with">with</span> the glasses is Charlie.</div>
+    <details class="trap">
+      <summary>Common Exam Trap (Tap after thinking 諗完先撳)</summary>
+      <p style="margin:8px 0 0">
+        ✗ The boy <span class="hl-bad">in</span> the glasses is Charlie. → Glasses &amp; sunglasses are <strong>accessories</strong>, so use <strong>with</strong>!<br>
+        ✗ The man <span class="hl-bad">with</span> the sandals is Mr Smith. → Sandals &amp; gloves are <strong>clothing items</strong>, so use <strong>in</strong>!
+      </p>
+    </details>
+  </section>
+
+  <!-- 5. GRAMMAR: WHO -->
+  <section id="who" class="card purple">
+    <span class="badge purple">Grammar (2) · Book p. 52 · WB pp. 24–25 · GB pp. 24–25</span>
+    <h2>Adding Details About People: <span class="hl-who">who</span></h2>
+    <div class="formula">
+      Name + is + the man / woman / boy / girl + <span class="hl-who">who</span> + verb ...
+    </div>
+    <p class="zh">用 <strong>who</strong> 將兩句介紹同一個人嘅句子合併：<strong>刪走第二句嘅 He / She / They</strong>，直接換做 <strong>who</strong>！</p>
+    <div class="ex-ok">✓ Miss Lee is the woman <span class="hl-who">who</span> is singing.</div>
+    <div class="ex-ok">✓ Crystal was a young girl <span class="hl-who">who</span> lived next door to the Campbells.</div>
+    <details class="trap">
+      <summary>Common Exam Traps (Tap after thinking 諗完先撳)</summary>
+      <p style="margin:8px 0 0">
+        1. <strong>Double Subject:</strong> ✗ Mr Smith is the man <span class="hl-bad">who he</span> is playing the guitar. → Drop <strong>he</strong>!<br>
+        2. <strong>Missing 'be' verb:</strong> ✗ Susan is the girl <span class="hl-bad">who eating</span> a cupcake. → Keep <strong>is eating</strong>!
+      </p>
+    </details>
+  </section>
+
+  <!-- 6. INTERACTIVE PRACTICE -->
+  <section id="practice" class="card red">
+    <span class="badge red">Practice · Try Before Checking</span>
+    <h2>Detective Grammar Challenge</h2>
+    <div class="score-bar" id="score-bar">Solved: 0 / 5</div>
+
+    <!-- Q1 -->
+    <div class="q-card" data-q="1">
+      <div class="q-stem">1. Detective Mel is the tall woman ______ the blue suit.</div>
+      <div class="opts">
+        <button class="btn" onclick="checkMCQ(1,'in','in','Suit is a clothing item, so use IN.')">in</button>
+        <button class="btn" onclick="checkMCQ(1,'with','in','Suit is clothing, not a feature or accessory — try IN!')">with</button>
+        <button class="btn" onclick="checkMCQ(1,'who','in','WHO needs a verb right after it (e.g. who is wearing).')">who</button>
+      </div>
+      <div class="feedback" id="fb-1"></div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="q-card" data-q="2">
+      <div class="q-stem">2. Who is the lady ______ the curly hair and the purple handbag?</div>
+      <div class="opts">
+        <button class="btn" onclick="checkMCQ(2,'in','with','Curly hair is a feature and handbag is an accessory — do not use IN!')">in</button>
+        <button class="btn" onclick="checkMCQ(2,'with','with','Spot on! Features and accessories both take WITH.')">with</button>
+        <button class="btn" onclick="checkMCQ(2,'who','with','There is no verb after the blank, so WHO does not fit.')">who</button>
+      </div>
+      <div class="feedback" id="fb-2"></div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="q-card" data-q="3">
+      <div class="q-stem">3. Spot the ONE wrong part! Tap the mistake:</div>
+      <div class="opts">
+        <button class="btn" onclick="checkSpot(3,0,2,'Miss Jones is fine! Look at the middle of the sentence.')">Miss Jones</button>
+        <button class="btn" onclick="checkSpot(3,1,2,'is the woman is correct! Check what comes right after it.')">is the woman</button>
+        <button class="btn" onclick="checkSpot(3,2,2,'Correct! Drop the extra pronoun: Miss Jones is the woman WHO is dancing.')">who she</button>
+        <button class="btn" onclick="checkSpot(3,3,2,'is dancing is correct present continuous!')">is dancing.</button>
+      </div>
+      <div class="feedback" id="fb-3"></div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="q-card" data-q="4">
+      <div class="q-stem">4. Spot the ONE wrong part! Tap the mistake:</div>
+      <div class="opts">
+        <button class="btn" onclick="checkSpot(4,0,1,'The boy is fine! Look at the preposition next.')">The boy</button>
+        <button class="btn" onclick="checkSpot(4,1,1,'Correct! Glasses are an accessory -> The boy WITH the glasses is Charlie.')">in the glasses</button>
+        <button class="btn" onclick="checkSpot(4,2,1,'is Charlie is correct!')">is Charlie</button>
+        <button class="btn" onclick="checkSpot(4,3,1,'from Chester Town is fine!')">from Chester Town.</button>
+      </div>
+      <div class="feedback" id="fb-4"></div>
+    </div>
+
+    <!-- Q5: Tile Builder -->
+    <div class="q-card" data-q="5">
+      <div class="q-stem">5. Build the sentence using 'who' (1 tile is a trap!):<br><small style="color:var(--muted)">Prompt: Susan is the girl. She is eating a cupcake.</small></div>
+      <div class="tile-zone" id="build-zone"><span style="color:#94a3b8;font-size:18px">Tap tiles below in order...</span></div>
+      <div class="tile-bank" id="build-bank"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn primary" onclick="checkBuild()">Check Sentence</button>
+        <button class="btn" onclick="resetBuild()">Reset</button>
+      </div>
+      <div class="feedback" id="fb-5"></div>
+    </div>
+  </section>
+
+  <!-- 7. STORYTELLING TASK -->
+  <section id="task" class="card">
+    <span class="badge">Final Task · Book pp. 54–55</span>
+    <h2>Smartphone Theft Storytelling Checklist</h2>
+    <p class="zh">講故事前先寫點列式筆記（Point form + 關鍵字 + 簡寫例如 <code>Det M</code> + 符號 <code>→</code>），唔好寫完整句子！</p>
+    <ul class="chk-list">
+      <li><input type="checkbox"> <span>Set the scene: <strong>3:00 p.m., outside Rose Restaurant</strong> (a man took the woman's smartphone).</span></li>
+      <li><input type="checkbox"> <span>Describe the thief using <strong>in</strong> &amp; <strong>with</strong>: <em>the man in the white T-shirt, jeans and sandals, with sunglasses</em>.</span></li>
+      <li><input type="checkbox"> <span>Use sequence words: <strong>then · next · after that · in the end</strong>.</span></li>
+      <li><input type="checkbox"> <span>Invent a clever Picture 6 ending (e.g. Detective Mel rang the woman's phone number and heard it ring!).</span></li>
+      <li><input type="checkbox"> <span>Make eye contact, stand tall, and pronounce plural <strong>-s</strong> &amp; past <strong>-ed</strong> endings clearly.</span></li>
+    </ul>
+  </section>
+
+</main>
+
+<script>
+  function speak(text) {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-GB';
+    u.rate = 0.92;
+    window.speechSynthesis.speak(u);
+  }
+
+  // Extension Quick Drill
+  const extItems = [
+    { w: 'a yellow raincoat', ans: 'in', why: 'A raincoat is outerwear/clothing worn -> in a yellow raincoat.' },
+    { w: 'freckles and dimples', ans: 'with', why: 'Freckles and dimples are facial features -> with freckles and dimples.' },
+    { w: 'a leather briefcase', ans: 'with', why: 'A briefcase is a carried accessory -> with a leather briefcase.' },
+    { w: 'white trainers', ans: 'in', why: 'Trainers are footwear worn on the feet -> in white trainers.' },
+    { w: 'two neat plaits', ans: 'with', why: 'Plaits (braids) are a hairstyle feature -> with two neat plaits.' },
+    { w: 'bald and tall', ans: 'who is', why: 'Bald and tall are adjectives, not nouns -> who is bald and tall!' },
+    { w: 'a striped hoodie', ans: 'in', why: 'A hoodie is a clothing item -> in a striped hoodie.' },
+    { w: 'braces and a smartwatch', ans: 'with', why: 'Features (braces) and accessories (smartwatch) take WITH.' },
+    { w: 'a checked waistcoat', ans: 'in', why: 'A waistcoat is clothing worn on the body -> in a checked waistcoat.' },
+    { w: 'bushy eyebrows and a scar', ans: 'with', why: 'Facial features take WITH -> with bushy eyebrows and a scar.' }
+  ];
+  let extIdx = 0;
+  function checkExt(pick) {
+    const cur = extItems[extIdx];
+    const fb = document.getElementById('ext-fb');
+    if (pick === cur.ans) {
+      fb.className = 'feedback ok';
+      fb.textContent = '✓ Spot on! ' + cur.why;
+    } else {
+      fb.className = 'feedback no';
+      fb.textContent = '✗ Not "' + pick + '"! Hint: ' + cur.why;
+    }
+  }
+  function nextExt() {
+    extIdx = (extIdx + 1) % extItems.length;
+    document.getElementById('ext-word').textContent = extItems[extIdx].w;
+    const fb = document.getElementById('ext-fb');
+    fb.className = 'feedback';
+    fb.textContent = '';
+  }
+
+  // Plural -s sorter
+  const psItems = [
+    { w: 'jeans', ans: 'z', why: 'jeans ends in voiced /n/ -> /z/' },
+    { w: 'dresses', ans: 'iz', why: 'dress ends in /s/ -> adds extra syllable /ɪz/' },
+    { w: 'T-shirts', ans: 's', why: 'T-shirt ends in voiceless /t/ -> /s/' },
+    { w: 'sunglasses', ans: 'iz', why: 'sunglass ends in /s/ -> /ɪz/' },
+    { w: 'gloves', ans: 'z', why: 'glove ends in voiced /v/ -> /z/' },
+    { w: 'suits', ans: 's', why: 'suit ends in voiceless /t/ -> /s/' },
+    { w: 'braces', ans: 'iz', why: 'brace ends in /s/ sound -> /ɪz/' },
+    { w: 'boots', ans: 's', why: 'boot ends in voiceless /t/ -> /s/' },
+    { w: 'trainers', ans: 'z', why: 'trainer ends in voiced vowel/r sound -> /z/' },
+    { w: 'necklaces', ans: 'iz', why: 'necklace ends in /s/ sound -> /ɪz/' },
+    { w: 'sandals', ans: 'z', why: 'sandal ends in voiced /l/ -> /z/' }
+  ];
+  let psIdx = 0;
+  function checkPS(pick) {
+    const cur = psItems[psIdx];
+    const fb = document.getElementById('ps-fb');
+    if (pick === cur.ans) {
+      fb.className = 'feedback ok';
+      fb.textContent = '✓ Correct! ' + cur.why;
+    } else {
+      fb.className = 'feedback no';
+      fb.textContent = '✗ Try again! Listen carefully to the ending sound of "' + cur.w + '".';
+    }
+  }
+  function nextPS() {
+    psIdx = (psIdx + 1) % psItems.length;
+    document.getElementById('ps-word').textContent = psItems[psIdx].w;
+    const fb = document.getElementById('ps-fb');
+    fb.className = 'feedback';
+    fb.textContent = '';
+  }
+
+  // Score tracker
+  const solved = new Set();
+  function markSolved(id) {
+    solved.add(id);
+    document.getElementById('score-bar').textContent = 'Solved: ' + solved.size + ' / 5';
+  }
+  function checkMCQ(id, pick, ans, msg) {
+    const fb = document.getElementById('fb-' + id);
+    if (pick === ans) {
+      fb.className = 'feedback ok';
+      fb.textContent = '✓ ' + msg;
+      markSolved(id);
+    } else {
+      fb.className = 'feedback no';
+      fb.textContent = '✗ ' + msg;
+    }
+  }
+  function checkSpot(id, idx, ansIdx, msg) {
+    const fb = document.getElementById('fb-' + id);
+    if (idx === ansIdx) {
+      fb.className = 'feedback ok';
+      fb.textContent = '✓ ' + msg;
+      markSolved(id);
+    } else {
+      fb.className = 'feedback no';
+      fb.textContent = '✗ ' + msg;
+    }
+  }
+
+  // Tile builder (Q5)
+  const buildTiles = ['is eating', 'Susan', 'who', 'she', 'is the girl', 'a cupcake.'];
+  const buildAns = ['Susan', 'is the girl', 'who', 'is eating', 'a cupcake.'];
+  let picked = [];
+  function renderBuild() {
+    const bank = document.getElementById('build-bank');
+    const zone = document.getElementById('build-zone');
+    bank.innerHTML = '';
+    buildTiles.forEach((t, i) => {
+      const b = document.createElement('button');
+      b.className = 'tile' + (picked.includes(i) ? ' used' : '');
+      b.textContent = t;
+      b.onclick = () => { picked.push(i); renderBuild(); };
+      bank.appendChild(b);
+    });
+    zone.innerHTML = '';
+    if (!picked.length) {
+      zone.innerHTML = '<span style="color:#94a3b8;font-size:18px">Tap tiles below in order...</span>';
+    } else {
+      picked.forEach((tileIdx, pos) => {
+        const b = document.createElement('button');
+        b.className = 'tile';
+        b.textContent = buildTiles[tileIdx];
+        b.title = 'Tap to remove';
+        b.onclick = () => { picked.splice(pos, 1); renderBuild(); };
+        zone.appendChild(b);
+      });
+    }
+  }
+  function resetBuild() {
+    picked = [];
+    renderBuild();
+    const fb = document.getElementById('fb-5');
+    fb.className = 'feedback';
+    fb.textContent = '';
+  }
+  function checkBuild() {
+    const words = picked.map(i => buildTiles[i]);
+    const fb = document.getElementById('fb-5');
+    if (words.join(' ') === buildAns.join(' ')) {
+      fb.className = 'feedback ok';
+      fb.textContent = '✓ Case solved! "Susan is the girl who is eating a cupcake." (You dropped the trap "she"!)';
+      markSolved(5);
+    } else if (words.includes('she')) {
+      fb.className = 'feedback no';
+      fb.textContent = '✗ Watch out! "she" is the trap tile — drop "she" after "who"!';
+    } else {
+      fb.className = 'feedback no';
+      fb.textContent = '✗ Not quite yet. Pattern: Name + is the girl + who + is eating + a cupcake.';
+    }
+  }
+  renderBuild();
+</script>
+</body>
+</html>
