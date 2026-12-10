@@ -667,6 +667,7 @@ table.clean th { background: #f1f5f9; font-weight: 900; }
 }
 
 
+
 /* === VOCAB-POP USAGI & SHISA GESTURES & PARTICLE FX === */
 .brand-wrap {
   display: inline-flex;
@@ -723,40 +724,65 @@ table.clean th { background: #f1f5f9; font-weight: 900; }
   100% { transform: translateY(0) rotate(0) scale(1); }
 }
 
-/* Hero Vocab-Pop Meadow Stage */
+/* Hero Vocab-Pop Costumed Meadow Stage (Usagi & Shisa Main Leads + Guest Pal!) */
 .hero-mascots.vp-stage {
   position: relative;
-  width: 236px;
-  height: 138px;
+  width: 296px;
+  height: 150px;
   padding: 0;
   border: 3px solid #1b1d4d;
   border-radius: 22px;
   background:
-    radial-gradient(circle at 28% 30%, rgba(255, 210, 63, 0.28) 0 46px, transparent 47px),
-    radial-gradient(circle at 74% 28%, rgba(255, 122, 182, 0.22) 0 44px, transparent 45px),
-    linear-gradient(180deg, #fffdf7 0%, #fff4dc 72%, #d8f8e1 72%, #b8f5c8 100%);
+    radial-gradient(circle at 24% 30%, rgba(255, 210, 63, 0.30) 0 48px, transparent 49px),
+    radial-gradient(circle at 55% 28%, rgba(255, 169, 77, 0.25) 0 46px, transparent 47px),
+    radial-gradient(circle at 84% 34%, rgba(255, 122, 182, 0.18) 0 38px, transparent 39px),
+    linear-gradient(180deg, #fffdf7 0%, #fff4dc 73%, #d8f8e1 73%, #b8f5c8 100%);
   box-shadow: 0 6px 0 #1b1d4d;
   overflow: visible;
   cursor: pointer;
   user-select: none;
+  margin-bottom: 8px;
 }
-.hero-mascots.vp-stage::after {
-  content: "TAP US!";
+.vp-stage-controls {
   position: absolute;
-  left: 50%;
-  bottom: -10px;
-  transform: translateX(-50%);
+  left: 8px;
+  right: 8px;
+  bottom: -12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  z-index: 5;
+  pointer-events: none;
+}
+.vp-ctrl-btn {
+  pointer-events: auto;
   background: #ffd23f;
   color: #1b1d4d;
   border: 2px solid #1b1d4d;
   border-radius: 999px;
-  padding: 0 9px;
+  padding: 1.5px 9px;
   font-size: 0.64rem;
   font-weight: 900;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   box-shadow: 0 2px 0 #1b1d4d;
-  pointer-events: none;
-  z-index: 3;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.1s, background 0.12s;
+}
+.vp-ctrl-btn.pal-btn {
+  background: #ffffff;
+}
+.vp-ctrl-btn:hover {
+  background: #ffe066;
+  transform: translateY(-1.5px);
+}
+.vp-ctrl-btn.pal-btn:hover {
+  background: #ffd6e8;
+}
+.vp-ctrl-btn:active {
+  transform: translateY(1px);
+  box-shadow: none;
 }
 .hero-mascots.vp-stage svg {
   width: 100%;
@@ -769,7 +795,6 @@ table.clean th { background: #f1f5f9; font-weight: 900; }
   height: auto;
 }
 
-/* Interactive Trap Avatar Pop */
 .trap-ava {
   cursor: pointer;
   transition: transform 0.16s cubic-bezier(.3, 1.7, .5, 1);
@@ -780,7 +805,6 @@ table.clean th { background: #f1f5f9; font-weight: 900; }
   transform: translateY(-4px) rotate(-5deg) scale(1.08);
 }
 
-/* Vocab Chip Elastic Pop Active Feel */
 .vchip.vp-pop {
   animation: vchipElastic 0.38s cubic-bezier(.25, 1.75, .45, 1);
   background: #ffd23f !important;
@@ -792,7 +816,6 @@ table.clean th { background: #f1f5f9; font-weight: 900; }
   100% { transform: translateY(0) scale(1); }
 }
 
-/* Full-Viewport Non-Blocking FX Layer for Confetti, Flying Word Pills & Pop Bubbles */
 #vp-fx-overlay {
   position: fixed;
   inset: 0;
@@ -811,12 +834,12 @@ table.clean th { background: #f1f5f9; font-weight: 900; }
   border-radius: 16px;
   padding: 4px 13px;
   font-weight: 900;
-  font-size: 0.96rem;
-  letter-spacing: 0.04em;
+  font-size: 0.95rem;
+  letter-spacing: 0.03em;
   box-shadow: 0 4px 0 #1b1d4d;
   white-space: nowrap;
   pointer-events: none;
-  animation: vpBubblePop 0.92s cubic-bezier(.22, 1.65, .42, 1) forwards;
+  animation: vpBubblePop 0.95s cubic-bezier(.22, 1.65, .42, 1) forwards;
 }
 .vp-pop-bubble::after {
   content: "";
@@ -837,7 +860,7 @@ table.clean th { background: #f1f5f9; font-weight: 900; }
   100% { transform: translate(-50%, -132%) scale(0.82); opacity: 0; }
 }
 .vp-pop-bubble.below {
-  animation: vpBubblePopBelow 0.92s cubic-bezier(.22, 1.65, .42, 1) forwards;
+  animation: vpBubblePopBelow 0.95s cubic-bezier(.22, 1.65, .42, 1) forwards;
 }
 .vp-pop-bubble.below::after {
   bottom: auto;
