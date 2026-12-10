@@ -1202,6 +1202,7 @@ body.mode-1p #win-by-row { display: none; }
   }
 
   function endSoloPractice() {
+    if (window.hcyMarkGameCleared) window.hcyMarkGameCleared('u1_tug_of_war', 'Dictation Tug-of-War');
     state.gameOver = true;
     var emoji = '🌟';
     var title = 'Practice complete!';
@@ -1210,6 +1211,7 @@ body.mode-1p #win-by-row { display: none; }
   }
 
   function endGame(winner) {
+    if (window.hcyMarkGameCleared) window.hcyMarkGameCleared('u1_tug_of_war', 'Dictation Tug-of-War');
     state.gameOver = true;
     var emoji, title, msg;
     if (winner === 'left') {
@@ -1304,6 +1306,70 @@ body.mode-1p #win-by-row { display: none; }
     } catch (e) {}
   });
 })();
+
+
+
+
+
+
+
+
+/* === HCY P.6 LEGENDARY QUEST STAGE-CLEAR STAMP START === */
+window.hcyMarkGameCleared = function(gameId, gameTitle) {
+  try {
+    var KEY = 'hcy_p6_quest_v1';
+    var ALL_IDS = [
+      'objection_court','star_card','u5_cctv','u5_guess_who','u5_s_quiz',
+      'u4_vocab_pop','u4_eco_chronicle','u3_weather_vocab','u3_conditionals',
+      'u1_told_to','u1_tug_of_war'
+    ];
+    var raw = localStorage.getItem(KEY);
+    var st = raw ? JSON.parse(raw) : {};
+    if (!st || typeof st !== 'object') st = {};
+    if (!st.clearedGames || typeof st.clearedGames !== 'object') st.clearedGames = {};
+    if (!Array.isArray(st.solvedQuestions)) st.solvedQuestions = [];
+    // Also auto-sync existing Vocab Pop save if present on same origin
+    try {
+      var vp = JSON.parse(localStorage.getItem('hcy_p6_u4_vocab_pop_v1') || 'null');
+      if (vp && vp.bestScore > 0) st.clearedGames['u4_vocab_pop'] = true;
+    } catch (_) {}
+
+    var wasNew = !st.clearedGames[gameId];
+    st.clearedGames[gameId] = true;
+    localStorage.setItem(KEY, JSON.stringify(st));
+
+    var clearedCount = ALL_IDS.filter(function(k){ return !!st.clearedGames[k]; }).length;
+    var allDone = clearedCount >= ALL_IDS.length;
+
+    // Show celebratory Golden / Rainbow Stage-Clear Toast!
+    var old = document.getElementById('hcy-quest-toast');
+    if (old) old.remove();
+    var toast = document.createElement('div');
+    toast.id = 'hcy-quest-toast';
+    toast.style.cssText = [
+      'position:fixed', 'left:50%', 'top:16px', 'transform:translateX(-50%)',
+      'z-index:99999', 'max-width:92vw', 'padding:10px 18px', 'border-radius:16px',
+      'border:3px solid #1b1d4d', 'box-shadow:0 6px 0 #1b1d4d, 0 12px 28px rgba(0,0,0,0.25)',
+      'font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif', 'font-weight:900',
+      'font-size:14px', 'color:#1b1d4d', 'text-align:center',
+      allDone
+        ? 'background:linear-gradient(90deg,#ffd23f,#ff9cee,#99e9f2,#b2f2bb,#ffd23f)'
+        : 'background:linear-gradient(135deg,#fff3bf,#ffd23f)'
+    ].join(';');
+    toast.innerHTML = allDone
+      ? '🌈🏆 ALL 11 / 11 GAMES PASSED! Ultimate Mythic Costume <u>Super Magical Rainbow Halo</u> UNLOCKED on Hub!'
+      : ('🏅 STAGE CLEAR STAMP EARNED: ' + (gameTitle || gameId) + ' (' + clearedCount + ' / 11 Games Passed toward 🌈 Super Magical Outfit!)');
+    if (allDone && !st.mythicAutoEquipped) {
+      st.pendingMythicCelebration = true;
+      st.equippedCostume = 'super_magical';
+      localStorage.setItem(KEY, JSON.stringify(st));
+    }
+    document.body.appendChild(toast);
+    setTimeout(function(){ if (toast && toast.parentNode) toast.remove(); }, 6200);
+  } catch (err) {}
+};
+/* === HCY P.6 LEGENDARY QUEST STAGE-CLEAR STAMP END === */
+
 </script>
 </body>
 </html>
