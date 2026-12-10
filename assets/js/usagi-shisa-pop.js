@@ -78,6 +78,7 @@
     usagi: {
       name: "Usagi",
       idle: () => spriteUrl("usagi_idle.png"), happy: () => spriteUrl("usagi_happy.png"),
+      goldIdle: () => spriteUrl("usagi_gold_idle.png"), goldHappy: () => spriteUrl("usagi_gold_happy.png"),
       w: 74, h: 102, hatRatio: 0.69, hatTilt: 11, hatDx: 7, neckRatio: 0.25, handX: 0.42, handY: 0.26,
       pajamaCol: "#a9e34b", aura: "#fff0a8", bubbleBg: "#ffd23f",
       cheers: ["YAHA!!", "UNA!!", "HA-HA!", "URA!!", "POP!!"]
@@ -142,8 +143,8 @@
     { key: "gold_hero",    label: "⚡ Golden Hero Armor",tier: "q10",    needQ: 10, cheers: ["GOLDEN HERO!", "10-Q ARMOR!", "VICTORY!!"] },
     { key: "gold_monarch", label: "💎 Diamond Gold",     tier: "q15",    needQ: 15, cheers: ["DIAMOND GOLD!", "15-Q KING!", "BRILLIANT!"] },
     { key: "gold_samurai", label: "🔥 Golden Sun Shogun",tier: "q20",    needQ: 20, cheers: ["GOLDEN SHOGUN!", "20-Q MASTER!", "BLAZING!!"] },
-    // Ultimate Mythic Reward: Requires Playing AND Passing ALL 11 Portal Games ("玩曬所有遊戲，過關先可以")
-    { key: "super_magical",label: "🌈 Super Magical",    tier: "mythic", needAllGames: true, cheers: ["SUPER MAGICAL!!", "ALL 11 CLEAR!", "LEGENDARY!!"] }
+    // Ultimate Mythic Reward: Requires Playing AND Passing ALL 11 Portal Games ("玩曬所有遊戲，過關先可以") -> Turns WHOLE Usagi 24K Solid Gold!
+    { key: "super_magical",label: "🏆 24K Gold Usagi",   tier: "mythic", needAllGames: true, cheers: ["24K GOLD USAGI!!", "ALL 11 CLEAR!", "ULTIMATE PRIZE!!"] }
   ];
 
   function isCostumeUnlocked(c) {
@@ -327,14 +328,21 @@
       );
     }
 
-    // === ULTIMATE ALL-11-GAMES MYTHIC OUTFIT: SUPER MAGICAL GOLD RAINBOW HALO ===
+    // === ULTIMATE ALL-11-GAMES MYTHIC PRIZE: 24K SOLID GOLD USAGI + SUPER MAGICAL RAINBOW HALO ===
     if (costumeKey === "super_magical") {
+      // Sleek prism bow-collar (leaving Usagi's gleaming 24K Solid Gold belly & body completely visible!) + twinkling 24K glints!
+      const goldGlints = cfg.goldIdle
+        ? `<g pointer-events="none">` +
+            `<path class="vp-gold-glint" d="M-12 ${(-cfg.h * 0.42).toFixed(1)} l2.5 -6 l2.5 6 l6 2.5 l-6 2.5 l-2.5 6 l-2.5 -6 l-6 -2.5 Z" fill="#ffffff" stroke="#b45309" stroke-width="1"/>` +
+            `<path class="vp-gold-glint delay" d="M11 ${(-cfg.h * 0.80).toFixed(1)} l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 Z" fill="#fff9db" stroke="#b45309" stroke-width="1"/>` +
+          `</g>`
+        : "";
       return (
+        goldGlints +
         neckWrap(
-          `<path d="M-18 -2 L18 -2 L15 12 Q0 17 -15 12 Z" fill="#ffd23f" stroke="${INK}" stroke-width="2.2"/>` +
-          `<polygon points="0,3 -12,-3 -10,8" fill="#ff7ab6" stroke="${INK}" stroke-width="1.9"/>` +
-          `<polygon points="0,3 12,-3 10,8" fill="#74c0fc" stroke="${INK}" stroke-width="1.9"/>` +
-          `<circle cx="0" cy="3" r="4" fill="#fff" stroke="${INK}" stroke-width="1.8"/>`
+          `<polygon points="0,1 -11,-4 -9,6" fill="#ff7ab6" stroke="${INK}" stroke-width="1.9" stroke-linejoin="round"/>` +
+          `<polygon points="0,1 11,-4 9,6" fill="#74c0fc" stroke="${INK}" stroke-width="1.9" stroke-linejoin="round"/>` +
+          `<circle cx="0" cy="1" r="3.8" fill="#fff9db" stroke="${INK}" stroke-width="1.8"/>`
         ) +
         headWrap(
           `<path d="M-17 1 L-19 -14 L-8 -6 L0 -19 L8 -6 L19 -14 L17 1 Z" fill="#ffd23f" stroke="${INK}" stroke-width="2.3" stroke-linejoin="round"/>` +
@@ -567,8 +575,20 @@
       }, this.bodyG);
     }
 
+    spriteHref(pose) {
+      const use24k = this.costumeKey === "super_magical" && this.cfg.goldIdle;
+      if (pose === "happy") return use24k ? this.cfg.goldHappy() : this.cfg.happy();
+      return use24k ? this.cfg.goldIdle() : this.cfg.idle();
+    }
+
     applyCostume(cKey) {
       this.costumeKey = cKey || "classic";
+      if (this.img) this.img.setAttribute("href", this.spriteHref(this.pose));
+      if (this.aura) {
+        const is24k = this.costumeKey === "super_magical" && this.cfg.goldIdle;
+        this.aura.setAttribute("fill", is24k ? "#ffd43b" : this.cfg.aura);
+        this.aura.setAttribute("opacity", is24k ? "0.75" : "0.52");
+      }
       if (this.backCostumeG) this.backCostumeG.innerHTML = renderBackCostumeSVG(this.costumeKey, this.cfg);
       if (this.costumeG) this.costumeG.innerHTML = renderCostumeSVG(this.costumeKey, this.cfg);
     }
@@ -582,7 +602,7 @@
     setPose(p) {
       if (this.pose !== p) {
         this.pose = p;
-        this.img.setAttribute("href", p === "happy" ? this.cfg.happy() : this.cfg.idle());
+        this.img.setAttribute("href", this.spriteHref(p));
       }
       this.sparkles.setAttribute("opacity", p === "happy" ? "1" : "0");
     }
@@ -693,11 +713,11 @@
       </div>
       <div class="vp-track-box mythic">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
-          <strong>🌈 Track 2 · Ultimate Mythic: Super Magical Gold Rainbow Halo</strong>
+          <strong>🏆 Track 2 · Ultimate Prize: 24K Solid Gold Usagi + Rainbow Halo</strong>
           <span id="vp-g-stat" style="font-weight:900;color:#6d28d9">Games Passed: 0 / 11</span>
         </div>
         <p style="margin:4px 0 8px;font-size:0.85rem;color:#475569;font-weight:700">
-          Rule: You must <strong>play AND pass all 11 P.6 games</strong> (winning/passing threshold required — opening or losing does not count!) to unlock the spinning 360° Rainbow Halo &amp; Golden Prism Wings!
+          Rule: You must <strong>play AND pass all 11 P.6 games</strong> (winning/passing threshold required!) to transform the <strong>entire Usagi into gleaming 24K Solid Gold</strong> with spinning 360° Rainbow Halo &amp; Prism Wings!
         </p>
         <div id="vp-mythic-slot"></div>
         <div class="vp-stamp-grid" id="vp-stamp-grid"></div>
@@ -764,8 +784,8 @@
     mBtn.style.width = "100%";
     mBtn.className = "vp-outfit-tile" + (mUnlocked ? "" : " locked") + (activeKey === mythic.key ? " active-wear" : "");
     mBtn.innerHTML =
-      `<strong style="font-size:0.98rem">${mUnlocked ? "🌈🏆 Super Magical Gold Rainbow Halo (UNLOCKED!)" : "🔒 🌈🏆 Super Magical Gold Rainbow Halo (Mythic)"}</strong>` +
-      `<small>${mUnlocked ? "★ Tap to Transform Usagi, Shisa & Pal Now!" : ("Requirement: " + unlockRequirementText(mythic))}</small>`;
+      `<strong style="font-size:0.98rem">${mUnlocked ? "🏆✨ 24K Solid Gold Usagi · Super Magical Rainbow Halo (UNLOCKED!)" : "🔒 🏆✨ 24K Solid Gold Usagi · Super Magical Rainbow Halo (Ultimate Prize)"}</strong>` +
+      `<small>${mUnlocked ? "★ Tap to Transform Full-Body 24K Gold Usagi Now!" : ("Requirement: " + unlockRequirementText(mythic))}</small>`;
     mBtn.onclick = () => {
       if (mUnlocked) {
         equipCostumeAcrossStages("super_magical");
@@ -869,6 +889,10 @@
       curCostKey = meta.key;
       costBtn.textContent = meta.label;
       box.classList.toggle("mythic-glow", curCostKey === "super_magical");
+      // Also turn top-navbar Usagi icon 24K Solid Gold when Ultimate Prize is worn!
+      document.querySelectorAll('.brand-pop-duo img:first-child').forEach((navImg) => {
+        navImg.setAttribute("src", curCostKey === "super_magical" ? CAST.usagi.goldIdle() : CAST.usagi.idle());
+      });
       [usagi, shisa, guest].forEach((a) => a.applyCostume(curCostKey));
 
       const now = performance.now();
@@ -889,6 +913,11 @@
     const initMeta = COSTUME_LIST.find((c) => c.key === curCostKey) || COSTUME_LIST[0];
     costBtn.textContent = initMeta.label;
     box.classList.toggle("mythic-glow", curCostKey === "super_magical");
+    if (curCostKey === "super_magical") {
+      document.querySelectorAll('.brand-pop-duo img:first-child').forEach((navImg) => {
+        navImg.setAttribute("src", CAST.usagi.goldIdle());
+      });
+    }
 
     costBtn.addEventListener("click", (e) => {
       e.preventDefault();

@@ -673,6 +673,7 @@ table.clean th { background: #f1f5f9; font-weight: 900; }
 
 
 
+
 /* === VOCAB-POP USAGI & SHISA GESTURES & PARTICLE FX === */
 .brand-wrap {
   display: inline-flex;
@@ -778,7 +779,7 @@ table.clean th { background: #f1f5f9; font-weight: 900; }
 .hero-mascots.vp-stage svg { width: 100%; height: 100%; overflow: visible; display: block; }
 .hero-mascots.vp-stage img { animation: none; height: auto; }
 
-/* Spinning Rainbow Halo Keyframes inside SVG */
+/* Spinning Rainbow Halo & 24K Gold Glint Keyframes inside SVG */
 .vp-spin-halo {
   animation: vpHaloSpin 3.6s linear infinite;
   transform-box: fill-box;
@@ -787,6 +788,18 @@ table.clean th { background: #f1f5f9; font-weight: 900; }
 @keyframes vpHaloSpin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
+}
+.vp-gold-glint {
+  animation: vpGoldTwinkle 1.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.vp-gold-glint.delay {
+  animation-delay: -0.8s;
+}
+@keyframes vpGoldTwinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.65) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.18) rotate(22deg); }
 }
 
 .trap-ava {
