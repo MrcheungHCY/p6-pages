@@ -932,6 +932,17 @@ let waveCharge = 0;
 let waveSensitivity = 58;
 let lastWaveTick = 0;
 
+// Anti-Echo / Model-Voice-to-Mic Isolation State (prevents speaker TTS playback from triggering false OK!)
+let ttsSeq = 0;
+let ttsActive = false;
+let ttsCooldownUntil = 0;
+let ttsHardDeadline = 0;
+let ttsFallbackTimer = null;
+let ttsResumeTimer = null;
+let ttsPoisonedIndices = new Set();
+let latestOpenInterimIdx = -1;
+const TTS_TAIL_GUARD_MS = 750;
+
 // Sky Blaster Shooter State
 let shDifficulty = "normal";
 let shSkinIdx = 0;
@@ -1207,17 +1218,23 @@ function updateDock() {
       subEl.innerHTML = `<span style="color:#fda4af">Speech Recognition unavailable here. Switch to <strong>📶 Voice Wave</strong> for iPad mic reading!</span>`;
       actEl.innerHTML = `<button class="dock-btn" onclick="selectMode('wave')">Switch to 📶 Voice Wave</button>`;
     } else {
-      const heardTxt = lastTranscript ? `Heard: “${escapeHtml(lastTranscript)}”` : "Tap Start Mic, then read any Star Card aloud";
+      const gated = isMicGatedByModelVoice();
+      const heardTxt = gated
+        ? "🔊 Model voice playing (mic paused — speak right after!)"
+        : (lastTranscript ? `Heard: “${escapeHtml(lastTranscript)}”` : "Tap Start Mic, then read any Star Card aloud");
       subEl.innerHTML = `<span class="transcript-pill" id="transcript-pill">${heardTxt}</span>`;
       actEl.innerHTML = `
         <button class="dock-btn ${speechListening ? "mic-live" : ""}" onclick="toggleSpeechMic()">
-          ${speechListening ? "⏹ Mic Listening…" : "🎙️ Start Mic"}
+          ${speechListening ? (gated ? "⏸ Waiting for Model…" : "⏹ Mic Listening…") : "🎙️ Start Mic"}
         </button>
         <button class="dock-btn secondary" onclick="speakBritish(cards[targetIdx].text)">🔊 Model</button>
       `;
     }
   } else if (playMode === "wave") {
-    promptEl.textContent = `Read Aloud Clearly: “${target.text}”`;
+    const gated = isMicGatedByModelVoice();
+    promptEl.textContent = gated
+      ? `🔊 Listen first, then speak: “${target.text}”`
+      : `Read Aloud Clearly: “${target.text}”`;
     subEl.innerHTML = `
       <span class="meter-wrap">
         <span>Voice Level:</span>
@@ -1581,14 +1598,20 @@ function updateShooterBottomBar() {
       micBtn.textContent = "Switch to 📶 Wave";
       micBtn.onclick = () => setShooterControl("wave");
     } else {
+      const gated = isMicGatedByModelVoice();
       badge.textContent = speechListening
-        ? (lastTranscript ? `🎙️ Heard “${lastTranscript.slice(-26)}” · Target:` : "🎙️ Listening — speak any word:")
+        ? (gated
+            ? "🔊 Model playing (mic paused) · Target:"
+            : (lastTranscript ? `🎙️ Heard “${lastTranscript.slice(-26)}” · Target:` : "🎙️ Listening — speak any word:"))
         : "🎙️ Mic paused · Target:";
-      micBtn.textContent = speechListening ? "⏹ Mic On" : "🎙️ Start Mic";
+      micBtn.textContent = speechListening ? (gated ? "⏸ Model…" : "⏹ Mic On") : "🎙️ Start Mic";
       micBtn.onclick = toggleShooterMic;
     }
   } else if (shControl === "wave") {
-    badge.textContent = waveListening ? "📶 Speak target aloud:" : "📶 Enable mic & read target:";
+    const gated = isMicGatedByModelVoice();
+    badge.textContent = waveListening
+      ? (gated ? "🔊 Model playing (mic paused):" : "📶 Speak target aloud:")
+      : "📶 Enable mic & read target:";
     waveUi.style.display = "inline-flex";
     micBtn.textContent = waveListening ? "⏹ Sensor On" : "📶 Enable Mic";
     micBtn.onclick = toggleShooterMic;
@@ -1996,8 +2019,9 @@ function updateShooterSim(dt) {
     if (st.y > sh.h) { st.y = -4; st.x = Math.random() * sh.w; }
   }
 
-  // Drones movement
-  const speedScale = sh.freezeTimer > 0 ? 0.30 : 1.0;
+  // Drones movement (gently slow descent while student is listening to Model Voice so mic pause is fair!)
+  const ttsListenSlow = (isMicGatedByModelVoice() && (shControl === "speech" || shControl === "wave")) ? 0.25 : 1.0;
+  const speedScale = (sh.freezeTimer > 0 ? 0.30 : 1.0) * ttsListenSlow;
   const hitLineY = sh.h - 78;
   for (let i = sh.drones.length - 1; i >= 0; i--) {
     const d = sh.drones[i];
@@ -2490,8 +2514,94 @@ function drawWordDrone(ctx, d, isLocked) {
 /* =========================================================
    SHARED SPEECH RECOGNITION & VOICE-WAVE SENSOR (DECK + SHOOTER)
    ========================================================= */
+function isMicGatedByModelVoice() {
+  if (ttsActive) return true;
+  if ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+    if (performance.now() < ttsHardDeadline) return true;
+  }
+  return performance.now() < ttsCooldownUntil;
+}
+
+function resetAllVoiceWaveCharges() {
+  waveCharge = 0;
+  const wf = document.getElementById("wave-fill");
+  if (wf) wf.style.width = "0%";
+  if (cards[targetIdx]) {
+    const bar = document.getElementById("charge-" + cards[targetIdx].idx);
+    if (bar) bar.style.width = "0%";
+  }
+  const swf = document.getElementById("sh-wave-fill");
+  if (swf) swf.style.width = "0%";
+  if (sh && Array.isArray(sh.drones)) {
+    sh.drones.forEach(d => { d.charge = 0; });
+  }
+}
+
+function abortActiveRecognizerBuffer() {
+  if (recognizer) {
+    try {
+      recognizer.onresult = null;
+      recognizer.onend = null;
+      recognizer.onerror = null;
+      recognizer.abort(); // Immediately discard buffered speaker audio (unlike .stop(), .abort() emits NO delayed result!)
+    } catch (e) {}
+    recognizer = null;
+  }
+}
+
+function finishModelVoiceGate(seq) {
+  if (seq !== ttsSeq) return;
+  // If browser still reports speaking/pending (before hard deadline), re-check in 120ms
+  if ("speechSynthesis" in window &&
+      (window.speechSynthesis.speaking || window.speechSynthesis.pending) &&
+      performance.now() < ttsHardDeadline) {
+    if (ttsFallbackTimer) clearTimeout(ttsFallbackTimer);
+    ttsFallbackTimer = setTimeout(() => finishModelVoiceGate(seq), 120);
+    return;
+  }
+  if ("speechSynthesis" in window && performance.now() >= ttsHardDeadline &&
+      (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+  if (ttsFallbackTimer) {
+    clearTimeout(ttsFallbackTimer);
+    ttsFallbackTimer = null;
+  }
+  ttsActive = false;
+  ttsCooldownUntil = performance.now() + TTS_TAIL_GUARD_MS;
+  resetAllVoiceWaveCharges();
+
+  if (ttsResumeTimer) clearTimeout(ttsResumeTimer);
+  ttsResumeTimer = setTimeout(() => {
+    if (seq !== ttsSeq) return;
+    resetAllVoiceWaveCharges();
+    updateDock();
+    updateShooterBottomBar();
+  }, TTS_TAIL_GUARD_MS + 30);
+}
+
 function speakBritish(text) {
   if (!("speechSynthesis" in window)) return;
+
+  // Increment sequence BEFORE cancel() so the cancelled utterance's async onend/onerror cannot unmute the new utterance!
+  const mySeq = ++ttsSeq;
+  if (ttsFallbackTimer) { clearTimeout(ttsFallbackTimer); ttsFallbackTimer = null; }
+  if (ttsResumeTimer) { clearTimeout(ttsResumeTimer); ttsResumeTimer = null; }
+
+  ttsActive = true;
+  const wordCnt = String(text || "").trim().split(/\s+/).filter(Boolean).length || 1;
+  const estMs = Math.max(1650, wordCnt * 540 + 950);
+  ttsHardDeadline = performance.now() + estMs + 2800;
+  ttsCooldownUntil = performance.now() + estMs + TTS_TAIL_GUARD_MS;
+
+  // 1) Poison any currently open SpeechRecognition interim utterance slot so speaker bleed cannot merge into it
+  //    (while keeping recognizer alive so iPadOS Safari never drops user-gesture mic permission!)
+  if (latestOpenInterimIdx >= 0) {
+    ttsPoisonedIndices.add(latestOpenInterimIdx);
+  }
+  // 2) Immediately drain Voice Wave charge so double/triple-tapping Model NEVER accumulates 55% + 55% = 100%!
+  resetAllVoiceWaveCharges();
+
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = "en-GB";
@@ -2499,7 +2609,15 @@ function speakBritish(text) {
   const uk = voices.find(v => /en[-_]GB/i.test(v.lang) && /Daniel|Kate|Google|Serena|Oliver|Martha/i.test(v.name))
           || voices.find(v => /en[-_]GB/i.test(v.lang));
   if (uk) u.voice = uk;
-  u.rate = text.split(/\s+/).length > 5 ? 0.94 : 0.88;
+  u.rate = wordCnt > 5 ? 0.94 : 0.88;
+
+  u.onend = () => finishModelVoiceGate(mySeq);
+  u.onerror = () => finishModelVoiceGate(mySeq);
+  // Watchdog fallback in case iOS/Safari WebKit drops utterance.onend after rapid cancel()
+  ttsFallbackTimer = setTimeout(() => finishModelVoiceGate(mySeq), estMs);
+
+  updateDock();
+  updateShooterBottomBar();
   window.speechSynthesis.speak(u);
 }
 
@@ -2560,25 +2678,39 @@ function matchesSpokenCard(spokenRaw, cardText) {
   return keyWords.length > 0 && (matched / keyWords.length) >= 0.68;
 }
 
-function toggleSpeechMic() {
-  if (speechListening) {
-    stopSpeechMic();
-    updateDock();
-    updateShooterBottomBar();
-    return;
-  }
+function startSpeechRecognizerSession() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return;
+  if (!SR || !speechListening) return;
+  abortActiveRecognizerBuffer();
   try {
     recognizer = new SR();
     recognizer.lang = "en-GB";
     recognizer.continuous = true;
     recognizer.interimResults = true;
+    recognizer.onstart = () => {
+      ttsPoisonedIndices.clear();
+      latestOpenInterimIdx = -1;
+    };
     recognizer.onresult = (ev) => {
+      const gated = isMicGatedByModelVoice();
       let combined = "";
       for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        if (!ev.results[i].isFinal) {
+          latestOpenInterimIdx = i;
+        } else if (latestOpenInterimIdx === i) {
+          latestOpenInterimIdx = -1;
+        }
+        // Permanently poison every utterance slot touched while Model Voice or its 750ms room-echo tail is active!
+        if (gated) {
+          ttsPoisonedIndices.add(i);
+          continue;
+        }
+        if (ttsPoisonedIndices.has(i)) {
+          continue;
+        }
         combined += " " + ev.results[i][0].transcript;
       }
+      if (gated || !combined.trim()) return;
       lastTranscript = combined.trim();
 
       if (gameMode === "deck") {
@@ -2610,6 +2742,8 @@ function toggleSpeechMic() {
       }
     };
     recognizer.onend = () => {
+      ttsPoisonedIndices.clear();
+      latestOpenInterimIdx = -1;
       const shouldKeep = speechListening && (
         (gameMode === "deck" && clearedCount < cards.length) ||
         (gameMode === "shooter" && shRunning && !shKoSequence && !shFailedSequence)
@@ -2618,15 +2752,13 @@ function toggleSpeechMic() {
         try { recognizer.start(); } catch (e) { speechListening = false; updateDock(); updateShooterBottomBar(); }
       }
     };
-    recognizer.onerror = () => {
+    recognizer.onerror = (ev) => {
+      if (ev && (ev.error === "aborted" || ev.error === "no-speech")) return;
       speechListening = false;
       updateDock();
       updateShooterBottomBar();
     };
     recognizer.start();
-    speechListening = true;
-    updateDock();
-    updateShooterBottomBar();
   } catch (e) {
     speechListening = false;
     updateDock();
@@ -2634,12 +2766,28 @@ function toggleSpeechMic() {
   }
 }
 
+function toggleSpeechMic() {
+  if (speechListening) {
+    stopSpeechMic();
+    updateDock();
+    updateShooterBottomBar();
+    return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return;
+  speechListening = true;
+  startSpeechRecognizerSession();
+  updateDock();
+  updateShooterBottomBar();
+}
+
 function stopSpeechMic() {
   speechListening = false;
-  if (recognizer) {
-    try { recognizer.onend = null; recognizer.stop(); } catch (e) {}
-    recognizer = null;
+  if (ttsResumeTimer) {
+    clearTimeout(ttsResumeTimer);
+    ttsResumeTimer = null;
   }
+  abortActiveRecognizerBuffer();
 }
 
 async function toggleWaveMic() {
@@ -2654,7 +2802,13 @@ async function toggleWaveMic() {
     return;
   }
   try {
-    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    micStream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true
+      }
+    });
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === "suspended") await audioCtx.resume();
 
@@ -2687,6 +2841,13 @@ function loopWaveSensor() {
   const now = performance.now();
   const dt = Math.min(0.1, (now - lastWaveTick) / 1000);
   lastWaveTick = now;
+
+  // Hard block speaker bleed during Model Voice playback + 680ms room-echo tail!
+  if (isMicGatedByModelVoice()) {
+    resetAllVoiceWaveCharges();
+    waveRaf = requestAnimationFrame(loopWaveSensor);
+    return;
+  }
 
   const buf = new Uint8Array(analyser.frequencyBinCount);
   analyser.getByteFrequencyData(buf);
