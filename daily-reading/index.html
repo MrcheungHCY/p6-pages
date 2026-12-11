@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="icon" href="data:,"/>
+<title>每日一篇 Mr Cheung 版 · P.6 Daily Reading Hub</title>
+<link rel="stylesheet" href="../assets/css/portal.css?v=10"/>
+<link rel="stylesheet" href="daily-reading.css?v=1"/>
+</head>
+<body data-unit="reading">
+<header class="topnav">
+  <div class="topnav-inner">
+    <span class="brand-wrap">
+      <button type="button" class="brand-pop-duo" title="Tap Usagi &amp; Shisa!">
+        <img src="../assets/chiikawa/usagi_happy.png" alt="Usagi"/>
+        <img src="../assets/chiikawa/shisa_happy.png" alt="Shisa"/>
+      </button>
+      <a class="brand" href="../index.html"><span>P.6 English Hub · Mr Cheung</span></a>
+    </span>
+    <a href="../index.html">Hub</a>
+    <a href="../units/u1/">U1</a>
+    <a href="../units/u2/">U2</a>
+    <a href="../units/u3/">U3</a>
+    <a href="../units/u4/">U4</a>
+    <a href="../units/u5/">U5</a>
+    <a href="../grammar/relative-clauses/">✨ Relative Clauses</a>
+    <a class="active nav-special" href="index.html">📖 Daily Reading</a>
+    <a href="../games/">🎮 Games</a>
+    <a href="../tenses-practice/">Tenses</a>
+  </div>
+</header>
+
+<main class="wrap dr-wide">
+  <div class="hero">
+    <div class="hero-main">
+      <div class="badge">每日一篇 Mr Cheung 版 · 59 Passages</div>
+      <h1>📖 P.6 Daily Reading Comprehension</h1>
+      <p>Read side-by-side with interactive vocabulary cards, numbered paragraphs, dictionary skills, and instant score feedback!</p>
+    </div>
+    <div class="hero-mascots" aria-hidden="true">
+      <img src="../assets/chiikawa/usagi_happy.png" alt="Usagi"/>
+      <img src="../assets/chiikawa/shisa_happy.png" alt="Shisa"/>
+      <img src="../assets/chiikawa/kuri_happy.png" alt="Friend"/>
+    </div>
+  </div>
+
+  <!-- Student Seat / Weekday Assignment / 59-Pack Browser Toolbar (Zero Student Names!) -->
+  <div class="dr-toolbar">
+    <div class="dr-seat-group">
+      <select id="dr-seat-select" class="dr-select" aria-label="Select Class Seat">
+        <option value="">🎓 Class Seat (6D01–6D35)</option>
+      </select>
+      <input id="dr-pin-input" type="password" inputmode="numeric" maxlength="4" class="dr-pin-input" placeholder="ID Last 4" title="Last 4 digits of your school tw ID (optional for free practice)"/>
+      <button type="button" id="dr-my-today-btn" class="dr-pill-btn">📅 Today's Reading</button>
+      <button type="button" id="dr-browse-btn" class="dr-pill-btn secondary">📚 All 59 Passages ▾</button>
+      <button type="button" id="dr-layout-btn" class="dr-pill-btn secondary">◫ Auto Split</button>
+    </div>
+    <div class="dr-stat-strip">
+      <span id="dr-streak-stat" class="dr-stat-badge streak">🔥 Streak: 0 Days</span>
+      <span id="dr-done-stat" class="dr-stat-badge">📚 Completed: 0 / 59</span>
+    </div>
+  </div>
+
+  <!-- Personal Weekday Email Assignment Strip -->
+  <div id="dr-assign-bar" class="dr-assign-bar"></div>
+
+  <!-- Collapsible 59-Passage Library Drawer -->
+  <section id="dr-library-drawer" class="dr-library-drawer" aria-label="All 59 Reading Passages">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+      <strong style="font-size:1.05rem;color:#1b1d4d">📚 Choose from 59 Reading Passages</strong>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <select id="dr-diff-select" class="dr-select" style="font-size:0.84rem;padding:4px 10px">
+          <option value="all">All Difficulties</option>
+          <option value="Easy">Easy</option>
+          <option value="Mid">Mid</option>
+          <option value="Hard">Hard</option>
+        </select>
+        <input id="dr-search-input" type="search" class="dr-search-input" style="font-size:0.84rem;padding:4px 10px" placeholder="Search topic or ID (e.g. SP01)…"/>
+      </div>
+    </div>
+    <div id="dr-cat-filters" class="dr-filter-row"></div>
+    <div id="dr-pack-grid" class="dr-pack-grid"></div>
+  </section>
+
+  <!-- True iPad Split-Screen Workspace: Left Reading + Right Questions -->
+  <div id="dr-workspace" class="dr-split-workspace">
+    <!-- LEFT PANE: Reading & Words to Know -->
+    <article id="dr-reading-pane" class="dr-reading-pane">
+      <div class="dr-meta-top">
+        <div class="dr-badge-row">
+          <span id="dr-pack-badge" class="badge" style="margin:0">SP01 · Sports Leagues</span>
+          <span id="dr-diff-badge" class="dr-diff-pill Mid">Mid</span>
+          <span id="dr-word-count" style="font-size:0.79rem;font-weight:800;color:#64748b">300 words</span>
+        </div>
+        <div class="dr-font-controls" aria-label="Text Size">
+          <button type="button" class="dr-font-btn" data-size="sm">A-</button>
+          <button type="button" class="dr-font-btn active" data-size="md">A</button>
+          <button type="button" class="dr-font-btn" data-size="lg">A+</button>
+        </div>
+      </div>
+
+      <h2 id="dr-title-en" class="dr-title-en">Loading passage…</h2>
+      <p id="dr-title-cn" class="dr-title-cn"></p>
+
+      <div id="dr-vocab-box" class="dr-vocab-box">
+        <div class="dr-vocab-head">
+          <span>💡 Words to Know · Tap any word to hear &amp; highlight</span>
+          <button type="button" id="dr-toggle-zh" class="dr-font-btn" style="font-size:0.73rem">👁️ Hide 中文</button>
+        </div>
+        <div id="dr-vocab-grid" class="dr-vocab-grid"></div>
+      </div>
+
+      <div id="dr-passage-body" class="dr-passage-body"></div>
+      <div id="dr-source-note" class="dr-source-note"></div>
+    </article>
+
+    <!-- RIGHT PANE: Exam-Aligned Questions -->
+    <section class="dr-quiz-pane" aria-label="Comprehension Questions">
+      <div class="dr-progress-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <strong id="dr-ans-readout" style="font-size:0.9rem;color:#1b1d4d">Graded Questions Answered: 0 / 0</strong>
+          <span style="font-size:0.78rem;font-weight:800;color:#64748b">Tap 📍 Para [X] to locate text</span>
+        </div>
+        <div class="dr-prog-bar-bg"><div id="dr-prog-fg" class="dr-prog-bar-fg"></div></div>
+      </div>
+
+      <div id="dr-questions-host" style="display:flex;flex-direction:column;gap:13px"></div>
+
+      <div class="dr-submit-box">
+        <button type="button" id="dr-submit-btn" class="dr-submit-btn">✓ Submit &amp; Check My Score</button>
+        <div id="dr-result-banner" class="dr-result-banner"></div>
+      </div>
+    </section>
+  </div>
+
+  <p class="footer">
+    <span>每日一篇 Mr Cheung 版 · P.6 Daily Reading Hub</span>
+    <span>Ho Chuen Yiu Memorial Primary School</span>
+  </p>
+</main>
+
+<script src="daily-reading-packs.js?v=1"></script>
+<script src="../assets/js/usagi-shisa-pop.js?v=9"></script>
+<script src="daily-reading.js?v=2"></script>
+</body>
+</html>

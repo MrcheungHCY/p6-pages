@@ -171,6 +171,7 @@
     if (u === "u3") return { guest: "rakko",   costume: "raincoat" };
     if (u === "u4") return { guest: "momonga", costume: "okinawa" };
     if (u === "u5") return { guest: "kuri",    costume: "detective" };
+    if (u === "reading") return { guest: "kuri", costume: "detective" };
     if (u === "rel") return { guest: "hachi",  costume: "royal" };
     if (location.pathname.includes("/games")) return { guest: "momonga", costume: "magical" };
     return { guest: "chii", costume: "ramen" };
@@ -840,6 +841,9 @@
       );
     }
   }
+
+  window.hcyRecordPracticeSolved = recordPracticeSolved;
+  window.hcyCelebrateReading = celebrateAll;
 
   const defs = pageDefaults();
 
