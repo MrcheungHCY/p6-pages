@@ -3,8 +3,8 @@
   "use strict";
 
   const STORE_KEY = "hcy_p6_daily_reading_v1";
-  // Teacher pastes deployed Apps Script Web App URL here (or sets localStorage 'hcy_dr_api_url')
-  const DEFAULT_API_URL = window.HCY_DAILY_READING_API_URL || "";
+  // Live deployed Apps Script Web App URL for 每日一篇 Mr Cheung 版 · Rotation 2026-11
+  const DEFAULT_API_URL = window.HCY_DAILY_READING_API_URL || "https://script.google.com/macros/s/AKfycbzBOlPfJiuppgeAYwZbQapX60-Sbu0Dpluw375SGiewZyCj_Qra7A4EKcHAqsjpAhgpCg/exec";
 
   const PACKS = Array.isArray(window.HCY_DAILY_READING_PACKS) ? window.HCY_DAILY_READING_PACKS : [];
   const PACK_MAP = {};
@@ -518,10 +518,50 @@
     banner.innerHTML = "";
   }
 
+  function queuePendingSync(payload) {
+    if (!payload || !payload.packId) return;
+    const idx = store.pendingSync.findIndex(
+      (x) => x && x.seat === payload.seat && x.packId === payload.packId && x.date === payload.date
+    );
+    if (idx >= 0) store.pendingSync[idx] = payload;
+    else store.pendingSync.push(payload);
+    saveStore(store);
+  }
+
+  async function flushPendingSync() {
+    const apiUrl = getApiUrl();
+    if (!apiUrl || !Array.isArray(store.pendingSync) || !store.pendingSync.length) return;
+    const remaining = [];
+    for (let i = 0; i < store.pendingSync.length; i++) {
+      const item = store.pendingSync[i];
+      if (!item || item.seat === "GUEST") continue;
+      try {
+        const res = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(item)
+        });
+        const data = await res.json();
+        if (!data || !data.ok) remaining.push(item);
+      } catch (_) {
+        remaining.push(item);
+      }
+    }
+    store.pendingSync = remaining;
+    saveStore(store);
+  }
+
   async function syncSubmissionToSheet(payload) {
     const apiUrl = getApiUrl();
     const statusEl = document.getElementById("dr-sync-status");
+    if (!payload || !payload.seat || payload.seat === "GUEST") {
+      if (statusEl) {
+        statusEl.textContent = "✓ Practice score saved on this device! (Select your 6D seat above to record to Mr Cheung's ScoreBoard.)";
+      }
+      return;
+    }
     if (!apiUrl) {
+      queuePendingSync(payload);
       if (statusEl) {
         statusEl.textContent = "✓ Progress & Reading Streak saved!";
       }
@@ -537,12 +577,12 @@
       const data = await res.json();
       if (data && data.ok) {
         if (statusEl) statusEl.textContent = `✅ Synced to Mr Cheung's MasterScores! (Sheet Streak: ${data.streakGood || store.streakDays})`;
+        flushPendingSync();
       } else {
         throw new Error((data && data.error) || "sync_rejected");
       }
     } catch (err) {
-      store.pendingSync.push(payload);
-      saveStore(store);
+      queuePendingSync(payload);
       if (statusEl) statusEl.textContent = "💾 Score saved locally (will auto-sync when online).";
     }
   }
@@ -873,4 +913,5 @@
     !!(urlPack || urlSeat)
   );
   loadPack(currentPackId);
+  flushPendingSync();
 })();
