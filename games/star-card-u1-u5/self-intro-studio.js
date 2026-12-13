@@ -8,19 +8,13 @@
 
   const STORE_KEY = "hcy_p6_koupen_self_intro_v1";
 
-  const SAMPLE_SELF_INTRO =
-    "Good morning, teachers. My name is Ken. I am eleven years old and I study in Primary Six at Tsuen Wan Public Ho Chuen Yiu Memorial Primary School.\n\n" +
-    "I am a cheerful and hard-working student because I enjoy helping my classmates and trying my best in every lesson. My favourite subject is English because reading adventure stories widens my horizons.\n\n" +
-    "In my spare time, I love playing badminton and practising the piano, which teaches me patience and teamwork. As a school prefect, I arrive early every morning to greet younger students politely.\n\n" +
-    "I sincerely hope to join your school and take part in your English drama club in the future. Thank you very much for listening!";
-
   const MOTIVATIONAL_QUOTES = [
     { jp: "ちゃんと練習してえら〜い！💮", en: "Practising your self-introduction today is already a big win! Every clear word builds confidence!" },
     { jp: "いこ〜♪ 🍀", en: "Take a warm breath, smile gently, and let your voice shine naturally!" },
     { jp: "応援してるよー！📣", en: "Red words are just future green words waiting for two more tries — cheering for you!" },
     { jp: "すご〜い！✨", en: "Your pronunciation gets smoother every single day you read aloud!" },
     { jp: "いいことがあるおまじない〜🪄", en: "Good-luck magic spell cast! Eye contact, a bright smile, and a steady pace!" },
-    { jp: "だいすきなんだよ〜💖", en: "Be proud of your own story — teachers love hearing an honest, cheerful voice!" },
+    { jp: "とってもえらい〜🍀", en: "Be proud of your own story — teachers love hearing an honest, cheerful voice!" },
     { jp: "おめでとう！💮🎉", en: "Consistency beats perfection! One daily Hanamaru stamp at a time!" }
   ];
 
@@ -278,7 +272,7 @@
   function burstKoupenParticles(stageId, emojis) {
     const stage = document.getElementById(stageId || "si-penguin-stage");
     if (!stage) return;
-    const list = emojis || ["💮", "🍀", "🌸", "✨", "💖"];
+    const list = emojis || ["🍀", "💮", "🌿", "✨", "⭐"];
     for (let i = 0; i < 8; i++) {
       const sp = document.createElement("span");
       sp.className = "koupen-burst-particle";
@@ -328,7 +322,7 @@
     if (apngFile) {
       setHeroPenguinAnimation(apngFile, badgeTxt || "💮 正能量應援中！", 4200);
     }
-    burstKoupenParticles("si-penguin-stage", ["💮", "🍀", "🌸", "✨", "💖"]);
+    burstKoupenParticles("si-penguin-stage", ["🍀", "💮", "🌿", "✨", "⭐"]);
 
     if (!siState.koupenVoiceOn || (typeof sfxMuted !== "undefined" && sfxMuted)) return;
     if (clip && clip.src) {
@@ -362,9 +356,9 @@
       { v: "erai",     a: "penguins/apng/clap.png",           b: "👏 Clapping for you!" },
       { v: "iko",      a: "penguins/apng/clover_wave.png",    b: "🍀 Lucky Clover!" },
       { v: "sugoi",    a: "penguins/apng/cheer_jump.png",     b: "✨ Super Sparkling!" },
-      { v: "ouen",     a: "penguins/apng/flower_wave.png",    b: "🌸 Cheering for you!" },
+      { v: "ouen",     a: "penguins/apng/flower_wave.png",    b: "🌿 Cheering for you!" },
       { v: "omajinai", a: "penguins/apng/magic_hanamaru.png", b: "🪄 Good-Luck Magic!" },
-      { v: "daisuki",  a: "penguins/apng/hearts_bounce.png",  b: "💖 So Proud of You!" }
+      { v: "mochi",    a: "penguins/apng/dance_music.png",    b: "🎵 Smooth Rhythm!" }
     ];
     const pick = cycle[quoteIdx % cycle.length];
     const q = MOTIVATIONAL_QUOTES[quoteIdx % MOTIVATIONAL_QUOTES.length];
@@ -881,7 +875,7 @@
       : `<span class="perfect-green-tag">👑 100% Green Words — Flawless Self-Introduction!</span>`;
 
     const coachLine = cloudCoachNote
-      ? `<div style="margin-top:6px;font-size:13px;font-weight:800;color:#9D174D">☁️ Penguin Voice Note: ${esc(cloudCoachNote)}</div>`
+      ? `<div style="margin-top:6px;font-size:13px;font-weight:800;color:#15803D">☁️ Penguin Voice Note: ${esc(cloudCoachNote)}</div>`
       : "";
 
     sumBox.innerHTML =
@@ -1110,7 +1104,7 @@
             } else if (fb) {
               if (res.tip) {
                 curItem.tip = res.tip;
-                fb.innerHTML = `<span style="color:#BE123C;font-weight:800">☁️ Almost! Tip: ${esc(res.tip)} (Heard: “${esc(res.transcript || "…")}”)</span>`;
+                fb.innerHTML = `<span style="color:#B91C1C;font-weight:800">☁️ Almost! Tip: ${esc(res.tip)} (Heard: “${esc(res.transcript || "…")}”)</span>`;
               } else if (res.transcript) {
                 fb.textContent = `☁️ Heard: “${res.transcript}” — try saying “${curItem.display}” clearly!`;
               }
@@ -1397,7 +1391,7 @@
         const inspector = document.getElementById("si-word-inspector");
         if (inspector) {
           const inRed = getActiveRedWords().some((r) => r.norm === tok.norm);
-          const tipBadge = tok.tip ? ` <span style="color:#BE123C;font-weight:800">· 💡 ${esc(tok.tip)}</span>` : "";
+          const tipBadge = tok.tip ? ` <span style="color:#B91C1C;font-weight:800">· 💡 ${esc(tok.tip)}</span>` : "";
           inspector.classList.remove("hidden");
           inspector.innerHTML =
             `<span>🔊 Model: <strong>“${esc(tok.clean)}”</strong>${tipBadge}</span>` +
@@ -1448,7 +1442,7 @@
 
     if (!activeList.length) {
       host.innerHTML =
-        `<div class="si-empty-prompt" style="background:linear-gradient(135deg,#ECFDF5,#FFF5F9);border-color:#86EFAC">` +
+        `<div class="si-empty-prompt" style="background:linear-gradient(135deg,#ECFDF5,#F0FDF4);border-color:#86EFAC">` +
           `<img src="penguins/crown.png" alt="Crown Penguin" width="90" height="90">` +
           `<h3 style="color:#065F46">💮 Zero Red Words Remaining!</h3>` +
           `<p style="color:#047857">${masteredList.length > 0 ? `You polished all ${masteredList.length} tricky word${masteredList.length === 1 ? "" : "s"} into Green!` : "Read your Self-Introduction aloud first (or tap any word in your script and click '+ Send to Red Word Trainer') to practise tricky words separately."}</p>` +
@@ -1552,8 +1546,8 @@
       const isCur = getActiveCompanion().id === tier.id;
       return `<button type="button" class="friend-card ${unlocked ? "unlocked" : "locked"} ${isCur ? "equipped" : ""}" data-cid="${tier.id}" ${unlocked ? "" : "disabled"}>` +
         `<img src="${tier.img}" alt="${esc(tier.name)}" width="54" height="54">` +
-        `<div style="font-weight:900;font-size:12.5px;color:#463E42">${esc(tier.name)}</div>` +
-        `<div style="font-size:11px;font-weight:800;color:${unlocked ? "#DB2777" : "#94A3B8"}">` +
+        `<div style="font-weight:900;font-size:12.5px;color:#24382E">${esc(tier.name)}</div>` +
+        `<div style="font-size:11px;font-weight:800;color:${unlocked ? "#15803D" : "#94A3B8"}">` +
           (isCur ? "✓ Active Stage Friend" : unlocked ? "Tap to Invite to Stage" : `Unlock at ${tier.minStamps} Stamps`) +
         `</div>` +
       `</button>`;
@@ -1565,9 +1559,9 @@
         `<div class="stamp-kpi"><span>🔥 Daily Streak</span><strong>${streak} Day${streak === 1 ? "" : "s"}</strong></div>` +
         `<div class="stamp-kpi"><span>🎙️ Total Practice Reads</span><strong>${siState.totalReads || 0}</strong></div>` +
       `</div>` +
-      `<h4 style="margin:12px 0 8px;color:#463E42;font-size:14.5px">💮 Daily Self-Introduction Hanamaru Stamp Card</h4>` +
+      `<h4 style="margin:12px 0 8px;color:#24382E;font-size:14.5px">💮 Daily Self-Introduction Hanamaru Stamp Card</h4>` +
       `<div class="stamp-passport-grid">${gridHtml}</div>` +
-      `<h4 style="margin:16px 0 8px;color:#463E42;font-size:14.5px">🐧 Collectible Positive Penguin Stage Friends</h4>` +
+      `<h4 style="margin:16px 0 8px;color:#24382E;font-size:14.5px">🐧 Collectible Positive Penguin Stage Friends</h4>` +
       `<div class="friends-grid">${friendsHtml}</div>`;
 
     host.querySelectorAll(".friend-card.unlocked").forEach((btn) => {
@@ -1597,16 +1591,26 @@
     const saveBtn = document.getElementById("si-save-script-btn");
     if (saveBtn) saveBtn.onclick = saveEditorScriptAndGoRead;
 
-    const sampleBtn = document.getElementById("si-load-sample-btn");
-    if (sampleBtn) {
-      sampleBtn.onclick = () => {
-        if (ta.value.trim() && ta.value.trim() !== SAMPLE_SELF_INTRO) {
-          if (!confirm("Replace current box text with the 5-Part HCY sample self-introduction?")) return;
-        }
-        ta.value = SAMPLE_SELF_INTRO;
-        updateScriptWordCounter();
-      };
+    function insertGreetingStarter(greeting) {
+      if (!ta) return;
+      const cur = ta.value;
+      if (!cur.trim()) {
+        ta.value = greeting + ", ";
+      } else if (/^good\s+(morning|afternoon)\b[,.!\s]*/i.test(cur)) {
+        ta.value = cur.replace(/^good\s+(morning|afternoon)\b[,.!\s]*/i, greeting + ", ");
+      } else {
+        ta.value = greeting + ", " + cur;
+      }
+      updateScriptWordCounter();
+      ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
     }
+
+    const morningBtn = document.getElementById("si-starter-morning-btn");
+    if (morningBtn) morningBtn.onclick = () => insertGreetingStarter("Good morning");
+
+    const afternoonBtn = document.getElementById("si-starter-afternoon-btn");
+    if (afternoonBtn) afternoonBtn.onclick = () => insertGreetingStarter("Good afternoon");
 
     const clearBtn = document.getElementById("si-clear-script-btn");
     if (clearBtn) {
@@ -1663,11 +1667,7 @@
     // Localhost automated QA alignment verification support (zero effect on production GitHub Pages)
     if (window.location && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")) {
       const qaSpoken = new URLSearchParams(window.location.search).get("qa_spoken");
-      if (qaSpoken) {
-        if (!siState.scriptText.trim()) {
-          siState.scriptText = SAMPLE_SELF_INTRO;
-          tokens = tokenizeScript(siState.scriptText);
-        }
+      if (qaSpoken && siState.scriptText.trim()) {
         switchSubTab("read");
         window.simulateSelfIntroReading(qaSpoken);
       }

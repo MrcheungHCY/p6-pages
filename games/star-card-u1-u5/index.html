@@ -8,22 +8,22 @@
 <title>Positive Penguin Voice Studio · P.6 Self-Intro &amp; Units 1–5 Speaking</title>
 <style>
   :root {
-    --cream-bg: #FFFBF4;
-    --cream-dot: #F2E7D8;
-    --ink: #463E42;
-    --ink-soft: #7A6C73;
-    --sakura: #F472B6;
-    --sakura-deep: #DB2777;
-    --sakura-soft: #FDF2F8;
-    --sakura-border: #FBCFE8;
-    --card-border: #EFE4D6;
-    --mint: #10B981;
+    --cream-bg: #F5FBF6;
+    --cream-dot: #D6EBD9;
+    --ink: #1F352A;
+    --ink-soft: #4F6B5C;
+    --sakura: #22C55E;
+    --sakura-deep: #15803D;
+    --sakura-soft: #ECFDF5;
+    --sakura-border: #A7F3D0;
+    --card-border: #D1E7D6;
+    --mint: #16A34A;
     --mint-bg: #DCFCE7;
-    --mint-ink: #047857;
-    --coral: #E11D48;
-    --coral-bg: #FFE4E6;
+    --mint-ink: #15803D;
+    --coral: #DC2626;
+    --coral-bg: #FEE2E2;
     --gold: #F59E0B;
-    --unit-accent: #DB2777;
+    --unit-accent: #15803D;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -64,7 +64,7 @@
     border: 2px solid var(--sakura-border);
     border-radius: 22px;
     padding: 7px 13px;
-    box-shadow: 0 8px 24px rgba(244, 114, 182, 0.11);
+    box-shadow: 0 8px 24px rgba(34, 197, 94, 0.11);
     z-index: 40;
   }
   .top-row-main {
@@ -86,7 +86,7 @@
     object-fit: contain;
     flex-shrink: 0;
     animation: pgBob 3s ease-in-out infinite;
-    filter: drop-shadow(0 3px 5px rgba(244, 114, 182, 0.22));
+    filter: drop-shadow(0 3px 5px rgba(34, 197, 94, 0.22));
   }
   @keyframes pgBob {
     0%, 100% { transform: translateY(0) rotate(-2deg); }
@@ -147,7 +147,7 @@
   .gm-tab.active {
     background: #FFFFFF;
     color: var(--sakura-deep);
-    box-shadow: 0 3px 10px rgba(244, 114, 182, 0.22);
+    box-shadow: 0 3px 10px rgba(34, 197, 94, 0.22);
   }
   .gm-tab.shooter-tab.active {
     background: linear-gradient(135deg, #EFF6FF, #FFFFFF);
@@ -174,7 +174,7 @@
   }
   .hud-pill.stamp-pill {
     background: var(--sakura-soft);
-    border-color: #F9A8D4;
+    border-color: #86EFAC;
     color: var(--sakura-deep);
     cursor: pointer;
     transition: transform 0.14s ease;
@@ -193,14 +193,14 @@
     height: 36px;
     border-radius: 50%;
     border: 1.5px solid var(--sakura-border);
-    background: #FFF7FB;
+    background: #F2FBF5;
     display: grid;
     place-items: center;
     cursor: pointer;
     padding: 0;
     transition: transform 0.18s ease, background 0.15s ease;
   }
-  .gear-btn:hover { background: #FCE7F3; transform: rotate(20deg); }
+  .gear-btn:hover { background: #DCFCE7; transform: rotate(20deg); }
   .gear-btn img { width: 23px; height: 23px; object-fit: contain; }
 
   .gear-popover {
@@ -223,7 +223,7 @@
     font-size: 13px;
     font-weight: 800;
     color: var(--ink);
-    background: #FFFBF7;
+    background: #F7FCF8;
     border: 1.5px solid var(--card-border);
     border-radius: 12px;
     padding: 8px 11px;
@@ -234,7 +234,7 @@
     justify-content: space-between;
     gap: 8px;
   }
-  .gear-item:hover { background: var(--sakura-soft); border-color: #F9A8D4; }
+  .gear-item:hover { background: var(--sakura-soft); border-color: #86EFAC; }
 
   /* Unit Selector Strip (Shown only on Star Cards & Sky Blaster) */
   #unit-tabs-wrap {
@@ -258,7 +258,7 @@
     padding: 4px 11px;
     border-radius: 999px;
     border: 1.5px solid var(--card-border);
-    background: #FFFBF4;
+    background: #F7FCF8;
     color: var(--ink-soft);
     cursor: pointer;
     transition: all 0.14s ease;
@@ -269,7 +269,7 @@
     background: var(--unit-accent);
     border-color: var(--unit-accent);
     color: #FFFFFF;
-    box-shadow: 0 3px 10px rgba(219, 39, 119, 0.22);
+    box-shadow: 0 3px 10px rgba(21, 128, 61, 0.22);
   }
 
   /* =========================================================
@@ -282,7 +282,7 @@
     flex: 1;
   }
   .si-hero-card {
-    background: linear-gradient(135deg, #FFFFFF 0%, #FFF7FB 62%, #FFFDF8 100%);
+    background: linear-gradient(135deg, #FFFFFF 0%, #F2FBF5 62%, #FAFEFB 100%);
     border: 2px solid var(--sakura-border);
     border-radius: 22px;
     padding: 12px 16px;
@@ -290,15 +290,15 @@
     grid-template-columns: 146px 1fr auto;
     align-items: center;
     gap: 14px;
-    box-shadow: 0 8px 24px rgba(244, 114, 182, 0.10);
+    box-shadow: 0 8px 24px rgba(34, 197, 94, 0.10);
   }
   .si-penguin-stage {
     position: relative;
     width: 144px;
     height: 138px;
     border-radius: 20px;
-    border: 2.5px dashed #F9A8D4;
-    background: radial-gradient(circle at 50% 45%, #FFFFFF 0%, #FDF2F8 100%);
+    border: 2.5px dashed #86EFAC;
+    background: radial-gradient(circle at 50% 45%, #FFFFFF 0%, #ECFDF5 100%);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -322,14 +322,14 @@
     top: -9px;
     left: 50%;
     transform: translateX(-50%);
-    background: linear-gradient(135deg, #F472B6, #EC4899);
+    background: linear-gradient(135deg, #22C55E, #16A34A);
     color: #FFFFFF;
     font-size: 10.5px;
     font-weight: 900;
     padding: 2px 9px;
     border-radius: 999px;
     white-space: nowrap;
-    box-shadow: 0 3px 8px rgba(236, 72, 153, 0.28);
+    box-shadow: 0 3px 8px rgba(22, 163, 74, 0.28);
   }
   .poke-hint {
     font-size: 10.5px;
@@ -338,7 +338,7 @@
     background: rgba(255, 255, 255, 0.9);
     padding: 1px 8px;
     border-radius: 999px;
-    border: 1px solid #FBCFE8;
+    border: 1px solid #A7F3D0;
     margin-top: 2px;
   }
   .koupen-burst-particle {
@@ -368,9 +368,9 @@
   .si-comp-tag {
     font-size: 11.5px;
     font-weight: 900;
-    background: #FFF1F7;
+    background: #E8FAEE;
     color: var(--sakura-deep);
-    border: 1.5px solid #F9A8D4;
+    border: 1.5px solid #86EFAC;
     padding: 2px 10px;
     border-radius: 999px;
   }
@@ -411,10 +411,10 @@
 
   .si-speech-bubble {
     background: #FFFFFF;
-    border: 1.8px solid #FBCFE8;
+    border: 1.8px solid #A7F3D0;
     border-radius: 16px;
     padding: 8px 13px;
-    box-shadow: 0 3px 10px rgba(244, 114, 182, 0.08);
+    box-shadow: 0 3px 10px rgba(34, 197, 94, 0.08);
   }
   #si-quote-jp {
     font-size: 13px;
@@ -440,7 +440,7 @@
     font-weight: 900;
     padding: 3px 9px;
     border-radius: 999px;
-    border: 1.5px solid #FBCFE8;
+    border: 1.5px solid #A7F3D0;
     background: #FFFFFF;
     color: var(--ink);
     cursor: pointer;
@@ -450,15 +450,15 @@
 
   /* 7-Slot Mini Stamp Strip on Right of Hero */
   .si-mini-stamp-card {
-    background: #FFFDF9;
-    border: 1.8px dashed #F9A8D4;
+    background: #FAFEFB;
+    border: 1.8px dashed #86EFAC;
     border-radius: 18px;
     padding: 9px 11px;
     text-align: center;
     cursor: pointer;
     transition: transform 0.14s ease;
   }
-  .si-mini-stamp-card:hover { transform: translateY(-2px); background: #FFF7FB; }
+  .si-mini-stamp-card:hover { transform: translateY(-2px); background: #F2FBF5; }
   .si-mini-stamp-title {
     font-size: 11px;
     font-weight: 900;
@@ -477,7 +477,7 @@
     width: 30px;
     height: 30px;
     border-radius: 50%;
-    border: 1.5px dashed #E5D4C0;
+    border: 1.5px dashed #C5DFCA;
     background: #FFFFFF;
     display: grid;
     place-items: center;
@@ -486,8 +486,8 @@
     color: #C4B5A5;
   }
   .mini-stamp-circle.stamped {
-    border: 1.5px solid #F9A8D4;
-    background: #FFF1F7;
+    border: 1.5px solid #86EFAC;
+    background: #E8FAEE;
   }
   .mini-stamp-circle img {
     width: 24px;
@@ -523,10 +523,10 @@
   }
   .si-subtab:hover { background: var(--sakura-soft); color: var(--sakura-deep); }
   .si-subtab.active {
-    background: linear-gradient(135deg, #FDF2F8, #FCE7F3);
-    border-color: #F472B6;
+    background: linear-gradient(135deg, #ECFDF5, #DCFCE7);
+    border-color: #22C55E;
     color: var(--sakura-deep);
-    box-shadow: 0 3px 9px rgba(244, 114, 182, 0.16);
+    box-shadow: 0 3px 9px rgba(34, 197, 94, 0.16);
   }
   .tab-cnt {
     font-size: 11.5px;
@@ -536,9 +536,9 @@
     color: #475569;
   }
   .tab-cnt.has-red {
-    background: #FFE4E6;
-    color: #BE123C;
-    border: 1px solid #FDA4AF;
+    background: #FEE2E2;
+    color: #B91C1C;
+    border: 1px solid #FCA5A5;
   }
 
   /* Sub-Panels */
@@ -559,7 +559,7 @@
     gap: 10px;
     flex-wrap: wrap;
     padding-bottom: 10px;
-    border-bottom: 1.5px dashed #F2E7D8;
+    border-bottom: 1.5px dashed #D6EBD9;
   }
   .si-ctrl-left, .si-ctrl-right {
     display: flex;
@@ -573,38 +573,38 @@
     font-weight: 900;
     padding: 9px 16px;
     border-radius: 14px;
-    border: 2px solid #F472B6;
+    border: 2px solid #22C55E;
     background: #FFFFFF;
     color: var(--ink);
     cursor: pointer;
     transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
-    box-shadow: 0 3px 0 #F9A8D4;
+    box-shadow: 0 3px 0 #86EFAC;
   }
   .koupen-btn:hover:not(:disabled) { transform: translateY(-1px); }
   .koupen-btn:disabled { opacity: 0.65; cursor: wait; }
   .koupen-btn.primary {
-    background: linear-gradient(135deg, #F472B6, #EC4899);
-    border-color: #DB2777;
+    background: linear-gradient(135deg, #22C55E, #16A34A);
+    border-color: #15803D;
     color: #FFFFFF;
-    box-shadow: 0 3px 0 #BE185D;
+    box-shadow: 0 3px 0 #166534;
   }
   .koupen-btn.secondary {
     background: #FFF9F5;
-    border-color: #E5D4C0;
+    border-color: #C5DFCA;
     color: var(--ink);
-    box-shadow: 0 3px 0 #DEC8B0;
+    box-shadow: 0 3px 0 #B5D6BC;
   }
   .koupen-btn.coral {
-    background: linear-gradient(135deg, #FB7185, #E11D48);
-    border-color: #BE123C;
+    background: linear-gradient(135deg, #EF4444, #DC2626);
+    border-color: #B91C1C;
     color: #FFFFFF;
-    box-shadow: 0 3px 0 #9F1239;
+    box-shadow: 0 3px 0 #991B1B;
   }
   .koupen-btn.mic-recording {
-    background: linear-gradient(135deg, #10B981, #059669);
-    border-color: #047857;
+    background: linear-gradient(135deg, #F59E0B, #D97706);
+    border-color: #B45309;
     color: #FFFFFF;
-    box-shadow: 0 3px 0 #065F46;
+    box-shadow: 0 3px 0 #92400E;
     animation: pulseMic 1.3s infinite;
   }
   .koupen-mini-btn {
@@ -613,13 +613,13 @@
     font-weight: 900;
     padding: 5px 11px;
     border-radius: 10px;
-    border: 1.5px solid #E5D4C0;
-    background: #FFFBF7;
+    border: 1.5px solid #C5DFCA;
+    background: #F7FCF8;
     color: var(--ink);
     cursor: pointer;
   }
-  .koupen-mini-btn:hover { background: var(--sakura-soft); border-color: #F472B6; }
-  .koupen-mini-btn.coral { background: #FFE4E6; border-color: #FDA4AF; color: #BE123C; }
+  .koupen-mini-btn:hover { background: var(--sakura-soft); border-color: #22C55E; }
+  .koupen-mini-btn.coral { background: #FEE2E2; border-color: #FCA5A5; color: #B91C1C; }
 
   .g-pill, .r-pill, .t-pill {
     font-size: 12.5px;
@@ -631,12 +631,12 @@
     gap: 4px;
   }
   .g-pill { background: #DCFCE7; color: #047857; border: 1.5px solid #86EFAC; }
-  .r-pill { background: #FFE4E6; color: #BE123C; border: 1.5px solid #FDA4AF; }
+  .r-pill { background: #FEE2E2; color: #B91C1C; border: 1.5px solid #FCA5A5; }
   .t-pill { background: #FFF8EE; color: #7A6C73; border: 1.5px solid #EFE4D6; }
 
   .si-heard-strip {
-    background: #FFF9FC;
-    border: 1.5px solid #FBCFE8;
+    background: #F3FCF6;
+    border: 1.5px solid #A7F3D0;
     border-radius: 12px;
     padding: 6px 12px;
     font-size: 13px;
@@ -666,8 +666,8 @@
 
   /* Passage Reading Board & Green/Red Word Tokens */
   .si-passage-board {
-    background: #FFFDF9;
-    border: 2px dashed #EFE0CF;
+    background: #FAFEFB;
+    border: 2px dashed #CBE4D0;
     border-radius: 18px;
     padding: 16px 18px;
     min-height: 190px;
@@ -691,8 +691,8 @@
     transition: all 0.14s ease;
   }
   .si-word:hover {
-    background: #FDF2F8;
-    border-color: #F9A8D4;
+    background: #ECFDF5;
+    border-color: #86EFAC;
   }
   .si-word.green {
     background: #DCFCE7;
@@ -700,10 +700,10 @@
     border-color: #6EE7B7;
   }
   .si-word.red {
-    background: #FFE4E6;
-    color: #BE123C;
-    border-color: #FDA4AF;
-    text-decoration: underline wavy #FB7185 1.5px;
+    background: #FEE2E2;
+    color: #B91C1C;
+    border-color: #FCA5A5;
+    text-decoration: underline wavy #EF4444 1.5px;
     text-underline-offset: 4px;
   }
   .si-word.cursor-now {
@@ -717,8 +717,8 @@
 
   /* Reading Summary & Stamp Award Box */
   .si-read-summary-box {
-    background: linear-gradient(135deg, #FFF5F9, #FFFDF7);
-    border: 2px solid #F9A8D4;
+    background: linear-gradient(135deg, #F0FDF4, #FAFEFB);
+    border: 2px solid #86EFAC;
     border-radius: 18px;
     padding: 13px 16px;
     display: flex;
@@ -746,7 +746,7 @@
   }
   .si-stamp-award-pill {
     background: #FFFFFF;
-    border: 1.8px solid #F9A8D4;
+    border: 1.8px solid #86EFAC;
     border-radius: 14px;
     padding: 8px 13px;
     display: flex;
@@ -773,8 +773,8 @@
 
   /* Script Editor + OCR Dropzone */
   .si-ocr-dropzone {
-    background: linear-gradient(135deg, #FFF7FB, #FFFDF8);
-    border: 2.5px dashed #F9A8D4;
+    background: linear-gradient(135deg, #F2FBF5, #FAFEFB);
+    border: 2.5px dashed #86EFAC;
     border-radius: 18px;
     padding: 14px 18px;
     display: flex;
@@ -785,8 +785,8 @@
     transition: background 0.14s ease, border-color 0.14s ease;
   }
   .si-ocr-dropzone:hover, .si-ocr-dropzone.drag {
-    background: #FCE7F3;
-    border-color: #EC4899;
+    background: #DCFCE7;
+    border-color: #16A34A;
   }
   .si-ocr-left {
     display: flex;
@@ -794,8 +794,8 @@
     gap: 12px;
   }
   .si-ocr-status {
-    background: #FFF9FC;
-    border: 1.5px solid #FBCFE8;
+    background: #F3FCF6;
+    border: 1.5px solid #A7F3D0;
     border-radius: 14px;
     padding: 10px 13px;
     display: flex;
@@ -805,7 +805,7 @@
   .si-ocr-prog-track {
     width: 100%;
     height: 8px;
-    background: #FCE7F3;
+    background: #DCFCE7;
     border-radius: 999px;
     overflow: hidden;
     margin-top: 5px;
@@ -813,7 +813,7 @@
   .si-ocr-prog-fill {
     height: 100%;
     width: 0%;
-    background: linear-gradient(90deg, #F472B6, #10B981);
+    background: linear-gradient(90deg, #22C55E, #10B981);
     transition: width 0.2s ease;
   }
   #si-ocr-thumb {
@@ -821,7 +821,7 @@
     height: 56px;
     object-fit: cover;
     border-radius: 10px;
-    border: 1.5px solid #F9A8D4;
+    border: 1.5px solid #86EFAC;
     flex-shrink: 0;
   }
   #si-script-textarea {
@@ -832,16 +832,16 @@
     font-weight: 700;
     line-height: 1.58;
     color: var(--ink);
-    background: #FFFDF9;
-    border: 2px solid #E5D4C0;
+    background: #FAFEFB;
+    border: 2px solid #C5DFCA;
     border-radius: 16px;
     padding: 13px 15px;
     resize: vertical;
   }
   #si-script-textarea:focus {
     outline: none;
-    border-color: #F472B6;
-    box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.16);
+    border-color: #22C55E;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.16);
   }
 
   /* Separate Red-Word Pronunciation Trainer */
@@ -858,19 +858,19 @@
     font-weight: 900;
     padding: 5px 12px;
     border-radius: 999px;
-    border: 1.5px solid #FDA4AF;
-    background: #FFF1F2;
-    color: #BE123C;
+    border: 1.5px solid #FCA5A5;
+    background: #FEF2F2;
+    color: #B91C1C;
     cursor: pointer;
   }
   .rw-chip.active {
-    background: #E11D48;
-    border-color: #BE123C;
+    background: #DC2626;
+    border-color: #B91C1C;
     color: #FFFFFF;
   }
   .rw-stage-card {
-    background: linear-gradient(180deg, #FFF9FB 0%, #FFFFFF 100%);
-    border: 2.5px solid #F9A8D4;
+    background: linear-gradient(180deg, #F7FCF9 0%, #FFFFFF 100%);
+    border: 2.5px solid #86EFAC;
     border-radius: 20px;
     padding: 18px 20px;
     text-align: center;
@@ -890,19 +890,19 @@
   .rw-big-word {
     font-size: clamp(30px, 4.2vw, 42px);
     font-weight: 900;
-    color: #BE123C;
+    color: #B91C1C;
     letter-spacing: 0.01em;
     padding: 4px 18px;
-    background: #FFE4E6;
-    border: 2px solid #FDA4AF;
+    background: #FEE2E2;
+    border: 2px solid #FCA5A5;
     border-radius: 16px;
   }
   .rw-tip-pill {
     font-size: 13.5px;
     font-weight: 800;
-    color: #9D174D;
-    background: #FDF2F8;
-    border: 1.5px solid #FBCFE8;
+    color: #166534;
+    background: #ECFDF5;
+    border: 1.5px solid #86EFAC;
     padding: 5px 14px;
     border-radius: 999px;
   }
@@ -910,15 +910,15 @@
     font-size: 15.5px;
     font-weight: 700;
     color: var(--ink);
-    background: #FFFDF8;
-    border: 1.5px dashed #E5D4C0;
+    background: #FAFEFB;
+    border: 1.5px dashed #C5DFCA;
     border-radius: 13px;
     padding: 9px 15px;
     max-width: 680px;
   }
   .rw-ctx-hl {
-    background: #FFE4E6;
-    color: #BE123C;
+    background: #FEE2E2;
+    color: #B91C1C;
     font-weight: 900;
     padding: 1px 6px;
     border-radius: 6px;
@@ -943,7 +943,7 @@
     justify-content: space-between;
     gap: 8px;
     padding-top: 8px;
-    border-top: 1.5px dashed #F2E7D8;
+    border-top: 1.5px dashed #D6EBD9;
   }
 
   /* 14-Slot Daily Hanamaru Stamp Passport & Collectible Friends */
@@ -953,8 +953,8 @@
     gap: 10px;
   }
   .stamp-kpi {
-    background: #FFF7FB;
-    border: 1.8px solid #FBCFE8;
+    background: #F2FBF5;
+    border: 1.8px solid #A7F3D0;
     border-radius: 16px;
     padding: 10px 12px;
     text-align: center;
@@ -970,8 +970,8 @@
     gap: 8px;
   }
   .stamp-slot {
-    background: #FFFDF9;
-    border: 2px dashed #E5D4C0;
+    background: #FAFEFB;
+    border: 2px dashed #C5DFCA;
     border-radius: 16px;
     padding: 9px 6px;
     text-align: center;
@@ -982,9 +982,9 @@
     min-height: 102px;
   }
   .stamp-slot.earned {
-    background: linear-gradient(180deg, #FFF1F7 0%, #FFFFFF 100%);
-    border: 2px solid #F472B6;
-    box-shadow: 0 4px 12px rgba(244, 114, 182, 0.14);
+    background: linear-gradient(180deg, #E8FAEE 0%, #FFFFFF 100%);
+    border: 2px solid #22C55E;
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.14);
   }
   .stamp-day-num { font-size: 11px; font-weight: 900; color: var(--ink-soft); }
   .stamp-ink-img {
@@ -997,7 +997,7 @@
     width: 42px;
     height: 42px;
     border-radius: 50%;
-    border: 1.5px dashed #E5D4C0;
+    border: 1.5px dashed #C5DFCA;
     display: grid;
     place-items: center;
     font-size: 17px;
@@ -1016,7 +1016,7 @@
   }
   .friend-card {
     font-family: inherit;
-    background: #FFFDF9;
+    background: #FAFEFB;
     border: 2px solid var(--card-border);
     border-radius: 16px;
     padding: 10px 8px;
@@ -1027,11 +1027,11 @@
     cursor: pointer;
     transition: transform 0.14s ease;
   }
-  .friend-card.unlocked:hover { transform: translateY(-2px); border-color: #F472B6; }
+  .friend-card.unlocked:hover { transform: translateY(-2px); border-color: #22C55E; }
   .friend-card.equipped {
-    background: #FFF1F7;
-    border-color: #EC4899;
-    box-shadow: 0 4px 12px rgba(236, 72, 153, 0.15);
+    background: #E8FAEE;
+    border-color: #16A34A;
+    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.15);
   }
   .friend-card.locked {
     opacity: 0.52;
@@ -1041,8 +1041,8 @@
   .friend-card img { object-fit: contain; }
 
   .si-empty-prompt {
-    background: #FFF9FC;
-    border: 2px dashed #F9A8D4;
+    background: #F3FCF6;
+    border: 2px dashed #86EFAC;
     border-radius: 18px;
     padding: 24px 18px;
     text-align: center;
@@ -1091,7 +1091,7 @@
     padding: 5px 10px;
     border-radius: 10px;
     border: 1.5px solid var(--card-border);
-    background: #FFFBF4;
+    background: #F7FCF8;
     color: var(--ink-soft);
     cursor: pointer;
     transition: all 0.12s;
@@ -1104,14 +1104,14 @@
     font-weight: 900;
   }
   .m-btn.active {
-    background: linear-gradient(135deg, #F472B6, #EC4899);
+    background: linear-gradient(135deg, #22C55E, #16A34A);
     color: #FFFFFF;
-    border-color: #DB2777;
+    border-color: #15803D;
     font-weight: 900;
   }
 
   .command-dock {
-    background: linear-gradient(135deg, #FFFFFF, #FFF5FA);
+    background: linear-gradient(135deg, #FFFFFF, #F0FDF4);
     border: 2px solid var(--sakura-border);
     border-radius: 20px;
     padding: 9px 14px;
@@ -1119,13 +1119,13 @@
     grid-template-columns: auto 1fr auto;
     align-items: center;
     gap: 12px;
-    box-shadow: 0 6px 18px rgba(244, 114, 182, 0.10);
+    box-shadow: 0 6px 18px rgba(34, 197, 94, 0.10);
   }
   .mascot-box {
     width: 60px; height: 62px;
     border-radius: 16px;
-    background: #FFFDF9;
-    border: 2px dashed #F9A8D4;
+    background: #FAFEFB;
+    border: 2px dashed #86EFAC;
     display: grid;
     place-items: center;
     overflow: hidden;
@@ -1163,24 +1163,24 @@
   }
   .wave-fill {
     height: 100%; width: 0%;
-    background: linear-gradient(90deg, #10B981, #F59E0B, #EC4899);
+    background: linear-gradient(90deg, #10B981, #F59E0B, #16A34A);
     transition: width 0.05s linear;
   }
-  .sens-slider { width: 66px; accent-color: #EC4899; cursor: pointer; }
+  .sens-slider { width: 66px; accent-color: #16A34A; cursor: pointer; }
   .dock-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
   .dock-btn {
     font-family: inherit; font-size: 13px; font-weight: 900;
-    padding: 7px 13px; border-radius: 12px; border: 2px solid #DB2777;
-    background: linear-gradient(135deg, #F472B6, #EC4899); color: #FFFFFF; cursor: pointer;
-    box-shadow: 0 3px 0 #BE185D; white-space: nowrap;
+    padding: 7px 13px; border-radius: 12px; border: 2px solid #15803D;
+    background: linear-gradient(135deg, #22C55E, #16A34A); color: #FFFFFF; cursor: pointer;
+    box-shadow: 0 3px 0 #166534; white-space: nowrap;
   }
   .dock-btn:hover { filter: brightness(1.04); }
   .dock-btn.mic-live {
-    background: linear-gradient(135deg, #10B981, #059669); border-color: #047857; color: #fff; box-shadow: 0 3px 0 #065F46;
+    background: linear-gradient(135deg, #F59E0B, #D97706); border-color: #B45309; color: #fff; box-shadow: 0 3px 0 #92400E;
     animation: pulseMic 1.3s infinite;
   }
   .dock-btn.secondary {
-    background: #FFFBF4; border-color: #DEC8B0; color: var(--ink); box-shadow: 0 3px 0 #D4BC9E;
+    background: #F7FCF8; border-color: #B5D6BC; color: var(--ink); box-shadow: 0 3px 0 #A3CBB0;
   }
   @keyframes pulseMic {
     0%, 100% { transform: scale(1); }
@@ -1205,14 +1205,14 @@
     user-select: none; overflow: hidden;
   }
   .card-grid.grid8 .star-card { min-height: 80px; padding: 9px 14px; gap: 3px; }
-  .star-card:hover:not(.cleared) { transform: translateY(-2px); border-color: #F9A8D4; }
+  .star-card:hover:not(.cleared) { transform: translateY(-2px); border-color: #86EFAC; }
   .star-card.target {
-    border-color: #F472B6;
-    box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.28), 0 8px 20px rgba(244, 114, 182, 0.14);
-    background: linear-gradient(180deg, #FFF7FB 0%, #FFFFFF 100%);
+    border-color: #22C55E;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.28), 0 8px 20px rgba(34, 197, 94, 0.14);
+    background: linear-gradient(180deg, #F2FBF5 0%, #FFFFFF 100%);
   }
   .star-card.cleared { opacity: 0.24; pointer-events: none; transform: scale(0.95); filter: grayscale(0.4); }
-  .star-card.shake { animation: cardShake 0.32s ease; border-color: #FB7185; }
+  .star-card.shake { animation: cardShake 0.32s ease; border-color: #EF4444; }
   @keyframes cardShake {
     0%, 100% { transform: translateX(0); }
     25% { transform: translateX(-6px); }
@@ -1223,13 +1223,13 @@
     font-size: 10.5px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em;
     padding: 2px 8px; border-radius: 999px; background: var(--sakura-soft); color: var(--unit-accent);
   }
-  .card-star { font-size: 15px; line-height: 1; color: #F472B6; }
+  .card-star { font-size: 15px; line-height: 1; color: #22C55E; }
   .card-main { font-size: clamp(18.5px, 2.15vw, 23px); font-weight: 900; color: var(--ink); line-height: 1.18; }
   .card-grid.grid8 .card-main { font-size: clamp(15.5px, 1.7vw, 18.5px); line-height: 1.25; }
-  .hl-gram { background: #FCE7F3; color: #BE185D; padding: 0 5px; border-radius: 5px; }
+  .hl-gram { background: #DCFCE7; color: #166534; padding: 0 5px; border-radius: 5px; }
   .card-clue { font-size: 11.5px; font-weight: 700; color: var(--ink-soft); line-height: 1.24; }
   .charge-track { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; }
-  .charge-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #10B981, #F472B6); transition: width 0.05s linear; }
+  .charge-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #10B981, #22C55E); transition: width 0.05s linear; }
 
   /* =========================================================
      VIEW 2: SKY BLASTER ARCADE SHOOTER
@@ -1264,13 +1264,13 @@
     padding: 4px 10px;
     border-radius: 9px;
     border: 1.5px solid var(--card-border);
-    background: #FFFBF4;
+    background: #F7FCF8;
     color: var(--ink-soft);
     cursor: pointer;
   }
   .diff-btn.active[data-diff="easy"] { background: #10B981; color: #FFFFFF; border-color: #059669; }
   .diff-btn.active[data-diff="normal"] { background: #F59E0B; color: #FFFFFF; border-color: #D97706; }
-  .diff-btn.active[data-diff="hard"] { background: #E11D48; color: #FFFFFF; border-color: #BE123C; }
+  .diff-btn.active[data-diff="hard"] { background: #DC2626; color: #FFFFFF; border-color: #B91C1C; }
 
   .color-swatch {
     width: 24px; height: 24px;
@@ -1293,7 +1293,7 @@
     padding: 4px 10px;
     border-radius: 10px;
     border: 1.5px solid var(--card-border);
-    background: #FFFBF4;
+    background: #F7FCF8;
     color: var(--ink);
     cursor: pointer;
   }
@@ -1303,10 +1303,10 @@
     width: 100%;
     height: 552px;
     border-radius: 22px;
-    border: 3px solid #F9A8D4;
+    border: 3px solid #86EFAC;
     background: #050915;
     overflow: hidden;
-    box-shadow: 0 12px 28px rgba(244, 114, 182, 0.18);
+    box-shadow: 0 12px 28px rgba(34, 197, 94, 0.18);
   }
   #shooter-canvas {
     width: 100%;
@@ -1329,7 +1329,7 @@
     max-width: 470px;
     margin: 0 auto;
     background: rgba(9, 14, 31, 0.84);
-    border: 1.5px solid rgba(244, 114, 182, 0.6);
+    border: 1.5px solid rgba(34, 197, 94, 0.6);
     border-radius: 12px;
     padding: 5px 12px;
     color: #F8FAFC;
@@ -1356,7 +1356,7 @@
   .boss-hp-fill {
     height: 100%;
     width: 100%;
-    background: linear-gradient(90deg, #F472B6, #FB7185, #FACC15);
+    background: linear-gradient(90deg, #22C55E, #EF4444, #FACC15);
     transition: width 0.2s ease;
   }
   .shields-pill, .powerup-status-pill {
@@ -1386,7 +1386,7 @@
   .lock-pill {
     pointer-events: auto;
     background: rgba(9, 14, 31, 0.88);
-    border: 1.5px solid rgba(244, 114, 182, 0.55);
+    border: 1.5px solid rgba(34, 197, 94, 0.55);
     border-radius: 12px;
     padding: 5px 11px;
     font-size: 12.5px;
@@ -1424,9 +1424,9 @@
   }
   .arena-overlay.hidden { display: none; }
   .briefing-card {
-    background: #FFFDF9;
+    background: #FAFEFB;
     color: var(--ink);
-    border: 3px solid #F472B6;
+    border: 3px solid #22C55E;
     border-radius: 24px;
     padding: 20px 24px;
     max-width: 540px;
@@ -1447,8 +1447,8 @@
     text-align: left;
   }
   .pu-item {
-    background: #FFF7FB;
-    border: 1.5px solid #FBCFE8;
+    background: #F2FBF5;
+    border: 1.5px solid #A7F3D0;
     border-radius: 12px;
     padding: 7px 10px;
     font-size: 12px;
@@ -1462,11 +1462,11 @@
     font-weight: 900;
     padding: 11px 28px;
     border-radius: 999px;
-    border: 2px solid #DB2777;
-    background: linear-gradient(135deg, #F472B6, #EC4899);
+    border: 2px solid #15803D;
+    background: linear-gradient(135deg, #22C55E, #16A34A);
     color: #fff;
     cursor: pointer;
-    box-shadow: 0 5px 16px rgba(236, 72, 153, 0.36);
+    box-shadow: 0 5px 16px rgba(22, 163, 74, 0.36);
   }
   .launch-btn:hover { transform: translateY(-1px) scale(1.02); }
 
@@ -1486,7 +1486,7 @@
   .victory-card {
     background: #FFFFFF;
     color: var(--ink);
-    border: 3.5px solid #F472B6;
+    border: 3.5px solid #22C55E;
     border-radius: 24px;
     padding: 22px 26px;
     max-width: 500px;
@@ -1495,7 +1495,7 @@
     box-shadow: 0 20px 50px rgba(70, 62, 66, 0.25);
   }
   .victory-card.failed-card {
-    border-color: #FB7185;
+    border-color: #EF4444;
   }
   .vic-stars {
     font-size: 40px;
@@ -1511,8 +1511,8 @@
     margin: 15px 0 18px;
   }
   .vic-box {
-    background: #FFF9FC;
-    border: 1.8px solid #FBCFE8;
+    background: #F3FCF6;
+    border: 1.8px solid #A7F3D0;
     border-radius: 14px;
     padding: 9px 8px;
   }
@@ -1525,14 +1525,14 @@
     font-weight: 900;
     padding: 9px 18px;
     border-radius: 13px;
-    border: 2px solid #E5D4C0;
-    background: #FFFBF4;
+    border: 2px solid #C5DFCA;
+    background: #F7FCF8;
     color: var(--ink);
     cursor: pointer;
   }
   .vic-btn.primary {
-    background: linear-gradient(135deg, #F472B6, #EC4899);
-    border-color: #DB2777;
+    background: linear-gradient(135deg, #22C55E, #16A34A);
+    border-color: #15803D;
     color: #FFFFFF;
   }
 
@@ -1543,8 +1543,8 @@
     font-weight: 700;
     padding: 9px 12px;
     border-radius: 12px;
-    border: 1.8px solid #E5D4C0;
-    background: #FFFDF9;
+    border: 1.8px solid #C5DFCA;
+    background: #FAFEFB;
     color: var(--ink);
     margin-top: 4px;
   }
@@ -1687,7 +1687,7 @@
 
       <div class="si-heard-strip">
         <span id="si-live-heard-pill">🎙️ Tap “Read My Script Aloud” — clear words turn 🟢 Green and words to polish turn 🔴 Red!</span>
-        <span style="font-size:12px;color:#9D174D;font-weight:800">👆 Tap any word anytime to hear its British model voice!</span>
+        <span style="font-size:12px;color:#15803D;font-weight:800">👆 Tap any word anytime to hear its British model voice!</span>
       </div>
 
       <div id="si-read-summary-box" class="si-read-summary-box hidden"></div>
@@ -1718,14 +1718,20 @@
       </div>
 
       <div>
-        <label for="si-script-textarea" style="display:block;font-size:13.5px;font-weight:900;color:var(--ink);margin-bottom:6px">
-          ✍️ My Personal Self-Introduction Script (Type, Paste, or Edit OCR Text):
-        </label>
-        <textarea id="si-script-textarea" placeholder="Good morning, teachers. My name is ..."></textarea>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:7px">
+          <label for="si-script-textarea" style="font-size:13.5px;font-weight:900;color:var(--ink)">
+            ✍️ My Personal Self-Introduction Script (Type, Paste, or Scan Photo):
+          </label>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <span style="font-size:12px;font-weight:800;color:var(--ink-soft)">Starter:</span>
+            <button type="button" class="koupen-mini-btn" id="si-starter-morning-btn">☀️ Good morning</button>
+            <button type="button" class="koupen-mini-btn" id="si-starter-afternoon-btn">🌤️ Good afternoon</button>
+          </div>
+        </div>
+        <textarea id="si-script-textarea" placeholder="Good morning / Good afternoon ..."></textarea>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px">
           <span id="si-script-wc" style="font-size:12.5px;font-weight:800;color:var(--ink-soft)">0 words</span>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button type="button" class="koupen-btn secondary" id="si-load-sample-btn">✨ Load 5-Part Sample</button>
             <button type="button" class="koupen-btn secondary" id="si-clear-script-btn">🗑️ Clear</button>
             <button type="button" class="koupen-btn primary" id="si-save-script-btn">💾 Save &amp; Start Practising →</button>
           </div>
@@ -1817,7 +1823,7 @@
         <div class="shields-pill" id="sh-shields">❤️❤️❤️❤️</div>
         <div class="boss-hud">
           <div class="boss-hud-row">
-            <span id="sh-boss-name" style="color:#F9A8D4">BOSS · GERM KING VIRAX</span>
+            <span id="sh-boss-name" style="color:#86EFAC">BOSS · GERM KING VIRAX</span>
             <span id="sh-boss-hp-txt" style="color:#FDE047">16 / 16 TO K.O.</span>
           </div>
           <div class="boss-hp-track"><div class="boss-hp-fill" id="sh-boss-hp-fill"></div></div>
@@ -1984,7 +1990,7 @@ function buildMixUnit() {
     id: "mix",
     code: "ALL MIX",
     title: "U1–U5 + Frequent Mix",
-    accent: "#7c3aed",
+    accent: "#15803d",
     badge: "All 5 Units + High-Frequency Words Mix",
     mascot: "mix",
     bossName: "Omega Lexicon Leviathan",
@@ -4501,7 +4507,7 @@ window.hcyMarkGameCleared = function(gameId, gameTitle) {
 };
 /* === HCY P.6 LEGENDARY QUEST STAGE-CLEAR STAMP END === */
 </script>
-<script src="self-intro-studio.js?v=2"></script>
+<script src="self-intro-studio.js?v=3"></script>
 <script>
 if (window.initSelfIntroStudio) window.initSelfIntroStudio();
 if (window.KoupenCloudVoice) window.KoupenCloudVoice.refreshStatusBadges();
