@@ -11,7 +11,9 @@
   const COLORS = ["#ffd23f", "#ff7ab6", "#3b6bff", "#3fdcb0", "#a77bff", "#ff922b"];
   const QUEST_KEY = "hcy_p6_quest_v1";
   const SNOW_PREF_KEY = "hcy_p6_snow_on_v1";
+  const IWB_PREF_KEY = "hcy_p6_iwb_mode_v1";
   const DR_BRIDGE_KEY = "hcy_6d_dr_bridge_v3";
+  const DR_TAB_BRIDGE_KEY = "hcy_6d_dr_tab_bridge_v3";
   const DR_SNOOZE_KEY = "hcy_6d_dr_snooze_v1";
   const DR_API_URL = "https://script.google.com/macros/s/AKfycbzBOlPfJiuppgeAYwZbQapX60-Sbu0Dpluw375SGiewZyCj_Qra7A4EKcHAqsjpAhgpCg/exec";
 
@@ -132,6 +134,21 @@
     const savedSnow = localStorage.getItem(SNOW_PREF_KEY);
     if (savedSnow === "0") snowEnabled = false;
   } catch (_) {}
+
+  let iwbModeEnabled = false;
+  try {
+    const qpIwb = new URLSearchParams(location.search).get("iwb");
+    if (qpIwb === "1") {
+      iwbModeEnabled = true;
+      localStorage.setItem(IWB_PREF_KEY, "1");
+    } else if (qpIwb === "0") {
+      iwbModeEnabled = false;
+      localStorage.setItem(IWB_PREF_KEY, "0");
+    } else if (localStorage.getItem(IWB_PREF_KEY) === "1") {
+      iwbModeEnabled = true;
+    }
+  } catch (_) {}
+  if (iwbModeEnabled) document.body.classList.add("vp-iwb-mode");
 
   let snowCanvas = null;
   let snowCtx = null;
@@ -1647,7 +1664,22 @@
       playPopChord("pop");
     });
 
-    utilWrap.append(navDrPill, snowBtn);
+    const iwbBtn = document.createElement("button");
+    iwbBtn.type = "button";
+    iwbBtn.className = "vp-iwb-toggle" + (iwbModeEnabled ? " on" : "");
+    iwbBtn.textContent = iwbModeEnabled ? "👨‍🏫 IWB ON" : "👨‍🏫 IWB";
+    iwbBtn.title = "Teacher Classroom IWB Mode (hide Daily Reading reminder & boost board view)";
+    iwbBtn.addEventListener("click", () => {
+      iwbModeEnabled = !iwbModeEnabled;
+      try { localStorage.setItem(IWB_PREF_KEY, iwbModeEnabled ? "1" : "0"); } catch (_) {}
+      document.body.classList.toggle("vp-iwb-mode", iwbModeEnabled);
+      iwbBtn.classList.toggle("on", iwbModeEnabled);
+      iwbBtn.textContent = iwbModeEnabled ? "👨‍🏫 IWB ON" : "👨‍🏫 IWB";
+      if (iwbModeEnabled && drModalBack) drModalBack.classList.remove("open");
+      playPopChord("pop");
+    });
+
+    utilWrap.append(navDrPill, snowBtn, iwbBtn);
     navInner.appendChild(utilWrap);
   }
   mountTopNavUtilities();
@@ -1879,12 +1911,24 @@
   });
 
   function loadDrBridge() {
-    try { return JSON.parse(localStorage.getItem(DR_BRIDGE_KEY) || "null"); } catch (_) { return null; }
-  }
-  function saveDrBridge(obj) {
     try {
-      if (!obj) localStorage.removeItem(DR_BRIDGE_KEY);
-      else localStorage.setItem(DR_BRIDGE_KEY, JSON.stringify(obj));
+      const tabObj = JSON.parse(sessionStorage.getItem(DR_TAB_BRIDGE_KEY) || "null");
+      if (tabObj && tabObj.seat && tabObj.sessionToken) return tabObj;
+      return JSON.parse(localStorage.getItem(DR_BRIDGE_KEY) || "null");
+    } catch (_) { return null; }
+  }
+  function saveDrBridge(obj, sessionOnly = false) {
+    try {
+      if (!obj) {
+        sessionStorage.removeItem(DR_TAB_BRIDGE_KEY);
+        localStorage.removeItem(DR_BRIDGE_KEY);
+      } else if (sessionOnly) {
+        localStorage.removeItem(DR_BRIDGE_KEY);
+        sessionStorage.setItem(DR_TAB_BRIDGE_KEY, JSON.stringify(obj));
+      } else {
+        sessionStorage.removeItem(DR_TAB_BRIDGE_KEY);
+        localStorage.setItem(DR_BRIDGE_KEY, JSON.stringify(obj));
+      }
     } catch (_) {}
   }
   function loadDrSnooze() {
@@ -1908,6 +1952,7 @@
   }
 
   function shouldAutoOpenDrModal() {
+    if (iwbModeEnabled) return false;
     const sn = loadDrSnooze();
     const today = hkTodayStr();
     if (drState.mode === "pending") {
@@ -2139,6 +2184,10 @@
           `<select class="vp-dr-select" id="vp-dr-seat" required>${seatOpts}</select>` +
           `<input class="vp-dr-input" id="vp-dr-pass" type="password" maxlength="12" placeholder="6-Char Passcode" autocomplete="off" required/>` +
         `</div>` +
+        `<label style="display:inline-flex;align-items:center;gap:6px;font-size:0.81rem;font-weight:800;color:#475569;margin:4px 0 2px;cursor:pointer">` +
+          `<input type="checkbox" id="vp-dr-shared-ipad" style="width:16px;height:16px;accent-color:#2563eb;cursor:pointer"/>` +
+          `<span>Shared school iPad (auto sign-out when tab closes)</span>` +
+        `</label>` +
         `<div class="vp-dr-err" id="vp-dr-err"></div>` +
         `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center;justify-content:space-between">` +
           `<button type="submit" class="vp-dr-cta blue" id="vp-dr-submit-btn">✨ Personalize &amp; Check My Reading</button>` +
@@ -2174,7 +2223,8 @@
           subBtn.textContent = "✨ Personalize & Check My Reading";
           return;
         }
-        saveDrBridge({ seat: data.student.seat, sessionToken: data.sessionToken, updatedAt: Date.now() });
+        const sharedOnly = !!(document.getElementById("vp-dr-shared-ipad") && document.getElementById("vp-dr-shared-ipad").checked);
+        saveDrBridge({ seat: data.student.seat, sessionToken: data.sessionToken, updatedAt: Date.now() }, sharedOnly);
         applyServerSessionData(data);
         renderDrBannerAndNav();
         renderDrModalContent();
@@ -2202,7 +2252,7 @@
           catchupPack: null
         };
         renderDrBannerAndNav();
-        if (allowAutoModal) openDailyReadingModal();
+        if (allowAutoModal && !iwbModeEnabled) openDailyReadingModal();
         return;
       }
       if (qaDr === "done") {
@@ -2219,7 +2269,7 @@
       if (qaDr === "unlinked") {
         drState = { mode: "unlinked", student: null, targetPack: null, todayPack: null, catchupPack: null };
         renderDrBannerAndNav();
-        if (allowAutoModal) openDailyReadingModal();
+        if (allowAutoModal && !iwbModeEnabled) openDailyReadingModal();
         return;
       }
     }

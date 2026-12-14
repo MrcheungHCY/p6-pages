@@ -85,7 +85,7 @@ a { color: #c2410c; }
   align-items: center;
   gap: 0.32rem;
 }
-.vp-snow-toggle, .vp-dr-nav-pill {
+.vp-snow-toggle, .vp-dr-nav-pill, .vp-iwb-toggle {
   font-family: inherit;
   font-size: 0.78rem;
   font-weight: 900;
@@ -98,11 +98,25 @@ a { color: #c2410c; }
   white-space: nowrap;
   transition: transform 0.12s ease, background 0.14s ease;
 }
-.vp-snow-toggle:hover, .vp-dr-nav-pill:hover { transform: translateY(-1px); background: #dbeafe; }
+.vp-snow-toggle:hover, .vp-dr-nav-pill:hover, .vp-iwb-toggle:hover { transform: translateY(-1px); background: #dbeafe; }
 .vp-snow-toggle.off {
   background: #f1f5f9;
   border-color: #cbd5e1;
   color: #64748b;
+}
+.vp-iwb-toggle {
+  border-color: #c7d2fe;
+  background: #eef2ff;
+  color: #4338ca;
+}
+.vp-iwb-toggle.on {
+  border-color: #312e81;
+  background: #4338ca;
+  color: #ffffff;
+  box-shadow: 0 2px 0 #1e1b4b;
+}
+.vp-iwb-toggle.on:hover {
+  background: #3730a3;
 }
 .vp-dr-nav-pill {
   border-color: #fdba74;
@@ -113,6 +127,19 @@ a { color: #c2410c; }
   border-color: #86efac;
   background: #dcfce7;
   color: #15803d;
+}
+
+/* Teacher Classroom IWB Projection Mode: hides student Daily Reading bar/pills & boosts board legibility */
+body.vp-iwb-mode {
+  font-size: 18.5px;
+}
+body.vp-iwb-mode .wrap {
+  max-width: 1200px;
+}
+body.vp-iwb-mode #vp-dr-banner,
+body.vp-iwb-mode .vp-dr-nav-pill,
+body.vp-iwb-mode #vp-dr-modal {
+  display: none !important;
 }
 
 /* Unified Sticky Top Navigation */
