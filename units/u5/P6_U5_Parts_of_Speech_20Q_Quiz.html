@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="icon" href="data:,"/>
+<title>P.6 Unit 5 · Parts of Speech &amp; Word Meaning in Context (15 Examples + 20-Q Exercise)</title>
+<link rel="stylesheet" href="../../assets/css/portal.css?v=11"/>
+<style>
+  :root {
+    --pos-n-bg: #dbeafe; --pos-n-ink: #1e40af; --pos-n-bd: #93c5fd;
+    --pos-v-bg: #dcfce7; --pos-v-ink: #166534; --pos-v-bd: #86efac;
+    --pos-adj-bg: #fef3c7; --pos-adj-ink: #92400e; --pos-adj-bd: #fcd34d;
+    --pos-prep-bg: #f3e8ff; --pos-prep-ink: #6b21a8; --pos-prep-bd: #d8b4fe;
+    --pos-adv-bg: #ffe4e6; --pos-adv-ink: #9f1239; --pos-adv-bd: #fda4af;
+  }
+
+  .sticky-subnav {
+    position: sticky;
+    top: 54px;
+    z-index: 35;
+    background: rgba(255, 253, 249, 0.96);
+    backdrop-filter: blur(10px);
+    border: 2px solid #e2d9c8;
+    border-radius: 999px;
+    padding: 7px 12px;
+    margin: 0 0 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+  }
+  .subnav-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .subpill {
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 0.9rem;
+    padding: 6px 13px;
+    border-radius: 999px;
+    color: #1e293b;
+    background: #fff;
+    border: 1.5px solid #cbd5e1;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .subpill:hover { background: #eff6ff; border-color: #60a5fa; color: #1d4ed8; }
+  .subpill.primary { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+  .subpill.primary:hover { background: #1e40af; }
+  .subpill.teacher-btn {
+    background: #0f172a;
+    color: #fde047;
+    border-color: #0f172a;
+  }
+  .subpill.teacher-btn:hover { background: #1e293b; }
+
+  /* POS Badges */
+  .pos-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.8rem;
+    font-weight: 900;
+    padding: 2px 10px;
+    border-radius: 999px;
+    border: 1.5px solid transparent;
+    text-transform: lowercase;
+    font-style: italic;
+    letter-spacing: 0.01em;
+  }
+  .pos-noun { background: var(--pos-n-bg); color: var(--pos-n-ink); border-color: var(--pos-n-bd); }
+  .pos-verb { background: var(--pos-v-bg); color: var(--pos-v-ink); border-color: var(--pos-v-bd); }
+  .pos-adjective { background: var(--pos-adj-bg); color: var(--pos-adj-ink); border-color: var(--pos-adj-bd); }
+  .pos-preposition { background: var(--pos-prep-bg); color: var(--pos-prep-ink); border-color: var(--pos-prep-bd); }
+  .pos-adverb { background: var(--pos-adv-bg); color: var(--pos-adv-ink); border-color: var(--pos-adv-bd); }
+
+  /* Section 1: 5 POS Detective Clue Slots */
+  .slot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .slot-card {
+    background: #fff;
+    border: 2px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 14px 16px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+  }
+  .slot-card.n-card { border-left: 7px solid #2563eb; }
+  .slot-card.v-card { border-left: 7px solid #16a34a; }
+  .slot-card.adj-card { border-left: 7px solid #d97706; }
+  .slot-card.prep-card { border-left: 7px solid #9333ea; }
+  .slot-card.adv-card { border-left: 7px solid #e11d48; }
+  .slot-card h3 {
+    margin: 0 0 8px;
+    font-size: 1.08rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .slot-formula {
+    background: #f8fafc;
+    border: 1.5px dashed #cbd5e1;
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+  .slot-list {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 0.92rem;
+    color: #334155;
+    line-height: 1.55;
+  }
+  .slot-list li { margin-bottom: 4px; }
+
+  .routine-banner {
+    margin-top: 14px;
+    background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%);
+    border: 2px solid #93c5fd;
+    border-radius: 16px;
+    padding: 13px 16px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+  }
+  .routine-step {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .step-num {
+    width: 30px; height: 30px;
+    border-radius: 999px;
+    background: #1d4ed8;
+    color: #fff;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 0.95rem;
+  }
+
+  /* Section 2: 15 Multi-POS Examples */
+  .filter-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    background: #fff;
+    padding: 10px 14px;
+    border-radius: 14px;
+    border: 1.5px solid #e2e8f0;
+  }
+  .filter-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .fbtn {
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    cursor: pointer;
+  }
+  .fbtn.active {
+    background: #0f766e;
+    color: #fff;
+    border-color: #0f766e;
+  }
+  .search-input {
+    font-family: inherit;
+    font-size: 0.9rem;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1.5px solid #cbd5e1;
+    min-width: 190px;
+  }
+
+  .examples-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .word-example-card {
+    background: #fff;
+    border: 2px solid #e2d9c8;
+    border-radius: 18px;
+    padding: 15px 18px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  }
+  .we-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1.5px dashed #e2e8f0;
+  }
+  .we-title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .we-num {
+    background: #0f172a;
+    color: #fde047;
+    font-weight: 900;
+    font-size: 0.82rem;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .we-word {
+    font-size: 1.45rem;
+    font-weight: 900;
+    color: #0f172a;
+    letter-spacing: -0.01em;
+  }
+  .we-tag {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #0f766e;
+    background: #ccfbf1;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .we-forms {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 10px;
+  }
+  .we-form-box {
+    background: #fafaf9;
+    border: 1.5px solid #e7e5e4;
+    border-radius: 13px;
+    padding: 11px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .we-form-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .we-def {
+    font-size: 0.88rem;
+    color: #475569;
+    font-weight: 700;
+  }
+  .we-sent {
+    font-size: 1.02rem;
+    color: #0f172a;
+    line-height: 1.6;
+    background: #fff;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+  }
+  .sig {
+    display: inline-block;
+    background: #fef9c3;
+    color: #854d0e;
+    border: 1px solid #fde047;
+    border-radius: 6px;
+    padding: 0 6px;
+    font-size: 0.88em;
+    font-weight: 800;
+  }
+  .tw {
+    color: #1d4ed8;
+    text-decoration: underline;
+    text-decoration-thickness: 2.5px;
+    text-underline-offset: 3px;
+    font-weight: 900;
+  }
+  .we-clue {
+    font-size: 0.85rem;
+    color: #1e293b;
+    background: #eff6ff;
+    border-left: 3.5px solid #2563eb;
+    padding: 6px 9px;
+    border-radius: 0 8px 8px 0;
+    line-height: 1.45;
+  }
+  .zh-hint {
+    color: #0f766e;
+    font-weight: 700;
+  }
+  body.hide-zh .zh-hint { display: none !important; }
+
+  /* Section 3: 20-Question Online Assessment */
+  .student-bar {
+    background: linear-gradient(135deg, #1e293b 0%, #1d4ed8 100%);
+    color: #fff;
+    border-radius: 18px;
+    padding: 15px 18px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 8px 22px rgba(29, 78, 216, 0.16);
+  }
+  .stu-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .stu-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .stu-field label {
+    font-size: 0.76rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #bfdbfe;
+  }
+  .stu-select, .stu-input {
+    font-family: inherit;
+    font-size: 0.98rem;
+    font-weight: 800;
+    padding: 7px 11px;
+    border-radius: 10px;
+    border: 2px solid rgba(255,255,255,0.35);
+    background: #fff;
+    color: #0f172a;
+  }
+  .quiz-progress-strip {
+    position: sticky;
+    top: 104px;
+    z-index: 30;
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(8px);
+    border: 2px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 9px 13px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+  .q-dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .q-dot {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    color: #475569;
+    font-weight: 900;
+    font-size: 0.82rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .q-dot.answered { background: #dbeafe; border-color: #2563eb; color: #1e40af; }
+  .q-dot.active-focus { outline: 2.5px solid #0f172a; }
+  .q-dot.res-ok { background: #dcfce7; border-color: #16a34a; color: #166534; }
+  .q-dot.res-bad { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+
+  .assess-card {
+    background: #fff;
+    border: 2px solid #d6d3d1;
+    border-radius: 18px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    scroll-margin-top: 170px;
+  }
+  .assess-card.unanswered-warn {
+    border-color: #f59e0b;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+  }
+  .assess-card.graded-ok { border-color: #86efac; }
+  .assess-card.graded-bad { border-color: #fca5a5; }
+
+  .ac-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .ac-qnum {
+    font-size: 1.02rem;
+    font-weight: 900;
+    color: #fff;
+    background: #1e293b;
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+  .ac-para {
+    background: #fffdf9;
+    border: 1.5px solid #e7e1d4;
+    border-left: 5px solid #2563eb;
+    border-radius: 12px;
+    padding: 13px 16px;
+    font-size: 1.06rem;
+    line-height: 1.78;
+    color: #0f172a;
+    margin-bottom: 12px;
+  }
+  .q-target {
+    background: #fef08a;
+    color: #1e3a8a;
+    font-weight: 900;
+    padding: 1px 6px;
+    border-radius: 5px;
+    text-decoration: underline;
+    text-decoration-thickness: 2.5px;
+    text-underline-offset: 3px;
+  }
+  .ac-prompt {
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: #0f172a;
+    margin-bottom: 10px;
+  }
+
+  /* Authentic HK Exam Dictionary Frame (matching uploaded exam paper screenshot!) */
+  .dict-frame {
+    border: 2px solid #0f172a;
+    border-radius: 10px;
+    background: #ffffff;
+    padding: 12px 14px;
+    font-family: "Times New Roman", Georgia, "Noto Serif TC", serif;
+  }
+  .dict-pos-group-hdr {
+    font-size: 1.12rem;
+    color: #0f172a;
+    margin: 6px 0 6px;
+    padding-bottom: 2px;
+    border-bottom: 1.5px solid #1e3a8a;
+    display: inline-block;
+  }
+  .dict-pos-group-hdr strong {
+    font-weight: 700;
+    margin-right: 8px;
+  }
+  .dict-pos-group-hdr em {
+    font-style: italic;
+    font-weight: 400;
+  }
+  .dict-opt-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 9px 11px;
+    margin: 6px 0;
+    border-radius: 10px;
+    border: 1.8px solid #e2e8f0;
+    background: #fcfcfd;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s, transform 0.05s;
+    width: 100%;
+    text-align: left;
+    font-family: "Times New Roman", Georgia, serif;
+  }
+  .dict-opt-row:hover {
+    background: #eff6ff;
+    border-color: #93c5fd;
+  }
+  .dict-opt-row.selected {
+    background: #dbeafe;
+    border-color: #1d4ed8;
+    box-shadow: 0 0 0 1.5px #1d4ed8;
+  }
+  .dict-opt-row.correct-choice {
+    background: #dcfce7 !important;
+    border-color: #15803d !important;
+  }
+  .dict-opt-row.wrong-choice {
+    background: #fee2e2 !important;
+    border-color: #b91c1c !important;
+  }
+  .opt-letter-pill {
+    font-family: "Trebuchet MS", sans-serif;
+    font-weight: 900;
+    font-size: 0.9rem;
+    min-width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    border: 2px solid #475569;
+    background: #fff;
+    color: #0f172a;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .dict-opt-row.selected .opt-letter-pill {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #fff;
+  }
+  .dict-opt-row.correct-choice .opt-letter-pill {
+    background: #15803d;
+    border-color: #15803d;
+    color: #fff;
+  }
+  .dict-opt-row.wrong-choice .opt-letter-pill {
+    background: #b91c1c;
+    border-color: #b91c1c;
+    color: #fff;
+  }
+  .dict-sense-body {
+    flex: 1;
+    font-size: 1.08rem;
+    line-height: 1.5;
+    color: #0f172a;
+  }
+  .dict-sense-def {
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+  .dict-sense-ex {
+    font-style: italic;
+    color: #334155;
+  }
+
+  .abcd-radio-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .abcd-btn {
+    font-family: "Trebuchet MS", sans-serif;
+    font-size: 0.95rem;
+    font-weight: 900;
+    padding: 8px 6px;
+    border-radius: 10px;
+    border: 1.8px solid #cbd5e1;
+    background: #fff;
+    color: #0f172a;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .abcd-btn:hover { background: #eff6ff; border-color: #60a5fa; }
+  .abcd-btn.selected { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+  .abcd-btn.correct-choice { background: #15803d !important; border-color: #15803d !important; color: #fff !important; }
+  .abcd-btn.wrong-choice { background: #b91c1c !important; border-color: #b91c1c !important; color: #fff !important; }
+
+  .post-explain {
+    display: none;
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+  .post-explain.show { display: block; }
+  .post-explain.ok { background: #f0fdf4; border: 1.5px solid #86efac; color: #14532d; }
+  .post-explain.bad { background: #fef2f2; border: 1.5px solid #fca5a5; color: #7f1d1d; }
+
+  /* Result Summary Banner */
+  .submit-zone {
+    background: #fff;
+    border: 2.5px solid #1e293b;
+    border-radius: 18px;
+    padding: 18px 20px;
+    text-align: center;
+    margin-top: 14px;
+  }
+  .big-submit-btn {
+    font-family: inherit;
+    font-size: 1.15rem;
+    font-weight: 900;
+    padding: 13px 28px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(135deg, #1d4ed8 0%, #0d9488 100%);
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(29, 78, 216, 0.28);
+  }
+  .big-submit-btn:hover { filter: brightness(1.06); }
+  .big-submit-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .result-receipt-card {
+    display: none;
+    margin-top: 16px;
+    background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%);
+    border: 2.5px solid #16a34a;
+    border-radius: 18px;
+    padding: 18px 20px;
+    text-align: left;
+  }
+  .result-receipt-card.show { display: block; }
+  .receipt-code-box {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.88rem;
+    font-weight: 700;
+    background: #0f172a;
+    color: #fde047;
+    padding: 9px 12px;
+    border-radius: 10px;
+    word-break: break-all;
+    margin: 8px 0;
+  }
+
+  /* Teacher Results Modal */
+  .t-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background: rgba(15, 23, 42, 0.62);
+    backdrop-filter: blur(4px);
+    padding: 18px;
+    overflow-y: auto;
+  }
+  .t-modal-backdrop.open { display: flex; align-items: flex-start; justify-content: center; }
+  .t-modal {
+    background: #fff;
+    border: 2.5px solid #0f172a;
+    border-radius: 20px;
+    max-width: 1020px;
+    width: 100%;
+    padding: 20px 22px;
+    margin: 20px auto;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+  }
+  .t-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 16px;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 10px;
+  }
+  .t-tab {
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 0.9rem;
+    padding: 7px 14px;
+    border-radius: 10px;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    cursor: pointer;
+  }
+  .t-tab.active { background: #1e293b; color: #fde047; border-color: #1e293b; }
+  .t-stat-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .t-stat {
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 10px 13px;
+  }
+  .t-stat .k { font-size: 0.78rem; color: #64748b; font-weight: 800; text-transform: uppercase; }
+  .t-stat .v { font-size: 1.4rem; font-weight: 900; color: #0f172a; margin-top: 2px; }
+  .qbar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+    gap: 7px;
+    margin: 10px 0 16px;
+  }
+  .qbar-item {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 6px 9px;
+    font-size: 0.83rem;
+  }
+  .qbar-track {
+    height: 7px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .qbar-fill { height: 100%; border-radius: 999px; }
+  .t-table-wrap { overflow-x: auto; max-height: 380px; border: 1.5px solid #e2e8f0; border-radius: 12px; }
+  table.t-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  table.t-table th, table.t-table td { padding: 7px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; white-space: nowrap; }
+  table.t-table th { background: #f1f5f9; position: sticky; top: 0; font-weight: 900; }
+
+  .single-focus-nav {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 10px 0 16px;
+  }
+  body.focus-one-mode .single-focus-nav { display: flex; }
+  body.focus-one-mode .assess-card { display: none; }
+  body.focus-one-mode .assess-card.active-single { display: block; }
+
+  @media (max-width: 640px) {
+    .sticky-subnav { top: 48px; border-radius: 16px; }
+    .quiz-progress-strip { top: 118px; }
+    .abcd-radio-strip { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body data-unit="u5">
+<header class="topnav">
+  <div class="topnav-inner">
+    <span class="brand-wrap"><button type="button" class="brand-pop-duo" title="Tap Usagi &amp; Shisa!"><img src="../../assets/chiikawa/usagi_happy.png" alt="Usagi"/><img src="../../assets/chiikawa/shisa_happy.png" alt="Shisa"/></button><a class="brand" href="../../index.html"><span>P.6 English Hub · Mr Cheung</span></a></span>
+    <a href="../../index.html">Hub</a>
+    <a href="../../units/u1/">U1</a>
+    <a href="../../units/u2/">U2</a>
+    <a href="../../units/u3/">U3</a>
+    <a href="../../units/u4/">U4</a>
+    <a class="active" href="../../units/u5/">U5</a>
+    <a class="nav-special" href="../../grammar/relative-clauses/">✨ Relative Clauses</a>
+    <a href="../../games/">🎮 Games</a>
+    <a href="../../tenses-practice/">Tenses</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero u5">
+    <div class="hero-main">
+      <div class="badge">Unit 5 · Reading &amp; Dictionary Skills (Head Start 6A p. 50)</div>
+      <h1>🔎 Identifying Parts of Speech &amp; Word Meanings</h1>
+      <p>Learn how to spot whether the same English word is a <strong>noun</strong>, <strong>verb</strong>, <strong>adjective</strong>, or <strong>preposition</strong> from neighbouring clues — then complete the <strong>20-Question Online Exercise</strong>!</p>
+      <div class="chip-row">
+        <a class="btn blue" href="#rules">1 · 5 POS Clue Rules</a>
+        <a class="btn teal" href="#examples15">2 · 15 Word Examples (🔊)</a>
+        <a class="btn purple" href="#exercise20">3 · 20-Question Online Exercise</a>
+        <a class="btn ghost" href="index.html">← Back to Unit 5 Notes</a>
+      </div>
+    </div>
+    <div class="hero-mascots" aria-hidden="true">
+      <img src="../../assets/chiikawa/usagi_happy.png" alt="Usagi"/>
+      <img src="../../assets/chiikawa/shisa_happy.png" alt="Shisa"/>
+      <img src="../../assets/chiikawa/hachi_happy.png" alt="Friend"/>
+    </div>
+  </div>
+
+  <nav class="sticky-subnav" aria-label="Section navigation">
+    <div class="subnav-pills">
+      <a class="subpill" href="#rules">🧭 5 POS Rules</a>
+      <a class="subpill" href="#examples15">📚 15 Multi-POS Examples</a>
+      <a class="subpill primary" href="#exercise20">📝 20-Q Online Exercise</a>
+      <button type="button" class="subpill" id="toggle-zh-btn" onclick="toggleChineseHints()">👁️ Hide 中文提示</button>
+    </div>
+    <button type="button" class="subpill teacher-btn" onclick="openTeacherModal()">👨‍🏫 Teacher Results</button>
+  </nav>
+
+  <!-- ==================== PART 1: HOW TO IDENTIFY PARTS OF SPEECH ==================== -->
+  <section class="section" id="rules">
+    <h2>1 · How to Identify a Word’s Part of Speech · 點樣靠前後字分出詞性？</h2>
+    <div class="panel">
+      <p class="mini-note">Many English words share the <strong>exact same spelling</strong> across different parts of speech (for example: <strong>like, suit, watch, sign, light, place, close, park, past</strong>). Do not guess! Look at the <strong>neighbour words right before and after it</strong>:</p>
+
+      <div class="slot-grid">
+        <div class="slot-card n-card">
+          <h3><span>1. Noun <span class="zh-hint">（名詞）</span></span> <span class="pos-badge pos-noun">noun</span></h3>
+          <div class="slot-formula">[ a / an / the / my / his / no / two ] + (adj.) + <span class="tw">NOUN</span></div>
+          <ul class="slot-list">
+            <li>Comes after articles &amp; determiners: <em><strong>the</strong> blue <u>suit</u></em>, <em><strong>no</strong> <u>signs</u></em>, <em><strong>his</strong> gold <u>watch</u></em>.</li>
+            <li>Comes after prepositions (<em>in, with, on, at, of</em>): <em>in its safe <u>place</u></em>.</li>
+            <li>Countable nouns can add plural <strong>-s / -es</strong> (<em>two <u>watches</u></em>, <em>three <u>suspects</u></em>).</li>
+          </ul>
+        </div>
+
+        <div class="slot-card v-card">
+          <h3><span>2. Verb <span class="zh-hint">（動詞）</span></span> <span class="pos-badge pos-verb">verb</span></h3>
+          <div class="slot-formula">[ Subject / to / can / will / must / did ] + <span class="tw">VERB</span></div>
+          <ul class="slot-list">
+            <li>Right after the <strong>Subject</strong>: <em>Round glasses <u>suit</u> him.</em></li>
+            <li>Right after <strong>to</strong> or modals/auxiliaries: <em>to <u>place</u></em>, <em>must <u>watch</u></em>, <em>Did it <u>ring</u>?</em></li>
+            <li>Starts an instruction (imperative): <em>Please <u>sign</u> here.</em> / <em><u>Hand</u> it in.</em></li>
+          </ul>
+        </div>
+
+        <div class="slot-card adj-card">
+          <h3><span>3. Adjective <span class="zh-hint">（形容詞）</span></span> <span class="pos-badge pos-adjective">adjective</span></h3>
+          <div class="slot-formula">[ a / the ] + <span class="tw">ADJ.</span> + [ Noun ] &nbsp;or&nbsp; [ be / look / feel ] + <span class="tw">ADJ.</span></div>
+          <ul class="slot-list">
+            <li>Sandwiched right in front of a noun to describe it: <em>a <u>light</u> backpack</em>, <em>a <u>close</u> friend</em>, <em>the <u>past</u> month</em>.</li>
+            <li>Follows linking verbs (<em>is, are, was, feel, stay, remain</em>): <em>The shop is <u>close</u>.</em></li>
+          </ul>
+        </div>
+
+        <div class="slot-card prep-card">
+          <h3><span>4. Preposition <span class="zh-hint">（介詞）</span></span> <span class="pos-badge pos-preposition">preposition</span></h3>
+          <div class="slot-formula">(Main Verb already in clause) + <span class="tw">PREP.</span> + [ Noun Phrase ]</div>
+          <ul class="slot-list">
+            <li>The sentence <strong>already has another main verb</strong> (<em>was, slipped, sprinted</em>)!</li>
+            <li>Links directly to a noun/pronoun: <em>a thief <u>like</u> no other</em>, <em>ran <u>past</u> the bakery</em>.</li>
+            <li><strong>Never</strong> takes verb endings (<em>-s, -ed, -ing</em>).</li>
+          </ul>
+        </div>
+
+        <div class="slot-card adv-card">
+          <h3><span>5. Adverb <span class="zh-hint">（副詞）</span></span> <span class="pos-badge pos-adverb">adverb</span></h3>
+          <div class="slot-formula">[ Action Verb ] + <span class="tw">ADV.</span> &nbsp;(no noun after it!)</div>
+          <ul class="slot-list">
+            <li>Follows an action verb to tell <em>how, where,</em> or <em>when</em>: <em>stayed <u>close</u> behind Ken</em>, <em>ran <u>fast</u></em>.</li>
+            <li>Unlike an adjective, it does <strong>not</strong> describe a noun right behind it.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="routine-banner">
+        <div class="routine-step">
+          <span class="step-num">1</span>
+          <div><strong>Lock the Part of Speech First</strong><br/><span style="font-size:0.9rem;color:#334155">Check the words right before &amp; after the bold word in the paragraph. Cross out dictionary groups with the wrong part of speech! <span class="zh-hint">先睇前後字鎖定詞性，即刻刪走詞性唔啱嗰幾項！</span></span></div>
+        </div>
+        <div class="routine-step">
+          <span class="step-num">2</span>
+          <div><strong>Match the Story Clue &amp; Example Sentence</strong><br/><span style="font-size:0.9rem;color:#334155">Compare the remaining dictionary definitions and their <em>‘Example sentences’</em> against the paragraph’s topic to pick the exact match. <span class="zh-hint">再對比剩低選項嘅解釋同斜體例句，揀最貼合段落情境嗰個！</span></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PART 2: 15 MULTI-POS EXAMPLES ==================== -->
+  <section class="section" id="examples15">
+    <h2>2 · 15 Multi-Part-of-Speech Word Examples · 15 個同形異詞性實戰例子（點擊發音 🔊）</h2>
+    <div class="panel">
+      <div class="filter-toolbar">
+        <div class="filter-btns">
+          <button type="button" class="fbtn active" data-filter="all" onclick="filterExamples('all', this)">All 15 Words</button>
+          <button type="button" class="fbtn" data-filter="u5" onclick="filterExamples('u5', this)">🕵️ Unit 5 Core &amp; Story</button>
+          <button type="button" class="fbtn" data-filter="three" onclick="filterExamples('three', this)">⭐ 3 Parts of Speech</button>
+          <button type="button" class="fbtn" data-filter="prep" onclick="filterExamples('prep', this)">🔗 Preposition Traps (like / past)</button>
+        </div>
+        <input type="search" id="ex-search" class="search-input" placeholder="🔎 Search word (e.g. suit, light)…" oninput="renderExamples()"/>
+      </div>
+
+      <div id="examples-host" class="examples-grid"></div>
+    </div>
+  </section>
+
+  <!-- ==================== PART 3: 20-QUESTION ONLINE EXERCISE ==================== -->
+  <section class="section" id="exercise20">
+    <h2>3 · Online Exercise · Word Meaning &amp; Part of Speech in Context (20 Questions)</h2>
+    <div class="panel">
+      <div class="student-bar">
+        <div class="stu-fields">
+          <div class="stu-field">
+            <label for="stu-class">Class</label>
+            <select id="stu-class" class="stu-select" onchange="onStudentIdentityChange()">
+              <option value="6D" selected>6D</option>
+              <option value="6A">6A</option>
+              <option value="6B">6B</option>
+              <option value="6C">6C</option>
+              <option value="6E">6E</option>
+            </select>
+          </div>
+          <div class="stu-field">
+            <label for="stu-no">Class No.</label>
+            <select id="stu-no" class="stu-select" onchange="onStudentIdentityChange()">
+              <option value="">-- Select --</option>
+            </select>
+          </div>
+          <div class="stu-field">
+            <label for="stu-nick">First Name / Initials (Optional)</label>
+            <input type="text" id="stu-nick" class="stu-input" maxlength="28" placeholder="e.g. Ken" style="width:150px"/>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+          <button type="button" class="btn ghost" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.35)" id="view-mode-btn" onclick="toggleFocusOneMode()">🎯 Switch to 1-by-1 View</button>
+          <button type="button" class="btn ghost" style="background:rgba(255,255,255,0.14);color:#fde047;border-color:rgba(255,255,255,0.35)" onclick="clearSharedIpadIdentity()">🔄 Shared iPad Reset</button>
+        </div>
+      </div>
+
+      <div class="quiz-progress-strip">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <strong id="ans-counter" style="color:#1e293b;font-size:0.95rem">Answered: 0 / 20</strong>
+          <span id="timer-pill" style="font-size:0.85rem;font-weight:800;color:#475569;background:#f1f5f9;padding:3px 10px;border-radius:999px">⏱ 00:00</span>
+          <span id="sync-status-pill" style="font-size:0.82rem;font-weight:800;color:#0f766e">☁️ Ready to submit</span>
+        </div>
+        <div class="q-dots" id="q-dots-host"></div>
+      </div>
+
+      <div class="single-focus-nav">
+        <button type="button" class="btn" id="prev-q-btn" onclick="stepSingleQuestion(-1)">← Previous Question</button>
+        <strong id="single-q-indicator">Question 1 of 20</strong>
+        <button type="button" class="btn blue" id="next-q-btn" onclick="stepSingleQuestion(1)">Next Question →</button>
+      </div>
+
+      <div id="quiz-cards-host"></div>
+
+      <div class="submit-zone">
+        <div id="missing-alert" style="display:none;color:#b91c1c;font-weight:900;margin-bottom:10px"></div>
+        <button type="button" class="big-submit-btn" id="submit-all-btn" onclick="submitQuiz20()">✓ Submit All 20 Answers</button>
+        <div style="margin-top:8px;font-size:0.86rem;color:#64748b;font-weight:700">Check that you have selected your Class, Class Number, and all 20 questions before submitting.</div>
+
+        <div class="result-receipt-card" id="result-receipt-card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
+            <div>
+              <div style="font-size:0.84rem;font-weight:900;color:#15803d;text-transform:uppercase">Official Result Recorded</div>
+              <h3 id="res-headline" style="margin:3px 0;font-size:1.55rem;color:#0f172a">Score: 20 / 20 (100%)</h3>
+              <div id="res-subline" style="font-size:0.92rem;color:#334155;font-weight:700"></div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <button type="button" class="btn teal" id="retry-missed-btn" style="display:none" onclick="startRetryMissedMode()">🔄 Practise Missed Questions</button>
+              <button type="button" class="btn" onclick="copyReceiptCode()">📋 Copy Result Code</button>
+            </div>
+          </div>
+          <div id="cloud-delivery-msg" style="margin-top:10px;font-size:0.9rem;font-weight:800;color:#1e40af"></div>
+          <div style="margin-top:8px;font-size:0.82rem;color:#475569;font-weight:700">Backup Result Receipt Code (keep or paste to Mr Cheung if offline):</div>
+          <div class="receipt-code-box" id="receipt-code-text"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="footer">
+    <span>P.6 English Learning Hub · Mr Cheung</span>
+    <span>Ho Chuen Yiu Memorial Primary School</span>
+  </p>
+</main>
+
+<!-- ==================== TEACHER RESULTS & SHEET COLLECTOR MODAL ==================== -->
+<div class="t-modal-backdrop" id="teacher-modal" onclick="if(event.target===this)closeTeacherModal()">
+  <div class="t-modal" role="dialog" aria-modal="true" aria-labelledby="tm-title">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div>
+        <div style="font-size:0.78rem;font-weight:900;color:#0f766e;text-transform:uppercase">Mr Cheung · Result Collector</div>
+        <h2 id="tm-title" style="margin:2px 0 0;font-size:1.35rem">👨‍🏫 Unit 5 Parts of Speech &amp; Word Meaning (20-Q) Results</h2>
+      </div>
+      <button type="button" class="btn" onclick="closeTeacherModal()">✕ Close</button>
+    </div>
+
+    <div class="t-tabs">
+      <button type="button" class="t-tab active" id="ttab-btn-cloud" onclick="switchTeacherTab('cloud')">☁️ Live Google Sheet Results</button>
+      <button type="button" class="t-tab" id="ttab-btn-local" onclick="switchTeacherTab('local')">📥 Device &amp; Receipt Code Collector</button>
+      <button type="button" class="t-tab" id="ttab-btn-setup" onclick="switchTeacherTab('setup')">⚙️ Sheet API Setup</button>
+    </div>
+
+    <!-- TAB 1: CLOUD GOOGLE SHEET -->
+    <div id="ttab-cloud">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;background:#f8fafc;padding:10px 12px;border-radius:12px;border:1px solid #e2e8f0">
+        <label for="teacher-pin-input" style="font-weight:800;font-size:0.9rem">Teacher PIN:</label>
+        <input type="password" id="teacher-pin-input" class="stu-input" style="border-color:#cbd5e1;width:160px" placeholder="Enter Teacher PIN" onkeydown="if(event.key==='Enter')fetchCloudResults()"/>
+        <button type="button" class="btn blue" onclick="fetchCloudResults()">🔄 Load Live Class Results</button>
+        <button type="button" class="btn teal" id="cloud-csv-btn" style="display:none" onclick="exportCloudCsv()">⬇ Export Excel CSV</button>
+        <button type="button" class="btn ghost" onclick="flushPendingOutbox(true)">☁️ Sync Queued Device Results (<span id="outbox-count">0</span>)</button>
+      </div>
+      <div id="cloud-results-msg" style="font-size:0.9rem;font-weight:700;color:#475569;margin-bottom:10px">Enter your Teacher PIN and click <strong>Load Live Class Results</strong> to pull real-time 6D01–6D35 scores and per-question accuracy from Google Sheets.</div>
+      <div id="cloud-dashboard-host"></div>
+    </div>
+
+    <!-- TAB 2: OFFLINE / RECEIPT CODE & LOCAL DEVICE COLLECTOR -->
+    <div id="ttab-local" style="display:none">
+      <p style="margin:0 0 8px;font-size:0.9rem;color:#334155"><strong>Works even offline!</strong> Paste one or more student <code>POS20-...</code> receipt codes below (one per line, or mixed text from eClass / email / Padlet), or view submissions completed on this iPad/computer:</p>
+      <textarea id="receipt-import-box" rows="4" style="width:100%;font-family:monospace;font-size:0.84rem;padding:10px;border-radius:10px;border:1.5px solid #cbd5e1" placeholder="Paste student receipt codes here, e.g. POS20-6D01-..."></textarea>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px">
+        <button type="button" class="btn blue" onclick="importReceiptCodes()">📥 Decode &amp; Merge Receipt Codes</button>
+        <button type="button" class="btn teal" onclick="exportLocalCollectorCsv()">⬇ Download Merged CSV (Excel)</button>
+        <button type="button" class="btn ghost" onclick="clearLocalImportedReceipts()">🗑 Clear Local List</button>
+      </div>
+      <div id="local-dashboard-host"></div>
+    </div>
+
+    <!-- TAB 3: SHEET URL CONFIG -->
+    <div id="ttab-setup" style="display:none">
+      <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:14px;padding:14px 16px;font-size:0.92rem;line-height:1.6">
+        <strong>Google Sheet Web App Endpoint URL:</strong>
+        <p style="margin:4px 0 8px;color:#475569">Pre-connected to your Rotation Google Sheet Web App. Once you paste the updated <code>DailyReading_AppsScript_v3.gs</code> (and click <em>Deploy → Manage deployments → Edit → New version</em>) — or deploy standalone <code>P6_U5_POS_20Q_Sheet_Collector.gs</code> on a new Sheet — every student submission lands straight in tabs <strong><code>U5_POS20_Summary</code></strong> &amp; <strong><code>U5_POS20_Responses</code></strong>!</p>
+        <input type="url" id="cfg-sheet-url" class="stu-input" style="width:100%;border-color:#94a3b8;font-size:0.88rem" placeholder="https://script.google.com/macros/s/.../exec"/>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+          <button type="button" class="btn blue" onclick="saveCustomSheetUrl()">💾 Save Sheet URL</button>
+          <button type="button" class="btn" onclick="pingSheetEndpoint()">🔌 Test Connection</button>
+          <button type="button" class="btn ghost" onclick="copyShareLinkWithApi()">🔗 Copy Student Link with This Sheet URL</button>
+        </div>
+        <div id="ping-result-msg" style="margin-top:8px;font-weight:800;font-size:0.88rem"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzBOlPfJiuppgeAYwZbQapX60-Sbu0Dpluw375SGiewZyCj_Qra7A4EKcHAqsjpAhgpCg/exec";
+const STORAGE_API_KEY = "hcy_u5_pos20_api_url_v1";
+const STORAGE_OUTBOX_KEY = "hcy_u5_pos20_outbox_v1";
+const STORAGE_LOCAL_RESULTS_KEY = "hcy_u5_pos20_local_results_v1";
+const STORAGE_PROGRESS_KEY = "hcy_u5_pos20_draft_v1";
+const DR_BRIDGE_KEY = "hcy_6d_dr_bridge_v3";
+
+const EXAMPLES_15 = [{"num": 1, "word": "like", "tag": "Unit 5 Book p. 50", "group": ["u5", "prep", "three"], "forms": [{"pos": "preposition", "zh": "像／如同", "meaning": "similar to; in the same way as", "sentenceHtml": "The grey cat was a thief <span class='sig'>was (main verb)</span> <strong class='tw'>like</strong> <span class='sig'>no other (noun phrase)</span>.", "plain": "The grey cat was a thief like no other.", "clueEn": "The sentence already has a main verb ('was'), and 'like' connects straight to a noun phrase ('no other'). It never takes -ed here!", "clueZh": "句中已經有主動詞 was，後面直接連住名詞組 no other，唔會加 -s/-ed → 介詞 (preposition)。"}, {"pos": "verb", "zh": "喜歡", "meaning": "to enjoy something or find it pleasant", "sentenceHtml": "<span class='sig'>Many children (subject)</span> <strong class='tw'>like</strong> detective stories, while Ken <span class='sig'>does not</span> <strong class='tw'>like</strong> loud noises.", "plain": "Many children like detective stories, while Ken does not like loud noises.", "clueEn": "Sits directly after the subject ('Many children') or helping verb ('does not').", "clueZh": "緊接主語 Many children 或助動詞 does not 後面 → 動詞 (verb)。"}, {"pos": "noun", "zh": "喜好", "meaning": "things that you enjoy or prefer", "sentenceHtml": "Please write down <span class='sig'>your (possessive)</span> <strong class='tw'>likes</strong> and dislikes on the card.", "plain": "Please write down your likes and dislikes on the card.", "clueEn": "Follows possessive determiner 'your' and takes plural '-s'.", "clueZh": "喺所有格代詞 your 後面，而且加咗眾數 -s → 名詞 (noun)。"}]}, {"num": 2, "word": "suit", "tag": "Unit 5 Core Vocab", "group": ["u5"], "forms": [{"pos": "noun", "zh": "西裝／套裝", "meaning": "a matching jacket and trousers or skirt", "sentenceHtml": "Detective Mel is the woman in <span class='sig'>the blue (article + adj.)</span> <strong class='tw'>suit</strong>.", "plain": "Detective Mel is the woman in the blue suit.", "clueEn": "Comes right after article 'the' + adjective 'blue'.", "clueZh": "喺冠詞 the ＋ 形容詞 blue 後面 → 名詞 (noun)。"}, {"pos": "verb", "zh": "適合／相襯", "meaning": "to look attractive on someone, or be convenient", "sentenceHtml": "<span class='sig'>Those round glasses (subject)</span> <strong class='tw'>suit</strong> Mr Cole very well.", "plain": "Those round glasses suit Mr Cole very well.", "clueEn": "Acts as the action/state word right after the subject ('Those round glasses') and before object ('Mr Cole').", "clueZh": "緊接主語 Those round glasses 後面、受詞 Mr Cole 前面 → 動詞 (verb)。"}]}, {"num": 3, "word": "watch", "tag": "Unit 5 CCTV & Vocab", "group": ["u5"], "forms": [{"pos": "noun", "zh": "手錶", "meaning": "a small clock worn on a strap around your wrist", "sentenceHtml": "Uncle Tim checked <span class='sig'>his gold (possessive + adj.)</span> <strong class='tw'>watch</strong> outside the pier.", "plain": "Uncle Tim checked his gold watch outside the pier.", "clueEn": "Follows possessive 'his' + adjective 'gold' as the object of 'checked'.", "clueZh": "喺 his gold 後面做受詞 → 名詞 (noun)。"}, {"pos": "verb", "zh": "觀看／注視", "meaning": "to look at someone or something carefully for a time", "sentenceHtml": "Two security guards <span class='sig'>must (modal)</span> <strong class='tw'>watch</strong> the CCTV screens.", "plain": "Two security guards must watch the CCTV screens.", "clueEn": "Follows modal verb 'must' in base form.", "clueZh": "喺情態動詞 must 後面用原形 → 動詞 (verb)。"}]}, {"num": 4, "word": "sign", "tag": "Unit 5 Story p. 48", "group": ["u5"], "forms": [{"pos": "noun", "zh": "跡象／告示牌", "meaning": "a clue showing something happened, or a public noticeboard", "sentenceHtml": "The officers found <span class='sig'>no (determiner)</span> <strong class='tw'>signs</strong> of a break-in.", "plain": "The officers found no signs of a break-in.", "clueEn": "Follows determiner 'no', takes plural '-s', and sits before 'of'.", "clueZh": "喺限定詞 no 後面、加咗眾數 -s 並接住 of → 名詞 (noun)。"}, {"pos": "verb", "zh": "簽名／簽署", "meaning": "to write your name on a letter, form, or report", "sentenceHtml": "<span class='sig'>Please (command)</span> <strong class='tw'>sign</strong> your name at the bottom of the witness report.", "plain": "Please sign your name at the bottom of the witness report.", "clueEn": "Starts an imperative command right after 'Please'.", "clueZh": "祈使句 Please 後面直接帶出動作 → 動詞 (verb)。"}]}, {"num": 5, "word": "dress", "tag": "Unit 5 Core Vocab", "group": ["u5"], "forms": [{"pos": "noun", "zh": "連身裙", "meaning": "a one-piece garment for a woman or girl", "sentenceHtml": "Who is the lady in <span class='sig'>the red (article + adj.)</span> <strong class='tw'>dress</strong>?", "plain": "Who is the lady in the red dress?", "clueEn": "Follows 'the red' after preposition 'in'.", "clueZh": "喺介詞 in ＋ the red 後面 → 名詞 (noun)。"}, {"pos": "verb", "zh": "穿衣／打扮", "meaning": "to put clothes on yourself or someone else", "sentenceHtml": "The young actors <span class='sig'>can (modal)</span> <strong class='tw'>dress</strong> themselves neatly before the show.", "plain": "The young actors can dress themselves neatly before the show.", "clueEn": "Sits right after modal verb 'can' and takes object 'themselves'.", "clueZh": "喺助動詞 can 後面，後面仲帶住受詞 themselves → 動詞 (verb)。"}]}, {"num": 6, "word": "ring", "tag": "Unit 5 Jewellery & Task", "group": ["u5"], "forms": [{"pos": "noun", "zh": "戒指／圓圈", "meaning": "a circular band worn on a finger, or a circle", "sentenceHtml": "Mrs Campbell wore <span class='sig'>a silver (article + adj.)</span> <strong class='tw'>ring</strong> on her finger.", "plain": "Mrs Campbell wore a silver ring on her finger.", "clueEn": "Follows article 'a' + adjective 'silver'.", "clueZh": "喺 a silver 後面 → 名詞 (noun)。"}, {"pos": "verb", "zh": "響起（鐘聲／電話）", "meaning": "to make a bell, phone, or alarm sound", "sentenceHtml": "<span class='sig'>Did</span> the stolen smartphone <strong class='tw'>ring</strong> inside his pocket?", "plain": "Did the stolen smartphone ring inside his pocket?", "clueEn": "Question pattern 'Did + subject + base VERB'.", "clueZh": "疑問句 Did ＋ 主語 ＋ 原形動詞 → 動詞 (verb)。"}]}, {"num": 7, "word": "tie", "tag": "Unit 5 Clothing p. 51", "group": ["u5"], "forms": [{"pos": "noun", "zh": "領呔／平手", "meaning": "a strip of cloth worn under a shirt collar (or an equal score)", "sentenceHtml": "The manager wore a white shirt with <span class='sig'>a striped (article + adj.)</span> <strong class='tw'>tie</strong>.", "plain": "The manager wore a white shirt with a striped tie.", "clueEn": "Follows 'a striped' after preposition 'with'.", "clueZh": "喺 a striped 後面 → 名詞 (noun)。"}, {"pos": "verb", "zh": "綁好／繫緊", "meaning": "to fasten something with string, ribbon, or laces", "sentenceHtml": "Ben knelt down <span class='sig'>to (infinitive)</span> <strong class='tw'>tie</strong> his shoelaces.", "plain": "Ben knelt down to tie his shoelaces.", "clueEn": "Base verb immediately after 'to' ('to + verb'), followed by object 'his shoelaces'.", "clueZh": "不定詞 to 後面直接跟原形動詞，再接 his shoelaces → 動詞 (verb)。"}]}, {"num": 8, "word": "spot", "tag": "Unit 5 Eyewitness", "group": ["u5"], "forms": [{"pos": "verb", "zh": "發現／認出", "meaning": "to notice or see someone or something suddenly", "sentenceHtml": "<span class='sig'>Did</span> any eyewitness <strong class='tw'>spot</strong> the thief near Rose Restaurant?", "plain": "Did any eyewitness spot the thief near Rose Restaurant?", "clueEn": "Follows 'Did + subject (any eyewitness)' and takes object 'the thief'.", "clueZh": "Did ＋ 主語後面，而且後面有受詞 the thief → 動詞 (verb)。"}, {"pos": "noun", "zh": "污點／地點", "meaning": "a small round mark/stain, or a particular place", "sentenceHtml": "There was <span class='sig'>a dark (article + adj.)</span> <strong class='tw'>spot</strong> of ink on his glove.", "plain": "There was a dark spot of ink on his glove.", "clueEn": "Follows 'a dark' and comes before 'of ink'.", "clueZh": "喺 a dark 同埋 of ink 中間 → 名詞 (noun)。"}]}, {"num": 9, "word": "hand", "tag": "Unit 5 Lost & Found", "group": ["u5"], "forms": [{"pos": "noun", "zh": "手／指針", "meaning": "the body part at the end of your arm", "sentenceHtml": "Officer Clark held a bright torch in <span class='sig'>his left (possessive + adj.)</span> <strong class='tw'>hand</strong>.", "plain": "Officer Clark held a bright torch in his left hand.", "clueEn": "Follows 'his left' after preposition 'in'.", "clueZh": "喺 his left 後面 → 名詞 (noun)。"}, {"pos": "verb", "zh": "遞給／交出", "meaning": "to pass or give something to someone", "sentenceHtml": "<span class='sig'>Please (command)</span> <strong class='tw'>hand</strong> the lost wallet to the officer on duty.", "plain": "Please hand the lost wallet to the officer on duty.", "clueEn": "Imperative action word after 'Please', followed by object 'the lost wallet'.", "clueZh": "Please 後面帶出「遞交」動作，後面跟受詞 the lost wallet → 動詞 (verb)。"}]}, {"num": 10, "word": "light", "tag": "3 Parts of Speech!", "group": ["three", "u5"], "forms": [{"pos": "noun", "zh": "電燈／光線", "meaning": "a lamp or brightness that lets you see", "sentenceHtml": "Susan switched on <span class='sig'>the (article)</span> <strong class='tw'>light</strong> in the hallway.", "plain": "Susan switched on the light in the hallway.", "clueEn": "Stands right after 'the' with no other noun behind it.", "clueZh": "喺 the 後面獨立做受詞（後面再無其他名詞）→ 名詞 (noun)。"}, {"pos": "verb", "zh": "點燃／照亮", "meaning": "to make something start burning or shining", "sentenceHtml": "Chef Carter used a match <span class='sig'>to (infinitive)</span> <strong class='tw'>light</strong> the candle.", "plain": "Chef Carter used a match to light the candle.", "clueEn": "Follows 'to' and takes object 'the candle'.", "clueZh": "喺 to 後面，並接住受詞 the candle → 動詞 (verb)。"}, {"pos": "adjective", "zh": "輕便的／淺色的", "meaning": "not heavy; or pale in colour", "sentenceHtml": "The hiker wore <span class='sig'>a</span> <strong class='tw'>light</strong> <span class='sig'>jacket (noun)</span> on the trail.", "plain": "The hiker wore a light jacket on the trail.", "clueEn": "Sandwiched between article 'a' and noun 'jacket' to describe the jacket!", "clueZh": "夾喺冠詞 a 同名詞 jacket 中間，用嚟形容件衫 → 形容詞 (adjective)。"}]}, {"num": 11, "word": "place", "tag": "HK Exam Classic", "group": ["exam"], "forms": [{"pos": "noun", "zh": "位置／名額／住所", "meaning": "a position, a seat on a team, or someone's home", "sentenceHtml": "Keep the spare key in <span class='sig'>its safe (possessive + adj.)</span> <strong class='tw'>place</strong>.", "plain": "Keep the spare key in its safe place.", "clueEn": "Follows 'its safe' at the end of the prepositional phrase.", "clueZh": "喺 its safe 後面 → 名詞 (noun)。"}, {"pos": "verb", "zh": "放置／安排", "meaning": "to put someone or something somewhere carefully", "sentenceHtml": "Inspector Bell <span class='sig'>will (modal)</span> <strong class='tw'>place</strong> two guards outside the museum.", "plain": "Inspector Bell will place two guards outside the museum.", "clueEn": "Comes right after modal 'will' and before object 'two guards'.", "clueZh": "喺助動詞 will 後面帶出「放置／安排」動作 → 動詞 (verb)。"}]}, {"num": 12, "word": "close", "tag": "3 Parts of Speech!", "group": ["three", "exam"], "forms": [{"pos": "verb", "zh": "關上／結束", "meaning": "to shut a window/door, or stop operating for the day", "sentenceHtml": "Remember <span class='sig'>to (infinitive)</span> <strong class='tw'>close</strong> and lock the balcony door.", "plain": "Remember to close and lock the balcony door.", "clueEn": "Follows 'to' alongside verb 'lock'.", "clueZh": "喺 to 後面，同 lock 並列做動作 → 動詞 (verb)。"}, {"pos": "adjective", "zh": "親密的／接近的", "meaning": "knowing someone very well; or near in space/time", "sentenceHtml": "Miss Hall is <span class='sig'>a</span> <strong class='tw'>close</strong> <span class='sig'>neighbour (noun)</span> of the Campbells.", "plain": "Miss Hall is a close neighbour of the Campbells.", "clueEn": "Sandwiched between 'a' and noun 'neighbour' (or after 'is': 'The shop is close').", "clueZh": "夾喺 a 同名詞 neighbour 中間形容關係／距離 → 形容詞 (adjective)。"}, {"pos": "adverb", "zh": "靠近地", "meaning": "at only a short distance away", "sentenceHtml": "The kitten <span class='sig'>stayed (action verb)</span> <strong class='tw'>close</strong> behind Ken.", "plain": "The kitten stayed close behind Ken.", "clueEn": "Modifies verb 'stayed' (telling WHERE it stayed) with no noun right after it.", "clueZh": "擺喺動詞 stayed 後面補充距離，後面並無跟名詞 → 副詞 (adverb)。"}]}, {"num": 13, "word": "park", "tag": "Unit 5 WB p. 24", "group": ["u5", "exam"], "forms": [{"pos": "noun", "zh": "公園／園區", "meaning": "a large public green area with grass and trees", "sentenceHtml": "Two joggers ran through <span class='sig'>the (article)</span> <strong class='tw'>park</strong> at sunrise.", "plain": "Two joggers ran through the park at sunrise.", "clueEn": "Follows 'through the' as a place thing.", "clueZh": "喺介詞 through ＋ 冠詞 the 後面 → 名詞 (noun)。"}, {"pos": "verb", "zh": "泊車／停放車輛", "meaning": "to stop and leave a vehicle in a space for a period of time", "sentenceHtml": "Drivers <span class='sig'>must not (modal)</span> <strong class='tw'>park</strong> their vans on the yellow line.", "plain": "Drivers must not park their vans on the yellow line.", "clueEn": "Follows modal 'must not' and takes object 'their vans'.", "clueZh": "喺 must not 後面，並接住受詞 their vans → 動詞 (verb)。"}]}, {"num": 14, "word": "suspect", "tag": "Unit 5 Detective Core", "group": ["u5"], "forms": [{"pos": "noun", "zh": "疑犯", "meaning": "a person believed to have committed a crime", "sentenceHtml": "Officer Clark questioned <span class='sig'>the third (article + adj.)</span> <strong class='tw'>suspect</strong>.", "plain": "Officer Clark questioned the third suspect.", "clueEn": "Follows 'the third' as a person noun.", "clueZh": "喺 the third 後面指「第三名疑犯」→ 名詞 (noun)。"}, {"pos": "verb", "zh": "懷疑／猜想", "meaning": "to believe someone may be guilty, or think something may be true", "sentenceHtml": "Why <span class='sig'>did</span> Detective Mel <strong class='tw'>suspect</strong> the grey cat?", "plain": "Why did Detective Mel suspect the grey cat?", "clueEn": "Question structure 'Why did + subject + base VERB'.", "clueZh": "疑問句 Why did ＋ 主語 ＋ 原形動詞 → 動詞 (verb)。"}]}, {"num": 15, "word": "past", "tag": "3 Parts of Speech!", "group": ["prep", "three", "exam"], "forms": [{"pos": "preposition", "zh": "經過／越過", "meaning": "moving by one side of something and continuing beyond it", "sentenceHtml": "A man in a hoodie <span class='sig'>hurried (main verb)</span> <strong class='tw'>past</strong> <span class='sig'>the bakery (noun)</span>.", "plain": "A man in a hoodie hurried past the bakery.", "clueEn": "Sentence already has main verb 'hurried'; 'past' links directly to 'the bakery'.", "clueZh": "句中已經有主動詞 hurried，past 後面直接連住地點名詞 the bakery → 介詞 (preposition)。"}, {"pos": "adjective", "zh": "過去的／剛過去的", "meaning": "belonging to the time that has recently ended", "sentenceHtml": "Detective Mel has solved four cases in <span class='sig'>the</span> <strong class='tw'>past</strong> <span class='sig'>month (noun)</span>.", "plain": "Detective Mel has solved four cases in the past month.", "clueEn": "Sandwiched right between 'the' and noun 'month'!", "clueZh": "夾喺 the 同名詞 month 中間 → 形容詞 (adjective)。"}, {"pos": "noun", "zh": "往昔／過去", "meaning": "the time before now", "sentenceHtml": "People wrote letters with ink pens in <span class='sig'>the (article)</span> <strong class='tw'>past</strong>.", "plain": "People wrote letters with ink pens in the past.", "clueEn": "Stops right after 'the' at the end of the phrase (no other noun after it!).", "clueZh": "喺 in the 後面直接完結（後面再無其他名詞）→ 名詞 (noun)。"}]}];
+const QUESTIONS_20 = [{"q": 1, "word": "like", "paragraphHtml": "At midnight, the backyard camera recorded a strange visitor outside the Campbells’ kitchen. Instead of breaking the glass, a small grey figure slipped under the wooden fence <mark class='q-target'>like</mark> a shadow and vanished behind the flower pots. Even Officer Clark was amazed when he replayed the video.", "paragraphPlain": "At midnight, the backyard camera recorded a strange visitor outside the Campbells' kitchen. Instead of breaking the glass, a small grey figure slipped under the wooden fence like a shadow and vanished behind the flower pots. Even Officer Clark was amazed when he replayed the video.", "options": [{"pos": "verb", "def": "to enjoy something or find it fun and pleasant", "ex": "Many pupils like reading mystery comics after dinner."}, {"pos": "verb", "def": "to want or choose something in a polite way", "ex": "Would you like a glass of warm lemon water?"}, {"pos": "preposition", "def": "in the same way as; similar to someone or something", "ex": "With his new trainers, Ben could run like the wind."}, {"pos": "noun", "def": "a thing that a person enjoys or prefers", "ex": "Our drama teacher asked us to write down our likes and dislikes."}]}, {"q": 2, "word": "suit", "paragraphHtml": "Mr Cole walked into the optician’s shop on High Street because his old square glasses kept sliding down his nose. After trying on several pairs, he smiled in the mirror. The shop assistant agreed that the round silver frames would <mark class='q-target'>suit</mark> him much better than the heavy black ones.", "paragraphPlain": "Mr Cole walked into the optician's shop on High Street because his old square glasses kept sliding down his nose. After trying on several pairs, he smiled in the mirror. The shop assistant agreed that the round silver frames would suit him much better than the heavy black ones.", "options": [{"pos": "noun", "def": "a jacket and trousers or skirt made from the same fabric", "ex": "The bank manager wore a dark grey suit to the interview."}, {"pos": "noun", "def": "a special set of clothing worn for a particular activity", "ex": "Each diver put on a thick rubber suit before entering the water."}, {"pos": "verb", "def": "to be convenient or acceptable for someone’s timetable", "ex": "Does four o’clock suit you for our choir rehearsal?"}, {"pos": "verb", "def": "to make someone look neat or attractive", "ex": "Short hairstyles really suit people with oval faces."}]}, {"q": 3, "word": "place", "paragraphHtml": "Inside the museum gallery, a glass display case stood open beside the marble pillar. Officer Clark put on a pair of clean cotton gloves before stepping closer. Using metal tweezers, he knelt down to <mark class='q-target'>place</mark> the broken strap carefully inside a clear evidence bag.", "paragraphPlain": "Inside the museum gallery, a glass display case stood open beside the marble pillar. Officer Clark put on a pair of clean cotton gloves before stepping closer. Using metal tweezers, he knelt down to place the broken strap carefully inside a clear evidence bag.", "options": [{"pos": "noun", "def": "a particular position, point, or area", "ex": "Please return every dictionary to its proper place on the shelf."}, {"pos": "noun", "def": "someone’s home or flat", "ex": "Uncle Tim invited us over to his place for Sunday lunch."}, {"pos": "verb", "def": "to put something somewhere carefully", "ex": "Please place your wet umbrellas in the stand by the door."}, {"pos": "verb", "def": "to finish a race among the winning positions", "ex": "Did our school relay team place in the top three today?"}]}, {"q": 4, "word": "watch", "paragraphHtml": "Thick fog covered the harbour on Tuesday morning, slowing down traffic along the waterfront road. Standing at the bus terminus with his leather briefcase, Uncle Tim lifted his coat sleeve to check his <mark class='q-target'>watch</mark> every two minutes. He hoped he would still catch the eight-thirty ferry.", "paragraphPlain": "Thick fog covered the harbour on Tuesday morning, slowing down traffic along the waterfront road. Standing at the bus terminus with his leather briefcase, Uncle Tim lifted his coat sleeve to check his watch every two minutes. He hoped he would still catch the eight-thirty ferry.", "options": [{"pos": "noun", "def": "a small clock worn on a strap around your wrist", "ex": "My grandfather gave me a waterproof watch for my birthday."}, {"pos": "noun", "def": "the act of guarding a building or paying close attention", "ex": "Two guards kept a close watch on the back gate all night."}, {"pos": "verb", "def": "to look at someone or something for a period of time", "ex": "Hundreds of parents came to watch the annual swimming gala."}, {"pos": "verb", "def": "to be careful about something dangerous nearby", "ex": "Watch your step when you get off the wet ferry ramp!"}]}, {"q": 5, "word": "sign", "paragraphHtml": "When Mr Campbell discovered that his silver tie-clip had vanished from the dressing table, he called the police immediately. Detective Mel examined the window latches and the polished wooden floor with her magnifying glass. Strangely, there was not a single <mark class='q-target'>sign</mark> of muddy shoes or broken locks anywhere.", "paragraphPlain": "When Mr Campbell discovered that his silver tie-clip had vanished from the dressing table, he called the police immediately. Detective Mel examined the window latches and the polished wooden floor with her magnifying glass. Strangely, there was not a single sign of muddy shoes or broken locks anywhere.", "options": [{"pos": "noun", "def": "a flat board on a wall or post giving warnings or directions", "ex": "A wooden sign beside the pond told visitors not to feed the fish."}, {"pos": "noun", "def": "a clue or trace showing that something exists or happened", "ex": "Crumbs on the sofa were a clear sign that someone had eaten there."}, {"pos": "verb", "def": "to write your name officially on a form or letter", "ex": "Parents should sign the reply slip and return it by Thursday."}, {"pos": "verb", "def": "to communicate using hand movements instead of spoken words", "ex": "The interpreter stood beside the stage to sign the principal’s speech."}]}, {"q": 6, "word": "light", "paragraphHtml": "On Autumn Outing Day, Primary Six pupils had to hike four kilometres up Clear Water Ridge before noon. The PE teacher advised everyone not to bring thick hardbacks or metal flasks. Instead, Ken packed a <mark class='q-target'>light</mark> daypack containing just a sandwich, a bottle of water, and a folding windbreaker.", "paragraphPlain": "On Autumn Outing Day, Primary Six pupils had to hike four kilometres up Clear Water Ridge before noon. The PE teacher advised everyone not to bring thick hardbacks or metal flasks. Instead, Ken packed a light daypack containing just a sandwich, a bottle of water, and a folding windbreaker.", "options": [{"pos": "noun", "def": "an electric lamp or bulb that produces brightness", "ex": "Remember to switch off the corridor light when you leave."}, {"pos": "verb", "def": "to make something start burning", "ex": "Chef Carter used a long wooden match to light the oven."}, {"pos": "adjective", "def": "pale in colour; not dark", "ex": "The eyewitness described a woman in a light blue cardigan."}, {"pos": "adjective", "def": "not weighing much; easy to lift or carry", "ex": "This bamboo stool is so light that a child can carry it with one finger."}]}, {"q": 7, "word": "ring", "paragraphHtml": "Everyone inside Starry Jewellery Shop froze when a man in a checked hoodie grabbed a velvet tray from the counter. Before he could push open the glass street door, the ceiling security bell began to <mark class='q-target'>ring</mark> so loudly that two patrolling officers across the road turned around at once.", "paragraphPlain": "Everyone inside Starry Jewellery Shop froze when a man in a checked hoodie grabbed a velvet tray from the counter. Before he could push open the glass street door, the ceiling security bell began to ring so loudly that two patrolling officers across the road turned around at once.", "options": [{"pos": "noun", "def": "a circular band of precious metal worn on a finger", "ex": "Mrs Campbell kept her wedding ring inside a locked drawer."}, {"pos": "noun", "def": "a circle formed by people or objects standing together", "ex": "The scouts sat in a wide ring around the camp lantern."}, {"pos": "verb", "def": "to make a loud, clear bell or alarm sound", "ex": "Please stay in your seats until you hear the dismissal bell ring."}, {"pos": "verb", "def": "to draw a circle around a word or choice on paper", "ex": "Read each sentence carefully and ring the correct verb."}]}, {"q": 8, "word": "tie", "paragraphHtml": "Strong gusts of wind started blowing across the campsite near Sai Kung just before sunset. Worried that their canvas shelter might blow away during the night, David and Sam fetched extra nylon ropes to <mark class='q-target'>tie</mark> each corner pole firmly to the iron pegs in the ground.", "paragraphPlain": "Strong gusts of wind started blowing across the campsite near Sai Kung just before sunset. Worried that their canvas shelter might blow away during the night, David and Sam fetched extra nylon ropes to tie each corner pole firmly to the iron pegs in the ground.", "options": [{"pos": "verb", "def": "to fasten or secure things together using rope, string, or ribbon", "ex": "Use a double knot to tie the parcel so it does not come loose."}, {"pos": "verb", "def": "to finish a race or match with the exact same score", "ex": "Did Red House and Yellow House tie in the tug-of-war?"}, {"pos": "noun", "def": "a long narrow piece of cloth worn around a shirt collar", "ex": "Every school prefect wears a neat striped tie on Mondays."}, {"pos": "noun", "def": "a game or contest in which both sides score equal points", "ex": "The inter-class quiz ended in a tie after twenty questions."}]}, {"q": 9, "word": "spot", "paragraphHtml": "Chester Railway Station was packed with commuters carrying umbrellas during the evening rush hour. Detective Mel stood on the upper balcony and scanned the crowd carefully. Within thirty seconds, she managed to <mark class='q-target'>spot</mark> the tall courier because of his bright orange backpack.", "paragraphPlain": "Chester Railway Station was packed with commuters carrying umbrellas during the evening rush hour. Detective Mel stood on the upper balcony and scanned the crowd carefully. Within thirty seconds, she managed to spot the tall courier because of his bright orange backpack.", "options": [{"pos": "verb", "def": "to decorate cloth or paper with small round dots", "ex": "Use a thin brush to spot white stars across the dark blue poster."}, {"pos": "verb", "def": "to see or notice someone or something that is hard to find", "ex": "Can you spot the green frog hiding among those wet leaves?"}, {"pos": "noun", "def": "a small round mark or stain on cloth or skin", "ex": "There was a tiny spot of tomato sauce on his white shirt."}, {"pos": "noun", "def": "a particular pleasant or quiet area", "ex": "We found a breezy spot near the fountain to eat our lunch."}]}, {"q": 10, "word": "hand", "paragraphHtml": "While tidying the bleachers after Sports Day, Susan noticed a zippered pouch with a student Octopus card lying beneath Seat 14. Instead of opening it further, she walked straight to the announcer’s desk so she could <mark class='q-target'>hand</mark> the pouch to Coach Miller right away.", "paragraphPlain": "While tidying the bleachers after Sports Day, Susan noticed a zippered pouch with a student Octopus card lying beneath Seat 14. Instead of opening it further, she walked straight to the announcer's desk so she could hand the pouch to Coach Miller right away.", "options": [{"pos": "noun", "def": "the part of your body at the end of your arm", "ex": "Please raise your hand quietly before asking a question."}, {"pos": "noun", "def": "one of the moving pointers on the face of a clock", "ex": "The hour hand pointed to four when choir practice finished."}, {"pos": "noun", "def": "practical help with lifting or doing a job", "ex": "Let me give you a hand with those heavy stacks of paper."}, {"pos": "verb", "def": "to pass or give something directly to another person", "ex": "Please hand your completed test paper to the teacher on duty."}]}, {"q": 11, "word": "close", "paragraphHtml": "Miss Hall and Mrs Campbell grew up in the same village and attended the same primary school forty years ago. Even after moving to different streets in Chester Town, they remained <mark class='q-target'>close</mark> friends who shared recipes, watered each other’s plants, and met for tea every weekend.", "paragraphPlain": "Miss Hall and Mrs Campbell grew up in the same village and attended the same primary school forty years ago. Even after moving to different streets in Chester Town, they remained close friends who shared recipes, watered each other's plants, and met for tea every weekend.", "options": [{"pos": "adjective", "def": "only a short distance away in space", "ex": "The public library is very close to the MTR exit."}, {"pos": "adjective", "def": "knowing each other very well and caring deeply about one another", "ex": "Peter discussed his worry only with two close friends."}, {"pos": "verb", "def": "to shut a door, window, or lid", "ex": "Please close the art room windows before turning on the air-conditioner."}, {"pos": "verb", "def": "to stop serving customers at the end of business hours", "ex": "Most bookshops along this road close at nine o’clock."}]}, {"q": 12, "word": "park", "paragraphHtml": "Saturday evening was the busiest time of the week along Rose Street, and every roadside meter was already full. When Chef Carter arrived with crates of fresh oranges in his silver van, he had to <mark class='q-target'>park</mark> in the underground garage two blocks away and push a trolley back.", "paragraphPlain": "Saturday evening was the busiest time of the week along Rose Street, and every roadside meter was already full. When Chef Carter arrived with crates of fresh oranges in his silver van, he had to park in the underground garage two blocks away and push a trolley back.", "options": [{"pos": "verb", "def": "to drive a vehicle into a space and leave it there for a time", "ex": "Visitors may park their bicycles inside the covered school rack."}, {"pos": "noun", "def": "a large public garden in a town with grass and paths", "ex": "Families enjoy flying kites in the harbourfront park on holidays."}, {"pos": "noun", "def": "a large area enclosed for wildlife conservation or rides", "ex": "We watched sea lions swim at the marine park."}, {"pos": "noun", "def": "a zone of offices and laboratories built for technology companies", "ex": "Her elder brother works as a programmer at the science park."}]}, {"q": 13, "word": "past", "paragraphHtml": "Sitting outside the noodle shop, Paul heard a loud crash from the corner pharmacy. Seconds later, a teenager in white trainers and a black tracksuit sprinted <mark class='q-target'>past</mark> his table clutching a metal cash box. Paul immediately memorised the runner’s direction and dialled 999.", "paragraphPlain": "Sitting outside the noodle shop, Paul heard a loud crash from the corner pharmacy. Seconds later, a teenager in white trainers and a black tracksuit sprinted past his table clutching a metal cash box. Paul immediately memorised the runner's direction and dialled 999.", "options": [{"pos": "noun", "def": "the time before the present day", "ex": "Villagers drew water from stone wells in the past."}, {"pos": "adjective", "def": "belonging to a period of time that has just ended", "ex": "Rainfall has been unusually heavy over the past fortnight."}, {"pos": "preposition", "def": "moving by one side of someone or something and continuing beyond", "ex": "Ken hurried right past the noticeboard without seeing his name."}, {"pos": "preposition", "def": "later than a stated hour on the clock", "ex": "The afternoon rehearsal finished at twenty past four."}]}, {"q": 14, "word": "suspect", "paragraphHtml": "Three valuable oil paintings disappeared from Chester Town Hall during the thunderstorm on Friday night. After matching muddy boot prints found on the back staircase, Inspector Bell brought the chief <mark class='q-target'>suspect</mark> into the interview room to ask where he had been between nine and ten o’clock.", "paragraphPlain": "Three valuable oil paintings disappeared from Chester Town Hall during the thunderstorm on Friday night. After matching muddy boot prints found on the back staircase, Inspector Bell brought the chief suspect into the interview room to ask where he had been between nine and ten o'clock.", "options": [{"pos": "verb", "def": "to think that a person may be guilty of a crime", "ex": "Why did the security guard suspect the man with the briefcase?"}, {"pos": "verb", "def": "to feel that something might happen or turn out to be true", "ex": "I suspect that rain will delay our tennis match this afternoon."}, {"pos": "adjective", "def": "not trustworthy; possibly false or dangerous", "ex": "The technician warned that the loose plug looked suspect."}, {"pos": "noun", "def": "a person who police believe may have committed a crime", "ex": "Two witnesses picked out the same suspect from the photographs."}]}, {"q": 15, "word": "train", "paragraphHtml": "Rescue dogs do not learn how to locate missing hikers overnight. From the age of six months, they must <mark class='q-target'>train</mark> patiently with experienced handlers in windy forests and rocky valleys so they stay calm during real emergencies.", "paragraphPlain": "Rescue dogs do not learn how to locate missing hikers overnight. From the age of six months, they must train patiently with experienced handlers in windy forests and rocky valleys so they stay calm during real emergencies.", "options": [{"pos": "noun", "def": "a line of railway carriages pulled along a track", "ex": "We boarded the express train at Hung Hom Station."}, {"pos": "noun", "def": "the long part at the back of a formal gown that trails on the floor", "ex": "Two pageboys lifted the lace train as the bride walked in."}, {"pos": "verb", "def": "to practise skills regularly in order to prepare for a job or sport", "ex": "Rowers train on the river every morning before class."}, {"pos": "verb", "def": "to point or aim a camera, light, or telescope at a target", "ex": "Guards train spotlights on the harbour gate after midnight."}]}, {"q": 16, "word": "note", "paragraphHtml": "While checking the CCTV recording from the bookshop, Detective Mel slowed the video down to half speed. She asked Officer Clark to <mark class='q-target'>note</mark> how the shopper in the green raincoat used his left sleeve to wipe the door handle before leaving.", "paragraphPlain": "While checking the CCTV recording from the bookshop, Detective Mel slowed the video down to half speed. She asked Officer Clark to note how the shopper in the green raincoat used his left sleeve to wipe the door handle before leaving.", "options": [{"pos": "noun", "def": "a short written message left for someone", "ex": "Mum left a note on the kitchen table about dinner."}, {"pos": "noun", "def": "a piece of paper money", "ex": "He paid for the sketchbook with a hundred-dollar note."}, {"pos": "noun", "def": "a single musical sound played or sung at a particular pitch", "ex": "Helen held the final high note on her violin beautifully."}, {"pos": "verb", "def": "to notice or pay careful attention to an important fact", "ex": "Please note that library books must be returned before Monday."}]}, {"q": 17, "word": "fine", "paragraphHtml": "New signs were put up along the waterfront promenade last month to keep the cycle track safe for everyone. Under the updated park rules, anyone who rides an electric scooter on the pedestrian path faces a heavy <mark class='q-target'>fine</mark> of two thousand dollars.", "paragraphPlain": "New signs were put up along the waterfront promenade last month to keep the cycle track safe for everyone. Under the updated park rules, anyone who rides an electric scooter on the pedestrian path faces a heavy fine of two thousand dollars.", "options": [{"pos": "noun", "def": "an amount of money paid as an official punishment for breaking a rule", "ex": "Motorists must pay a fine if they park on double yellow lines."}, {"pos": "verb", "def": "to order someone to pay money as a punishment", "ex": "Inspectors will fine passengers who travel without a valid ticket."}, {"pos": "adjective", "def": "sunny, dry, and pleasant", "ex": "If the weather stays fine on Sunday, we will sail to Cheung Chau."}, {"pos": "adjective", "def": "consisting of very tiny grains or thin hairs", "ex": "Fine golden sand stuck to our sandals after the beach walk."}]}, {"q": 18, "word": "point", "paragraphHtml": "Breathless after chasing the runaway scooter down Market Lane, Officer Clark stopped beside a fruit stall to ask which way the rider had turned. Without saying a word, the stall owner stepped out from behind his apples to <mark class='q-target'>point</mark> towards the narrow alley beside the bakery.", "paragraphPlain": "Breathless after chasing the runaway scooter down Market Lane, Officer Clark stopped beside a fruit stall to ask which way the rider had turned. Without saying a word, the stall owner stepped out from behind his apples to point towards the narrow alley beside the bakery.", "options": [{"pos": "verb", "def": "to face in a particular direction on a map or dial", "ex": "The red needle inside a magnetic compass always seems to point north."}, {"pos": "verb", "def": "to hold out your finger towards a place to show someone its direction", "ex": "The guide paused to point at a lighthouse on the distant headland."}, {"pos": "noun", "def": "a unit of score won in a game, sport, or competition", "ex": "Blue House won the basketball final by a single point."}, {"pos": "noun", "def": "the sharp thin tip at the end of a pencil or pin", "ex": "Press gently so you do not break the point of your lead pencil."}]}, {"q": 19, "word": "match", "paragraphHtml": "When Inspector Bell compared the two witness statements, she noticed an awkward detail right away. One witness claimed the thief wore brown leather boots, which did not <mark class='q-target'>match</mark> the clear trainer prints photographed on the wet flowerbed outside the window.", "paragraphPlain": "When Inspector Bell compared the two witness statements, she noticed an awkward detail right away. One witness claimed the thief wore brown leather boots, which did not match the clear trainer prints photographed on the wet flowerbed outside the window.", "options": [{"pos": "verb", "def": "to draw lines connecting pairs of related words in an exercise", "ex": "Listen to the recording and match each speaker with a hobby."}, {"pos": "verb", "def": "to agree with or be the same in pattern, colour, or detail", "ex": "His fingerprints match the marks left on the silver teapot."}, {"pos": "noun", "def": "an organised sports game between two players or teams", "ex": "Over three hundred students cheered during the badminton match."}, {"pos": "noun", "def": "a small wooden stick with a tip that makes fire when rubbed", "ex": "Keep every match in a dry tin away from young children."}]}, {"q": 20, "word": "cover", "paragraphHtml": "Ken searched three shelves in the school library for his favourite detective novel before spotting it on the return trolley. Even from across the room, he recognised its dark blue front <mark class='q-target'>cover</mark> showing a brass magnifying glass and a set of muddy footprints.", "paragraphPlain": "Ken searched three shelves in the school library for his favourite detective novel before spotting it on the return trolley. Even from across the room, he recognised its dark blue front cover showing a brass magnifying glass and a set of muddy footprints.", "options": [{"pos": "noun", "def": "the protective outside front or back of a book or magazine", "ex": "Write your class and seat number neatly on the cover of your workbook."}, {"pos": "noun", "def": "shelter or protection from heavy rain or danger", "ex": "Hikers ran into the stone pavilion to take cover from the storm."}, {"pos": "verb", "def": "to place something over an object in order to hide or protect it", "ex": "Use a clean plate to cover the soup so it stays hot."}, {"pos": "verb", "def": "to travel a certain distance during a trip", "ex": "The cyclists hoped to cover thirty kilometres before dusk."}]}];
+const ENC_META = [19, 56, 123, 62, 119, 15, 127, 98, 99, 115, 16, 64, 125, 8, 16, 16, 123, 41, 42, 55, 127, 35, 80, 45, 50, 111, 116, 65, 92, 54, 66, 64, 87, 82, 111, 99, 48, 44, 117, 84, 51, 34, 42, 50, 86, 73, 127, 91, 94, 18, 66, 32, 38, 121, 60, 57, 84, 42, 35, 42, 127, 18, 81, 49, 86, 16, 21, 90, 33, 40, 60, 120, 117, 70, 54, 36, 60, 115, 86, 89, 45, 87, 83, 70, 90, 49, 99, 59, 58, 51, 90, 45, 53, 111, 61, 93, 69, 49, 18, 64, 90, 68, 41, 48, 60, 127, 114, 84, 127, 35, 39, 50, 86, 95, 40, 21, 16, 8608, 22, 56, 49, 60, 47, 58, 70, 54, 36, 38, 60, 92, 17, 125, 30, 16, 16, 91, 106, 121, 121, 125, 24, 80, 62, 62, 38, 61, 85, 16, 108, 18, 24, 21, 95, 38, 99, 45, 55, 48, 21, 44, 49, 34, 54, 18, 71, 62, 75, 16, 83, 69, 115, 99, 42, 54, 56, 92, 51, 49, 61, 115, 70, 95, 120, 27, 16, 95, 87, 60, 32, 49, 58, 38, 21, 50, 63, 57, 58, 92, 87, 127, 65, 89, 94, 83, 38, 55, 53, 38, 117, 84, 44, 112, 46, 115, 65, 88, 62, 86, 95, 69, 22, 44, 44, 60, 44, 123, 21, 18, 53, 46, 61, 91, 94, 56, 65, 16, 3, 22, 110, 99, 107, 127, 52, 71, 58, 112, 57, 54, 64, 82, 44, 30, 16, 83, 88, 44, 99, 20, 58, 52, 91, 54, 62, 40, 115, 6, 16, 54, 65, 16, 83, 22, 38, 44, 44, 49, 123, 23, 34, 124, 111, 40, 16, 81, 125, 8, 16, 1, 26, 104, 97, 41, 125, 111, 21, 125, 19, 32, 62, 87, 67, 127, 86, 89, 64, 83, 43, 55, 53, 38, 117, 84, 57, 36, 42, 33, 18, 93, 48, 86, 81, 94, 22, 62, 38, 43, 61, 117, 18, 40, 63, 58, 63, 86, 23, 127, 83, 94, 86, 22, 42, 38, 63, 48, 39, 80, 127, 63, 45, 57, 87, 83, 43, 18, 64, 64, 89, 38, 44, 44, 49, 117, 18, 55, 57, 34, 116, 18, 24, 120, 69, 95, 71, 90, 44, 99, 42, 42, 60, 65, 127, 56, 38, 62, 21, 25, 127, 8608, 16, 68, 83, 58, 33, 120, 125, 121, 21, 125, 61, 109, 105, 18, 18, 18, 87, 81, 92, 95, 38, 36, 42, 127, 100, 21, 121, 112, 125, 115, 83, 66, 58, 18, 94, 93, 67, 38, 48, 121, 119, 48, 89, 54, 61, 38, 61, 83, 68, 58, 86, 17, 27, 24, 104, 1, 60, 43, 34, 80, 58, 62, 111, 37, 87, 66, 61, 18, 93, 87, 87, 38, 42, 55, 56, 38, 21, 108, 112, 46, 61, 86, 16, 107, 30, 16, 85, 90, 41, 48, 42, 58, 38, 21, 51, 63, 32, 56, 91, 94, 56, 18, 87, 93, 89, 44, 99, 54, 49, 117, 120, 45, 112, 12, 60, 94, 85, 120, 65, 16, 84, 87, 43, 38, 121, 50, 52, 65, 60, 56, 42, 32, 18, 125, 58, 83, 94, 91, 88, 47, 99, 109, 127, 125, 18, 50, 49, 36, 54, 18, 67, 48, 95, 85, 93, 88, 45, 99, 53, 48, 58, 94, 127, 62, 42, 50, 70, 16, 48, 64, 16, 83, 66, 60, 49, 56, 60, 33, 92, 41, 53, 104, 122, 30, 16, 49, 93, 68, 18, 87, 104, 55, 48, 50, 48, 65, 62, 50, 35, 54, 28, 18, 34, 30, 16, 73, 20, 41, 97, 99, 127, 103, 25, 127, 114, 63, 113, 8, 16, 125, 116, 95, 94, 90, 39, 52, 42, 127, 60, 91, 57, 57, 33, 58, 70, 89, 41, 87, 16, 21, 66, 39, 100, 121, 119, 114, 94, 49, 53, 35, 39, 18, 84, 48, 69, 94, 18, 66, 39, 99, 41, 51, 52, 86, 58, 119, 102, 115, 83, 94, 59, 18, 68, 83, 93, 45, 48, 121, 59, 60, 71, 58, 51, 59, 115, 93, 82, 53, 87, 83, 70, 22, 111, 55, 49, 58, 117, 87, 45, 63, 36, 54, 92, 16, 44, 70, 66, 83, 70, 111, 99, 8651, 127, 35, 80, 45, 50, 110, 113, 30, 16, 125, 95, 18, 8, 22, 106, 14, 60, 62, 59, 92, 49, 55, 60, 115, 3, 16, 62, 92, 84, 18, 4, 104, 34, 43, 58, 117, 91, 48, 37, 33, 32, 18, 24, 58, 94, 89, 95, 95, 38, 34, 45, 58, 49, 20, 118, 126, 111, 17, 87, 68, 40, 87, 85, 92, 22, 62, 38, 43, 61, 117, 88, 58, 49, 33, 58, 92, 87, 44, 18, 3, 18, 87, 38, 39, 121, 107, 121, 21, 47, 37, 59, 39, 91, 94, 56, 18, 68, 90, 83, 104, 33, 43, 48, 62, 80, 49, 112, 60, 39, 64, 81, 47, 18, 87, 87, 88, 60, 47, 32, 127, 60, 91, 43, 63, 111, 50, 92, 16, 58, 68, 89, 86, 83, 38, 32, 60, 127, 55, 84, 56, 112, 34, 50, 70, 83, 55, 87, 67, 18, 123, 45, 34, 55, 54, 59, 82, 127, 99, 111, 123, 21, 68, 48, 18, 64, 71, 66, 104, 48, 54, 50, 48, 65, 55, 57, 33, 52, 18, 67, 48, 95, 85, 69, 94, 45, 49, 60, 127, 54, 84, 45, 53, 41, 38, 94, 92, 38, 21, 25, 28, 20, 53, 111, 121, 36, 119, 84, 125, 106, 111, 99, 30, 16, 125, 66, 18, 8, 22, 106, 5, 54, 51, 57, 90, 40, 35, 111, 35, 93, 67, 44, 87, 67, 65, 95, 62, 38, 121, 59, 48, 65, 58, 34, 34, 58, 92, 85, 45, 18, 23, 90, 95, 59, 100, 121, 119, 114, 65, 48, 112, 44, 59, 87, 83, 52, 18, 88, 91, 69, 104, 52, 56, 43, 54, 93, 120, 121, 111, 8641, 18, 94, 48, 71, 94, 19, 20, 100, 99, 123, 50, 119, 15, 127, 114, 2, 54, 83, 94, 54, 92, 87, 65, 22, 123, 99, 127, 127, 97, 21, 62, 34, 42, 115, 68, 85, 45, 80, 67, 18, 30, 45, 47, 48, 50, 60, 91, 62, 36, 42, 55, 19, 25, 113, 18, 124, 91, 80, 60, 42, 55, 56, 117, 93, 54, 35, 111, 48, 93, 81, 43, 18, 67, 94, 83, 45, 53, 60, 127, 33, 90, 127, 51, 39, 54, 81, 91, 127, 70, 88, 87, 22, 60, 42, 52, 58, 117, 83, 48, 34, 111, 39, 90, 85, 127, 10, 10, 1, 6, 104, 37, 60, 45, 39, 76, 127, 51, 35, 54, 83, 66, 51, 75, 16, 95, 87, 60, 32, 49, 58, 38, 21, 18, 53, 46, 61, 91, 94, 56, 18, 1, 18, 30, 41, 99, 46, 45, 60, 70, 43, 112, 44, 63, 93, 83, 52, 27, 28, 18, 88, 39, 55, 121, 18, 48, 84, 49, 57, 33, 52, 18, 2, 113, 16, 77, 30, 22, 51, 97, 56, 125, 111, 21, 110, 124, 111, 113, 66, 18, 101, 18, 18, 116, 89, 36, 47, 54, 40, 38, 21, 120, 62, 32, 39, 18, 81, 127, 65, 89, 92, 81, 36, 38, 126, 127, 125, 84, 45, 36, 38, 48, 94, 85, 127, 21, 81, 21, 22, 99, 99, 56, 59, 63, 80, 60, 36, 38, 37, 87, 16, 120, 65, 89, 92, 81, 36, 38, 126, 118, 117, 84, 49, 52, 111, 32, 91, 68, 44, 18, 82, 87, 80, 39, 49, 60, 127, 114, 90, 57, 119, 111, 8641, 18, 94, 48, 71, 94, 19, 20, 100, 99, 123, 50, 119, 15, 127, 114, 2, 54, 83, 94, 54, 92, 87, 65, 22, 123, 99, 127, 127, 97, 21, 62, 34, 42, 115, 68, 85, 45, 80, 67, 28, 22, 10, 38, 45, 40, 48, 80, 49, 112, 33, 60, 71, 94, 127, 95, 85, 83, 88, 33, 45, 62, 44, 117, 4, 127, 49, 33, 55, 18, 2, 115, 18, 23, 92, 89, 60, 99, 56, 127, 38, 92, 49, 55, 35, 54, 18, 67, 54, 85, 94, 18, 89, 46, 99, 52, 42, 49, 81, 38, 112, 60, 59, 93, 85, 44, 18, 95, 64, 22, 42, 49, 54, 52, 48, 91, 127, 60, 32, 48, 89, 67, 120, 18, 93, 87, 87, 38, 48, 121, 37, 48, 71, 48, 112, 59, 33, 83, 83, 58, 29, 83, 94, 67, 45, 99, 113, 18, 48, 84, 49, 57, 33, 52, 18, 2, 118, 30, 16, 92, 89, 60, 99, 56, 127, 34, 84, 51, 60, 111, 61, 93, 68, 54, 81, 85, 80, 89, 41, 49, 61, 113, 119, 72, 115, 112, 52, 113, 83, 18, 101, 18, 3, 30, 22, 106, 51, 123, 101, 117, 23, 12, 49, 33, 55, 69, 89, 60, 90, 85, 86, 22, 58, 42, 62, 55, 33, 21, 61, 53, 59, 36, 87, 85, 49, 18, 81, 64, 66, 33, 32, 53, 58, 117, 18, 62, 119, 111, 50, 92, 84, 127, 92, 95, 71, 88, 104, 100, 61, 62, 44, 69, 62, 51, 36, 116, 18, 24, 120, 83, 16, 94, 95, 47, 43, 45, 127, 49, 84, 38, 32, 46, 48, 89, 23, 118, 18, 8610, 18, 87, 44, 41, 60, 60, 33, 92, 41, 53, 110, 113, 30, 16, 125, 95, 18, 8, 22, 106, 14, 60, 62, 59, 92, 49, 55, 111, 98, 18, 24, 49, 93, 69, 92, 31, 104, 34, 55, 59, 117, 120, 58, 49, 33, 58, 92, 87, 127, 0, 16, 26, 64, 45, 49, 59, 118, 117, 84, 45, 53, 111, 54, 94, 89, 50, 91, 94, 83, 66, 45, 39, 119, 127, 23, 80, 60, 49, 58, 32, 87, 16, 43, 90, 85, 75, 22, 59, 40, 48, 47, 37, 80, 59, 112, 39, 54, 83, 70, 38, 18, 82, 93, 89, 35, 48, 118, 57, 57, 84, 44, 59, 60, 115, 84, 95, 45, 18, 81, 18, 2, 104, 40, 52, 127, 32, 69, 55, 57, 35, 63, 18, 88, 54, 89, 85, 30, 22, 111, 47, 48, 56, 61, 65, 120, 112, 34, 54, 83, 94, 44, 18, 23, 92, 89, 60, 99, 46, 58, 60, 82, 55, 57, 33, 52, 18, 93, 42, 81, 88, 21, 22, 96, 14, 60, 62, 59, 92, 49, 55, 111, 103, 27, 28, 127, 92, 95, 70, 22, 56, 34, 53, 58, 117, 86, 48, 60, 32, 38, 64, 30, 125, 79, 28, 18, 77, 106, 34, 123, 101, 117, 7, 115, 112, 109, 35, 16, 10, 127, 16, 118, 93, 90, 36, 44, 46, 44, 117, 92, 49, 54, 38, 61, 91, 68, 54, 68, 85, 18, 17, 60, 44, 126, 127, 125, 18, 61, 53, 40, 50, 92, 16, 43, 93, 16, 64, 95, 38, 36, 126, 118, 117, 84, 49, 52, 111, 58, 65, 16, 50, 93, 84, 91, 80, 33, 38, 61, 127, 55, 76, 127, 49, 43, 37, 87, 66, 61, 18, 23, 94, 89, 61, 39, 53, 38, 114, 21, 8653, 112, 57, 54, 64, 82, 126, 16, 28, 18, 20, 37, 97, 99, 127, 119, 112, 41, 53, 33, 115, 70, 88, 48, 71, 87, 90, 22, 60, 43, 60, 127, 38, 65, 48, 34, 54, 115, 70, 81, 52, 87, 67, 18, 70, 36, 34, 58, 58, 117, 92, 49, 112, 46, 115, 88, 85, 40, 87, 92, 94, 83, 58, 58, 121, 44, 61, 90, 47, 112, 103, 39, 64, 81, 47, 18, 86, 93, 68, 104, 14, 60, 62, 59, 92, 49, 55, 111, 98, 19, 25, 115, 18, 23, 80, 83, 47, 34, 55, 127, 33, 90, 127, 34, 38, 61, 85, 16, 44, 93, 16, 94, 89, 61, 39, 53, 38, 114, 21, 54, 35, 111, 50, 18, 70, 58, 64, 82, 18, 91, 45, 34, 55, 54, 59, 82, 127, 36, 32, 115, 65, 95, 42, 92, 84, 18, 87, 38, 99, 56, 51, 52, 71, 50, 127, 45, 54, 94, 92, 127, 26, 125, 87, 87, 38, 42, 55, 56, 117, 6, 118, 126, 109, 46, 30, 16, 36, 16, 81, 16, 12, 104, 115, 117, 127, 119, 69, 125, 106, 111, 113, 116, 95, 51, 94, 95, 69, 69, 104, 42, 55, 57, 60, 91, 54, 36, 38, 37, 87, 16, 120, 70, 95, 21, 22, 96, 100, 55, 38, 57, 90, 49, 112, 61, 60, 66, 85, 44, 18, 68, 93, 22, 60, 42, 60, 120, 124, 21, 62, 62, 43, 115, 70, 81, 52, 87, 67, 18, 89, 42, 41, 60, 60, 33, 21, 120, 53, 46, 48, 90, 16, 60, 93, 66, 92, 83, 58, 99, 41, 48, 57, 80, 120, 112, 8669, 115, 68, 85, 45, 80, 17, 16, 26, 104, 97, 52, 125, 111, 21, 125, 29, 42, 50, 92, 89, 49, 85, 67, 18, 5, 104, 101, 121, 107, 117, 84, 45, 53, 111, 61, 93, 69, 49, 65, 30, 18, 99, 59, 42, 55, 56, 117, 91, 38, 60, 32, 61, 18, 66, 48, 66, 85, 65, 22, 60, 44, 121, 44, 48, 86, 42, 34, 42, 115, 70, 85, 49, 70, 16, 66, 89, 36, 38, 42, 127, 52, 82, 62, 57, 33, 32, 70, 16, 44, 70, 66, 93, 88, 47, 99, 46, 54, 59, 81, 127, 61, 46, 39, 81, 88, 58, 65, 16, 127, 83, 41, 45, 48, 49, 50, 21, 110, 112, 103, 116, 84, 81, 44, 70, 85, 92, 22, 39, 49, 121, 44, 48, 86, 42, 34, 42, 115, 70, 88, 54, 92, 87, 65, 22, 60, 44, 62, 58, 33, 93, 58, 34, 104, 122, 28, 18, 34, 30, 16, 73, 20, 41, 97, 99, 127, 100, 25, 127, 114, 63, 113, 8, 16, 125, 116, 95, 94, 90, 39, 52, 42, 127, 114, 88, 62, 62, 46, 52, 87, 84, 127, 70, 95, 21, 22, 96, 100, 45, 48, 117, 30, 127, 50, 46, 32, 87, 16, 41, 87, 66, 80, 17, 97, 99, 56, 49, 49, 21, 43, 49, 36, 54, 65, 16, 59, 91, 66, 87, 85, 60, 99, 54, 61, 63, 80, 60, 36, 111, 116, 70, 88, 58, 18, 68, 83, 90, 36, 99, 58, 48, 32, 71, 54, 53, 61, 116, 18, 8610, 127, 68, 85, 64, 84, 105, 97, 117, 127, 119, 88, 125, 106, 111, 113, 127, 85, 62, 92, 89, 92, 81, 59, 99, 106, 127, 52, 91, 59, 112, 123, 115, 83, 66, 58, 18, 94, 93, 67, 38, 48, 121, 119, 48, 89, 54, 61, 38, 61, 83, 68, 58, 86, 17, 27, 24, 104, 16, 58, 62, 59, 91, 54, 62, 40, 115, 83, 16, 47, 83, 83, 89, 83, 44, 99, 42, 43, 52, 65, 54, 63, 33, 115, 83, 94, 59, 18, 94, 93, 66, 33, 32, 48, 49, 50, 21, 43, 56, 42, 115, 81, 95, 42, 64, 89, 87, 68, 104, 46, 56, 43, 54, 93, 58, 35, 111, 30, 87, 81, 49, 91, 94, 85, 22, 122, 99, 113, 120, 33, 90, 127, 35, 42, 54, 18, 95, 45, 18, 94, 93, 66, 33, 32, 60, 127, 38, 90, 50, 53, 32, 61, 87, 16, 55, 83, 66, 86, 22, 60, 44, 121, 57, 60, 91, 59, 119, 102, 127, 18, 94, 48, 70, 16, 66, 87, 33, 45, 45, 54, 59, 82, 127, 52, 32, 39, 65, 30, 125, 79, 28, 18, 77, 106, 34, 123, 101, 117, 6, 115, 112, 109, 35, 16, 10, 127, 16, 118, 93, 90, 36, 44, 46, 44, 117, 88, 48, 52, 46, 63, 18, 70, 58, 64, 82, 18, 17, 43, 44, 44, 51, 49, 18, 127, 120, 104, 32, 93, 16, 44, 90, 85, 18, 85, 39, 54, 53, 59, 117, 93, 62, 62, 43, 116, 27, 16, 62, 92, 84, 18, 66, 41, 40, 60, 44, 117, 90, 61, 58, 42, 48, 70, 16, 120, 70, 88, 87, 22, 56, 44, 44, 60, 61, 18, 127, 8642, 111, 37, 87, 66, 61, 19, 18, 30, 22, 106, 46, 123, 101, 117, 23, 18, 53, 46, 61, 91, 94, 56, 65, 16, 3, 26, 104, 113, 117, 127, 52, 91, 59, 112, 124, 115, 83, 66, 58, 18, 94, 93, 67, 38, 48, 120, 127, 26, 91, 51, 41, 111, 30, 87, 81, 49, 91, 94, 85, 22, 124, 99, 48, 44, 117, 84, 127, 38, 42, 33, 80, 16, 119, 21, 64, 83, 69, 59, 99, 54, 45, 117, 82, 54, 38, 42, 115, 65, 95, 50, 87, 68, 90, 95, 38, 36, 121, 59, 60, 71, 58, 51, 59, 63, 75, 16, 43, 93, 16, 83, 88, 39, 55, 49, 58, 39, 21, 47, 53, 61, 32, 93, 94, 120, 27, 30, 16, 75, 100, 99, 34, 125, 52, 23, 101, 112, 126, 127, 18, 18, 47, 16, 10, 18, 20, 27, 42, 45, 44, 117, 81, 54, 34, 42, 48, 70, 92, 38, 18, 82, 87, 80, 39, 49, 60, 127, 37, 89, 42, 34, 46, 63, 18, 94, 48, 71, 94, 18, 17, 46, 49, 48, 58, 59, 81, 44, 119, 111, 50, 84, 68, 58, 64, 16, 94, 95, 38, 40, 48, 49, 50, 21, 41, 53, 61, 49, 18, 23, 45, 87, 93, 83, 95, 38, 38, 61, 120, 117, 29, 120, 34, 42, 62, 83, 89, 49, 87, 84, 18, 85, 36, 44, 42, 58, 117, 83, 45, 57, 42, 61, 86, 67, 120, 27, 16, 8608, 22, 41, 39, 51, 58, 54, 65, 54, 38, 42, 114, 16, 28, 127, 16, 93, 16, 12, 104, 97, 20, 58, 52, 91, 54, 62, 40, 32, 18, 3, 127, 20, 16, 6, 22, 41, 49, 60, 127, 35, 80, 45, 50, 60, 115, 26, 85, 51, 91, 93, 91, 88, 41, 55, 60, 59, 116, 28, 113, 112, 13, 54, 81, 81, 42, 65, 85, 18, 66, 32, 38, 32, 127, 57, 92, 41, 53, 111, 60, 92, 16, 59, 91, 86, 84, 83, 58, 38, 55, 43, 117, 70, 43, 34, 42, 54, 70, 67, 127, 92, 95, 69, 26, 104, 100, 58, 51, 58, 70, 58, 112, 41, 33, 91, 85, 49, 86, 67, 21, 22, 58, 38, 63, 58, 39, 70, 127, 36, 32, 115, 86, 85, 58, 66, 16, 84, 68, 33, 38, 55, 59, 38, 93, 54, 32, 111, 123, 127, 85, 62, 92, 89, 92, 81, 104, 113, 112, 115, 117, 91, 48, 36, 111, 35, 90, 73, 44, 91, 83, 83, 90, 104, 39, 48, 44, 33, 84, 49, 51, 42, 115, 26, 125, 58, 83, 94, 91, 88, 47, 99, 104, 118, 123, 23, 34, 124, 111, 40, 16, 81, 125, 8, 16, 2, 26, 104, 97, 41, 125, 111, 21, 125, 22, 32, 63, 94, 95, 40, 65, 16, 21, 94, 41, 39, 121, 43, 58, 18, 127, 120, 104, 39, 93, 16, 116, 18, 82, 83, 69, 45, 99, 47, 58, 39, 87, 120, 121, 111, 8641, 18, 70, 58, 64, 82, 19, 20, 100, 99, 123, 50, 119, 15, 127, 114, 2, 54, 83, 94, 54, 92, 87, 65, 22, 122, 111, 121, 108, 121, 21, 62, 62, 43, 115, 6, 16, 62, 64, 85, 18, 87, 36, 47, 121, 49, 58, 64, 49, 35, 97, 115, 126, 85, 62, 68, 89, 92, 81, 104, 43, 48, 44, 117, 81, 58, 60, 38, 37, 87, 66, 38, 18, 70, 83, 88, 104, 42, 55, 127, 33, 93, 58, 112, 58, 61, 86, 85, 45, 85, 66, 93, 67, 38, 39, 121, 56, 52, 71, 62, 55, 42, 115, 95, 81, 43, 81, 88, 87, 69, 104, 14, 60, 62, 59, 92, 49, 55, 111, 98, 18, 24, 41, 87, 66, 80, 31, 102, 97, 36, 115, 117, 78, 125, 49, 109, 105, 18, 2, 115, 18, 18, 66, 20, 114, 99, 123, 18, 52, 92, 49, 112, 57, 54, 64, 82, 127, 21, 67, 66, 68, 33, 45, 45, 58, 49, 18, 127, 57, 60, 115, 83, 92, 45, 87, 81, 86, 79, 104, 55, 49, 58, 39, 80, 115, 112, 46, 61, 86, 16, 120, 66, 81, 65, 66, 111, 99, 58, 48, 59, 91, 58, 51, 59, 32, 18, 67, 43, 64, 81, 91, 81, 32, 55, 121, 43, 58, 21, 49, 63, 58, 61, 18, 64, 55, 64, 81, 65, 83, 104, 100, 49, 54, 38, 21, 43, 49, 45, 63, 87, 23, 127, 8608, 16, 66, 68, 45, 51, 54, 44, 60, 65, 54, 63, 33, 114, 16, 28, 127, 16, 93, 16, 12, 104, 97, 20, 58, 52, 91, 54, 62, 40, 115, 3, 16, 119, 92, 95, 71, 88, 97, 99, 56, 49, 49, 21, 18, 53, 46, 61, 91, 94, 56, 18, 2, 18, 30, 41, 39, 51, 58, 54, 65, 54, 38, 42, 122, 18, 81, 45, 87, 16, 87, 90, 33, 46, 48, 49, 52, 65, 58, 52, 97, 115, 97, 64, 45, 91, 94, 70, 95, 38, 36, 121, 61, 44, 21, 15, 49, 58, 63, 21, 67, 127, 70, 81, 80, 90, 45, 99, 52, 62, 33, 86, 55, 53, 60, 115, 66, 88, 38, 65, 89, 81, 87, 36, 99, 52, 48, 35, 80, 50, 53, 33, 39, 18, 82, 58, 75, 95, 92, 82, 104, 34, 55, 127, 58, 87, 53, 53, 44, 39, 18, 24, 18, 87, 81, 92, 95, 38, 36, 121, 108, 124, 25, 127, 62, 32, 39, 18, 83, 51, 93, 83, 89, 22, 60, 42, 52, 58, 117, 29, 18, 53, 46, 61, 91, 94, 56, 18, 4, 27, 24, 106, 62, 117, 127, 46, 23, 62, 114, 117, 115, 1, 28, 127, 16, 64, 16, 12, 104, 97, 31, 48, 57, 89, 48, 39, 60, 115, 83, 66, 43, 91, 83, 94, 83, 104, 100, 45, 55, 48, 18, 127, 123, 111, 50, 86, 90, 58, 81, 68, 91, 64, 45, 99, 126, 60, 61, 92, 58, 54, 104, 115, 26, 23, 61, 64, 95, 71, 81, 32, 55, 121, 43, 61, 80, 127, 51, 39, 58, 87, 86, 127, 65, 69, 65, 70, 45, 32, 45, 120, 124, 21, 62, 35, 111, 50, 18, 64, 58, 64, 67, 93, 88, 104, 44, 59, 53, 48, 86, 43, 112, 8669, 115, 92, 95, 42, 92, 17, 16, 26, 104, 97, 52, 125, 111, 21, 125, 29, 42, 50, 92, 89, 49, 85, 67, 18, 7, 104, 101, 121, 109, 117, 84, 45, 53, 111, 37, 87, 66, 61, 65, 28, 18, 87, 38, 39, 121, 18, 48, 84, 49, 57, 33, 52, 18, 3, 127, 91, 67, 18, 87, 38, 99, 56, 59, 63, 80, 60, 36, 38, 37, 87, 30, 127, 125, 94, 94, 79, 104, 14, 60, 62, 59, 92, 49, 55, 111, 103, 18, 89, 44, 18, 81, 18, 70, 45, 49, 42, 48, 59, 21, 49, 63, 58, 61, 18, 24, 120, 83, 16, 66, 83, 58, 48, 54, 49, 117, 66, 55, 63, 111, 35, 93, 92, 54, 81, 85, 18, 84, 45, 47, 48, 58, 35, 80, 127, 61, 46, 42, 18, 88, 62, 68, 85, 18, 85, 39, 46, 52, 54, 33, 65, 58, 52, 111, 50, 18, 83, 45, 91, 93, 87, 17, 97, 109, 123, 34, 121, 21, 36, 114, 46, 113, 8, 16, 109, 30, 16, 16, 70, 106, 121, 121, 125, 19, 90, 51, 60, 32, 36, 65, 16, 50, 93, 84, 83, 90, 104, 53, 60, 45, 55, 21, 120, 61, 58, 32, 70, 23, 127, 83, 94, 86, 22, 33, 48, 121, 50, 58, 81, 54, 54, 38, 54, 86, 16, 61, 75, 16, 83, 82, 62, 38, 43, 61, 117, 18, 47, 49, 59, 58, 87, 94, 43, 94, 73, 21, 22, 96, 100, 45, 55, 48, 76, 127, 61, 58, 32, 70, 16, 43, 64, 81, 91, 88, 104, 51, 56, 43, 60, 80, 49, 36, 35, 42, 21, 25, 127, 8608, 16, 68, 83, 58, 33, 120, 125, 121, 21, 125, 61, 109, 105, 18, 18, 18, 87, 81, 92, 95, 38, 36, 42, 127, 100, 21, 121, 112, 125, 115, 83, 66, 58, 18, 94, 93, 67, 38, 48, 119, 127, 7, 80, 44, 51, 58, 54, 18, 84, 48, 85, 67, 18, 70, 58, 34, 58, 43, 60, 70, 54, 62, 40, 115, 65, 91, 54, 94, 92, 65, 22, 63, 42, 45, 55, 117, 93, 62, 62, 43, 63, 87, 66, 44, 18, 93, 83, 66, 43, 43, 60, 44, 117, 120, 58, 49, 33, 58, 92, 87, 127, 1, 28, 18, 88, 39, 55, 121, 62, 60, 88, 54, 62, 40, 115, 83, 16, 44, 66, 95, 70, 90, 33, 36, 49, 43, 122, 86, 62, 61, 42, 33, 83, 16, 119, 127, 85, 83, 88, 33, 45, 62, 127, 97, 28, 113, 114, 50, 127, 18, 75, 125, 83, 18, 8, 22, 123, 111, 121, 125, 37, 23, 101, 112, 109, 21, 93, 92, 51, 93, 71, 65, 22, 111, 34, 42, 52, 48, 81, 127, 31, 41, 53, 91, 83, 58, 64, 16, 113, 90, 41, 49, 50, 127, 33, 90, 120, 112, 103, 116, 70, 95, 127, 25, 16, 80, 87, 59, 38, 121, 41, 48, 71, 61, 119, 102, 115, 80, 85, 57, 93, 66, 87, 22, 43, 47, 56, 42, 38, 80, 127, 119, 39, 60, 69, 16, 43, 90, 85, 18, 69, 32, 44, 41, 47, 48, 71, 113, 126, 97, 116, 18, 8610, 127, 68, 85, 64, 84, 105, 97, 117, 127, 119, 88, 125, 106, 111, 113, 127, 85, 62, 92, 89, 92, 81, 59, 99, 104, 115, 117, 7, 115, 112, 46, 61, 86, 16, 108, 18, 81, 64, 83, 104, 34, 53, 51, 117, 91, 48, 37, 33, 32, 19, 16, 16, 92, 92, 75, 22, 5, 38, 56, 49, 60, 91, 56, 112, 123, 115, 91, 67, 127, 83, 16, 68, 83, 58, 33, 121, 119, 114, 65, 48, 112, 33, 60, 70, 89, 60, 87, 16, 93, 68, 104, 51, 56, 38, 117, 86, 62, 34, 42, 53, 71, 92, 127, 83, 68, 70, 83, 38, 55, 48, 48, 59, 21, 43, 63, 111, 50, 92, 16, 54, 95, 64, 93, 68, 60, 34, 55, 43, 117, 83, 62, 51, 59, 116, 27, 30, 125, 79, 28, 18, 77, 106, 34, 123, 101, 117, 5, 115, 112, 109, 35, 16, 10, 127, 16, 118, 93, 90, 36, 44, 46, 44, 117, 18, 62, 112, 39, 54, 83, 70, 38, 21, 16, 26, 87, 58, 55, 48, 60, 57, 80, 127, 119, 46, 116, 18, 27, 127, 83, 84, 88, 83, 43, 55, 48, 41, 48, 21, 120, 56, 42, 50, 68, 73, 120, 27, 16, 83, 88, 44, 99, 58, 48, 56, 80, 44, 112, 45, 54, 84, 95, 45, 87, 16, 21, 89, 46, 99, 45, 40, 58, 21, 43, 56, 32, 38, 65, 81, 49, 86, 16, 86, 89, 36, 47, 56, 45, 38, 18, 127, 8642, 111, 61, 93, 69, 49, 19, 18, 30, 22, 106, 46, 123, 101, 117, 23, 18, 53, 46, 61, 91, 94, 56, 18, 2, 18, 95, 59, 99, 56, 127, 35, 80, 45, 50, 111, 50, 92, 84, 127, 127, 85, 83, 88, 33, 45, 62, 44, 117, 6, 127, 118, 111, 103, 18, 81, 45, 87, 16, 83, 82, 34, 38, 58, 43, 60, 67, 58, 35, 97, 115, 125, 94, 51, 75, 16, 127, 83, 41, 45, 48, 49, 50, 21, 110, 112, 38, 32, 18, 81, 127, 92, 95, 71, 88, 104, 107, 126, 62, 59, 21, 62, 61, 32, 38, 92, 68, 127, 93, 86, 18, 91, 39, 45, 60, 38, 117, 69, 62, 57, 43, 115, 83, 67, 127, 66, 69, 92, 95, 59, 43, 52, 58, 59, 65, 120, 121, 97, 113, 79, 28, 127, 73, 18, 83, 20, 114, 99, 104, 115, 117, 23, 47, 114, 117, 115, 16, 118, 48, 94, 92, 93, 65, 59, 99, 48, 49, 51, 92, 49, 57, 59, 58, 68, 85, 127, 21, 68, 93, 17, 104, 107, 126, 44, 33, 80, 47, 32, 42, 55, 18, 95, 42, 70, 16, 28, 24, 102, 99, 45, 48, 117, 69, 48, 57, 33, 39, 18, 68, 48, 69, 81, 64, 82, 59, 100, 112, 127, 8647, 21, 41, 53, 61, 49, 19, 18, 115, 18, 18, 95, 20, 114, 99, 123, 18, 48, 84, 49, 57, 33, 52, 65, 16, 108, 18, 81, 92, 82, 104, 119, 121, 62, 39, 80, 127, 62, 32, 38, 92, 67, 113, 18, 114, 87, 66, 63, 38, 60, 49, 117, 67, 58, 34, 45, 115, 95, 85, 62, 92, 89, 92, 81, 59, 99, 104, 127, 52, 91, 59, 112, 125, 127, 18, 81, 127, 66, 85, 64, 69, 39, 45, 121, 44, 61, 90, 40, 57, 33, 52, 18, 127, 57, 84, 89, 81, 83, 58, 99, 26, 51, 52, 71, 52, 112, 56, 59, 91, 83, 55, 18, 81, 94, 90, 45, 58, 121, 43, 61, 80, 127, 34, 38, 55, 87, 66, 127, 70, 95, 93, 93, 104, 52, 48, 43, 61, 21, 62, 112, 40, 54, 65, 68, 42, 64, 85, 18, 91, 41, 55, 58, 55, 48, 70, 127, 29, 42, 50, 92, 89, 49, 85, 16, 0, 26, 104, 45, 54, 43, 117, 84, 127, 51, 32, 62, 66, 81, 44, 65, 16, 92, 83, 45, 39, 53, 58, 123, 23, 34, 124, 111, 40, 16, 81, 125, 8, 16, 3, 26, 104, 97, 41, 125, 111, 21, 125, 22, 32, 63, 94, 95, 40, 65, 16, 92, 83, 47, 34, 45, 54, 35, 80, 127, 56, 42, 63, 66, 89, 49, 85, 16, 68, 83, 58, 33, 121, 120, 49, 92, 59, 112, 33, 60, 70, 23, 127, 26, 23, 69, 94, 33, 32, 49, 127, 49, 92, 59, 112, 33, 60, 70, 16, 50, 83, 68, 81, 94, 111, 106, 121, 62, 59, 81, 127, 36, 46, 56, 87, 67, 127, 93, 82, 88, 83, 43, 55, 121, 120, 33, 93, 58, 112, 44, 63, 87, 81, 45, 18, 68, 64, 87, 33, 45, 60, 45, 117, 69, 45, 57, 33, 39, 65, 23, 127, 8608, 16, 68, 83, 58, 33, 120, 125, 121, 21, 125, 61, 109, 105, 18, 18, 18, 87, 81, 92, 95, 38, 36, 42, 127, 102, 21, 121, 112, 123, 115, 83, 66, 58, 18, 94, 93, 67, 38, 48, 119, 127, 23, 80, 43, 39, 42, 54, 92, 16, 41, 87, 66, 80, 22, 37, 38, 56, 49, 60, 91, 56, 35, 111, 98, 18, 81, 49, 86, 16, 0, 26, 104, 33, 54, 48, 33, 70, 127, 52, 38, 32, 83, 87, 45, 87, 85, 91, 88, 47, 99, 48, 49, 117, 81, 58, 36, 46, 58, 94, 16, 40, 91, 68, 90, 22, 60, 49, 56, 54, 59, 80, 45, 112, 63, 33, 91, 94, 43, 65, 16, 95, 87, 60, 32, 49, 58, 38, 21, 18, 53, 46, 61, 91, 94, 56, 18, 2, 18, 30, 111, 34, 62, 45, 48, 80, 127, 39, 38, 39, 90, 16, 48, 64, 16, 80, 83, 104, 55, 49, 58, 117, 70, 62, 61, 42, 115, 91, 94, 127, 86, 85, 70, 87, 33, 47, 126, 118, 123, 23, 34, 124, 111, 40, 16, 81, 125, 8, 16, 2, 26, 104, 97, 41, 125, 111, 21, 125, 22, 32, 63, 94, 95, 40, 65, 16, 66, 89, 59, 48, 60, 44, 38, 92, 41, 53, 111, 116, 91, 68, 44, 21, 16, 25, 22, 41, 39, 51, 58, 54, 65, 54, 38, 42, 32, 18, 23, 59, 83, 66, 89, 22, 42, 47, 44, 58, 117, 83, 45, 63, 33, 39, 21, 16, 119, 21, 89, 70, 69, 104, 39, 56, 45, 62, 21, 61, 60, 58, 54, 18, 86, 45, 93, 94, 70, 22, 43, 44, 47, 58, 39, 18, 118, 112, 8669, 115, 92, 95, 42, 92, 17, 16, 26, 104, 97, 52, 125, 111, 21, 125, 29, 42, 50, 92, 89, 49, 85, 67, 18, 5, 104, 101, 121, 107, 117, 84, 45, 53, 111, 37, 87, 66, 61, 65, 30, 18, 100, 45, 32, 54, 56, 59, 92, 44, 57, 33, 52, 18, 81, 127, 94, 89, 80, 68, 41, 49, 32, 127, 59, 90, 41, 53, 35, 115, 80, 73, 127, 91, 68, 65, 22, 44, 34, 43, 52, 117, 87, 51, 37, 42, 115, 84, 66, 48, 92, 68, 18, 65, 33, 55, 49, 127, 52, 91, 127, 57, 35, 63, 71, 67, 43, 64, 81, 70, 95, 39, 45, 121, 50, 52, 65, 60, 56, 42, 32, 18, 125, 58, 83, 94, 91, 88, 47, 99, 104, 127, 125, 90, 42, 36, 60, 58, 86, 85, 127, 93, 86, 18, 87, 104, 33, 54, 48, 62, 28, 115, 112, 33, 60, 70, 16, 40, 87, 81, 70, 94, 45, 49, 121, 44, 61, 80, 51, 36, 42, 33, 18, 24, 18, 87, 81, 92, 95, 38, 36, 121, 109, 124, 27, 125, 45, 18];
+
+let currentFilter = "all";
+let userChoices = new Array(20).fill(-1);
+let quizSubmitted = false;
+let isRetryPractice = false;
+let officialResult = null;
+let singleFocusIdx = 0;
+let startTimestamp = Date.now();
+let timerInterval = null;
+let lastCloudPayload = null;
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function speak(text) {
+  try {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-GB";
+    u.rate = 0.93;
+    window.speechSynthesis.speak(u);
+  } catch (_) {}
+}
+
+function decodeQuizMeta() {
+  const salt = "HCY_U5_POS20_2026";
+  let s = "";
+  for (let i = 0; i < ENC_META.length; i++) {
+    s += String.fromCharCode(ENC_META[i] ^ salt.charCodeAt(i % salt.length));
+  }
+  return JSON.parse(s);
+}
+
+function getActiveApiUrl() {
+  const params = new URLSearchParams(location.search);
+  const fromUrl = (params.get("api") || "").trim();
+  if (fromUrl && /^https:\/\/script\.google\.com\/macros\/s\//.test(fromUrl)) {
+    try { localStorage.setItem(STORAGE_API_KEY, fromUrl); } catch (_) {}
+    return fromUrl;
+  }
+  try {
+    const saved = (localStorage.getItem(STORAGE_API_KEY) || "").trim();
+    if (saved) return saved;
+  } catch (_) {}
+  return DEFAULT_SHEET_API_URL;
+}
+
+function toggleChineseHints() {
+  const hidden = document.body.classList.toggle("hide-zh");
+  document.getElementById("toggle-zh-btn").textContent = hidden ? "👁️ Show 中文提示" : "👁️ Hide 中文提示";
+}
+
+/* ==================== RENDER 15 MULTI-POS EXAMPLES ==================== */
+function filterExamples(tag, btnEl) {
+  currentFilter = tag;
+  document.querySelectorAll(".fbtn").forEach(b => b.classList.toggle("active", b === btnEl));
+  renderExamples();
+}
+
+function renderExamples() {
+  const host = document.getElementById("examples-host");
+  const q = (document.getElementById("ex-search").value || "").trim().toLowerCase();
+  host.innerHTML = "";
+
+  const filtered = EXAMPLES_15.filter(item => {
+    if (currentFilter !== "all" && !(item.group || []).includes(currentFilter)) return false;
+    if (q) {
+      const hay = (item.word + " " + item.tag + " " + JSON.stringify(item.forms)).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (!filtered.length) {
+    host.innerHTML = `<div style="padding:16px;text-align:center;color:#64748b;font-weight:800">No matching words found. Try clearing the search box!</div>`;
+    return;
+  }
+
+  filtered.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "word-example-card";
+    const posPills = item.forms.map(f => `<span class="pos-badge pos-${esc(f.pos)}">${esc(f.pos)}</span>`).join(" ");
+
+    let formsHtml = "";
+    item.forms.forEach(f => {
+      const safePlain = esc(f.plain).replace(/'/g, "&#39;");
+      formsHtml += `
+        <div class="we-form-box">
+          <div class="we-form-top">
+            <div><span class="pos-badge pos-${esc(f.pos)}">${esc(f.pos)}</span> <span class="zh-hint" style="font-size:0.86rem;margin-left:4px">${esc(f.zh)}</span></div>
+            <button type="button" class="btn ghost" style="padding:2px 9px;font-size:0.8rem" onclick="speak('${safePlain}')">🔊 Sentence</button>
+          </div>
+          <div class="we-def">${esc(f.meaning)}</div>
+          <div class="we-sent">${f.sentenceHtml}</div>
+          <div class="we-clue">
+            <strong>🔎 Clue:</strong> ${esc(f.clueEn)}
+            <div class="zh-hint" style="margin-top:2px">${esc(f.clueZh)}</div>
+          </div>
+        </div>`;
+    });
+
+    const safeWord = esc(item.word).replace(/'/g, "&#39;");
+    card.innerHTML = `
+      <div class="we-head">
+        <div class="we-title-group">
+          <span class="we-num">#${item.num}</span>
+          <span class="we-word">${esc(item.word)}</span>
+          <button type="button" class="btn ghost" style="padding:3px 10px;font-size:0.84rem" onclick="speak('${safeWord}')">🔊 Word</button>
+          <span class="we-tag">${esc(item.tag)}</span>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">${posPills}</div>
+      </div>
+      <div class="we-forms">${formsHtml}</div>
+    `;
+    host.appendChild(card);
+  });
+}
+
+/* ==================== RENDER 20-QUESTION ONLINE EXERCISE ==================== */
+function initStudentSelectors() {
+  const noSel = document.getElementById("stu-no");
+  for (let i = 1; i <= 36; i++) {
+    const code = String(i).padStart(2, "0");
+    const opt = document.createElement("option");
+    opt.value = code;
+    opt.textContent = code;
+    noSel.appendChild(opt);
+  }
+
+  // Pre-fill seat from 6D Daily Reading bridge if present (unless shared iPad flag set)
+  try {
+    const shared = sessionStorage.getItem("hcy_shared_ipad_mode") === "1";
+    if (!shared) {
+      const br = JSON.parse(localStorage.getItem(DR_BRIDGE_KEY) || "null");
+      if (br && br.seat && /^6[A-E][0-9]{2}$/.test(br.seat)) {
+        document.getElementById("stu-class").value = br.seat.slice(0, 2);
+        document.getElementById("stu-no").value = br.seat.slice(2, 4);
+      }
+    }
+  } catch (_) {}
+
+  // Restore saved in-progress draft if unsubmitted for same seat
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(STORAGE_PROGRESS_KEY) || "null");
+    if (draft && Array.isArray(draft.choices) && draft.choices.length === 20) {
+      if (draft.cls) document.getElementById("stu-class").value = draft.cls;
+      if (draft.no) document.getElementById("stu-no").value = draft.no;
+      if (draft.nick) document.getElementById("stu-nick").value = draft.nick;
+      userChoices = draft.choices.slice();
+    }
+  } catch (_) {}
+}
+
+function onStudentIdentityChange() {
+  saveDraftSession();
+}
+
+function clearSharedIpadIdentity() {
+  try {
+    sessionStorage.setItem("hcy_shared_ipad_mode", "1");
+    sessionStorage.removeItem(STORAGE_PROGRESS_KEY);
+  } catch (_) {}
+  document.getElementById("stu-no").value = "";
+  document.getElementById("stu-nick").value = "";
+  userChoices = new Array(20).fill(-1);
+  quizSubmitted = false;
+  isRetryPractice = false;
+  officialResult = null;
+  startTimestamp = Date.now();
+  document.getElementById("result-receipt-card").classList.remove("show");
+  document.getElementById("submit-all-btn").disabled = false;
+  document.getElementById("submit-all-btn").textContent = "✓ Submit All 20 Answers";
+  renderQuiz20();
+}
+
+function saveDraftSession() {
+  if (quizSubmitted) return;
+  try {
+    sessionStorage.setItem(STORAGE_PROGRESS_KEY, JSON.stringify({
+      cls: document.getElementById("stu-class").value,
+      no: document.getElementById("stu-no").value,
+      nick: document.getElementById("stu-nick").value,
+      choices: userChoices
+    }));
+  } catch (_) {}
+}
+
+function renderProgressDots() {
+  const dotsHost = document.getElementById("q-dots-host");
+  dotsHost.innerHTML = "";
+  let ansCount = 0;
+  const letters = ["A", "B", "C", "D"];
+
+  for (let i = 0; i < 20; i++) {
+    if (userChoices[i] >= 0) ansCount++;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    let cls = "q-dot";
+    if (userChoices[i] >= 0) cls += " answered";
+    if (i === singleFocusIdx && document.body.classList.contains("focus-one-mode")) cls += " active-focus";
+    if (quizSubmitted && officialResult && officialResult.perQ[i]) {
+      cls = "q-dot " + (officialResult.perQ[i].ok ? "res-ok" : "res-bad");
+    }
+    btn.className = cls;
+    btn.title = `Jump to Question ${i + 1}` + (userChoices[i] >= 0 ? ` (${letters[userChoices[i]]})` : "");
+    btn.textContent = i + 1;
+    btn.onclick = () => jumpToQuestion(i);
+    dotsHost.appendChild(btn);
+  }
+  document.getElementById("ans-counter").textContent = `Answered: ${ansCount} / 20`;
+}
+
+function jumpToQuestion(idx) {
+  singleFocusIdx = idx;
+  if (document.body.classList.contains("focus-one-mode")) {
+    updateSingleFocusVisibility();
+  } else {
+    const el = document.getElementById("assess-q-" + (idx + 1));
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  renderProgressDots();
+}
+
+function toggleFocusOneMode() {
+  const on = document.body.classList.toggle("focus-one-mode");
+  document.getElementById("view-mode-btn").textContent = on
+    ? "📄 Switch to All-20 Scrolling View"
+    : "🎯 Switch to 1-by-1 View";
+  updateSingleFocusVisibility();
+  renderProgressDots();
+}
+
+function stepSingleQuestion(delta) {
+  singleFocusIdx = Math.max(0, Math.min(19, singleFocusIdx + delta));
+  updateSingleFocusVisibility();
+  renderProgressDots();
+}
+
+function updateSingleFocusVisibility() {
+  document.querySelectorAll(".assess-card").forEach((c, idx) => {
+    c.classList.toggle("active-single", idx === singleFocusIdx);
+  });
+  document.getElementById("single-q-indicator").textContent = `Question ${singleFocusIdx + 1} of 20`;
+  document.getElementById("prev-q-btn").disabled = (singleFocusIdx === 0);
+  document.getElementById("next-q-btn").disabled = (singleFocusIdx === 19);
+}
+
+function renderQuiz20() {
+  const host = document.getElementById("quiz-cards-host");
+  host.innerHTML = "";
+  const letters = ["A", "B", "C", "D"];
+
+  QUESTIONS_20.forEach((item, qi) => {
+    const card = document.createElement("div");
+    card.className = "assess-card" + (qi === singleFocusIdx ? " active-single" : "");
+    card.id = "assess-q-" + item.q;
+
+    const safeParaPlain = esc(item.paragraphPlain).replace(/'/g, "&#39;");
+
+    // Group dictionary entries cleanly while displaying clickable A.1 / B.2 / C.3 / D.4 rows
+    let dictInner = "";
+    let lastPos = "";
+    item.options.forEach((opt, oi) => {
+      if (opt.pos !== lastPos) {
+        dictInner += `<div><div class="dict-pos-group-hdr"><strong>${esc(item.word)}</strong> <em>${esc(opt.pos)}</em></div></div>`;
+        lastPos = opt.pos;
+      }
+      const isSel = userChoices[qi] === oi;
+      dictInner += `
+        <button type="button" class="dict-opt-row${isSel ? " selected" : ""}" id="dopt-${qi}-${oi}" onclick="selectQuizOption(${qi}, ${oi})">
+          <span class="opt-letter-pill">${letters[oi]}</span>
+          <div class="dict-sense-body">
+            <div class="dict-sense-def">${oi + 1}. ${esc(opt.def)}</div>
+            <div class="dict-sense-ex">‘${esc(opt.ex)}’</div>
+          </div>
+        </button>`;
+    });
+
+    let radioStrip = `<div class="abcd-radio-strip">`;
+    for (let oi = 0; oi < 4; oi++) {
+      const isSel = userChoices[qi] === oi;
+      radioStrip += `<button type="button" class="abcd-btn${isSel ? " selected" : ""}" id="rbtn-${qi}-${oi}" onclick="selectQuizOption(${qi}, ${oi})">${letters[oi]}. Meaning ${oi + 1}</button>`;
+    }
+    radioStrip += `</div>`;
+
+    card.innerHTML = `
+      <div class="ac-top">
+        <span class="ac-qnum">Question ${item.q} of 20</span>
+        <button type="button" class="btn ghost" style="padding:3px 11px;font-size:0.83rem" onclick="speak('${safeParaPlain}')">🔊 Read Paragraph</button>
+      </div>
+      <div class="ac-para">${item.paragraphHtml}</div>
+      <div class="ac-prompt">${item.q}. In the paragraph above, what does the word ‘<span style="color:#1d4ed8">${esc(item.word)}</span>’ mean?</div>
+      <div class="dict-frame">
+        ${dictInner}
+      </div>
+      ${radioStrip}
+      <div class="post-explain" id="pexp-${qi}"></div>
+    `;
+    host.appendChild(card);
+  });
+
+  renderProgressDots();
+}
+
+function selectQuizOption(qi, oi) {
+  if (quizSubmitted && !isRetryPractice) return;
+  if (isRetryPractice && officialResult && officialResult.perQ[qi] && officialResult.perQ[qi].practisedFixed) return;
+
+  userChoices[qi] = oi;
+  const card = document.getElementById("assess-q-" + (qi + 1));
+  if (card) card.classList.remove("unanswered-warn");
+
+  for (let k = 0; k < 4; k++) {
+    const row = document.getElementById(`dopt-${qi}-${k}`);
+    const rb = document.getElementById(`rbtn-${qi}-${k}`);
+    if (row) row.classList.toggle("selected", k === oi);
+    if (rb) rb.classList.toggle("selected", k === oi);
+  }
+
+  if (isRetryPractice) {
+    checkSingleRetryChoice(qi, oi);
+    return;
+  }
+
+  saveDraftSession();
+  renderProgressDots();
+}
+
+/* ==================== RECEIPT ENCODER / DECODER (100% VERIFIABLE OFFLINE BACKUP) ==================== */
+function makeReceiptCode(seatCode, timeSec, choicesArr) {
+  // Pack 20 choices (each 0..3 = 2 bits -> 40 bits = 10 hex chars) + checksum
+  let hex = "";
+  for (let i = 0; i < 20; i += 2) {
+    const nib = ((choicesArr[i] & 3) << 2) | (choicesArr[i + 1] & 3);
+    hex += nib.toString(16).toUpperCase();
+  }
+  const tClamp = Math.min(9999, Math.max(1, Math.round(timeSec)));
+  const core = `${seatCode}-${tClamp}-${hex}`;
+  let chk = 0x5A;
+  for (let i = 0; i < core.length; i++) {
+    chk = ((chk * 33) ^ core.charCodeAt(i)) & 0xFFFF;
+  }
+  const chkHex = chk.toString(16).toUpperCase().padStart(4, "0");
+  return `POS20-${core}-${chkHex}`;
+}
+
+function parseReceiptCode(rawToken) {
+  const m = String(rawToken || "").trim().toUpperCase().match(/POS20-([A-Z0-9]{3,6})-(\d{1,4})-([0-9A-F]{10})-([0-9A-F]{4})/);
+  if (!m) return null;
+  const [, seatCode, tStr, hex, chkGiven] = m;
+  const core = `${seatCode}-${tStr}-${hex}`;
+  let chk = 0x5A;
+  for (let i = 0; i < core.length; i++) {
+    chk = ((chk * 33) ^ core.charCodeAt(i)) & 0xFFFF;
+  }
+  const expected = chk.toString(16).toUpperCase().padStart(4, "0");
+  if (expected !== chkGiven) return null;
+
+  const choices = [];
+  for (let i = 0; i < 10; i++) {
+    const nib = parseInt(hex[i], 16);
+    choices.push((nib >> 2) & 3);
+    choices.push(nib & 3);
+  }
+  return {
+    seatCode,
+    timeSec: parseInt(tStr, 10),
+    choices,
+    rawCode: m[0]
+  };
+}
+
+/* ==================== SUBMIT & COLLECT RESULTS ==================== */
+async function submitQuiz20() {
+  if (quizSubmitted) return;
+  const alertEl = document.getElementById("missing-alert");
+  alertEl.style.display = "none";
+
+  const cls = document.getElementById("stu-class").value;
+  const no = document.getElementById("stu-no").value;
+  const nick = (document.getElementById("stu-nick").value || "").trim();
+
+  if (!no) {
+    alertEl.textContent = "⚠️ Please select your Class Number at the top of the exercise first!";
+    alertEl.style.display = "block";
+    document.getElementById("stu-no").focus();
+    document.getElementById("exercise20").scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+
+  const missingQs = [];
+  for (let i = 0; i < 20; i++) {
+    const card = document.getElementById("assess-q-" + (i + 1));
+    if (userChoices[i] < 0) {
+      missingQs.push(i + 1);
+      if (card) card.classList.add("unanswered-warn");
+    } else if (card) {
+      card.classList.remove("unanswered-warn");
+    }
+  }
+
+  if (missingQs.length) {
+    alertEl.textContent = `⚠️ Please answer all 20 questions before submitting! Missing: Q${missingQs.join(", Q")}`;
+    alertEl.style.display = "block";
+    jumpToQuestion(missingQs[0] - 1);
+    return;
+  }
+
+  const meta = decodeQuizMeta();
+  const letters = ["A", "B", "C", "D"];
+  const seatCode = cls + no;
+  const timeSec = Math.max(1, Math.round((Date.now() - startTimestamp) / 1000));
+
+  let correct = 0;
+  const perQ = [];
+  const missedWords = [];
+
+  for (let i = 0; i < 20; i++) {
+    const ok = userChoices[i] === meta[i].a;
+    if (ok) correct++;
+    else missedWords.push(`Q${i + 1} ${QUESTIONS_20[i].word}`);
+    perQ.push({
+      ok,
+      picked: userChoices[i],
+      ans: meta[i].a,
+      posClue: meta[i].p,
+      meaningNote: meta[i].m
+    });
+  }
+
+  const pct = Math.round((correct / 20) * 1000) / 10;
+  const receiptCode = makeReceiptCode(seatCode, timeSec, userChoices);
+
+  quizSubmitted = true;
+  officialResult = {
+    seatCode,
+    className: cls,
+    seatNumber: no,
+    studentLabel: nick,
+    score: correct,
+    totalQ: 20,
+    pct,
+    timeSec,
+    choicesLetters: userChoices.map(c => letters[c]),
+    choicesIdx: userChoices.slice(),
+    missedWords,
+    receiptCode,
+    submittedAt: new Date().toLocaleString("en-GB", { hour12: false }),
+    perQ
+  };
+
+  try { sessionStorage.removeItem(STORAGE_PROGRESS_KEY); } catch (_) {}
+
+  // Save locally on this device AND push to cloud Google Sheet
+  saveToLocalDeviceLog(officialResult);
+  revealGradedExplanations();
+  renderProgressDots();
+
+  // Trigger Chiikawa mascot celebration!
+  try {
+    if (typeof window.hcyRecordPracticeSolved === "function") {
+      for (let c = 0; c < correct; c++) window.hcyRecordPracticeSolved("u5_pos20_q" + (c + 1));
+    }
+  } catch (_) {}
+
+  const btn = document.getElementById("submit-all-btn");
+  btn.disabled = true;
+  btn.textContent = `✓ Submitted · Official Score: ${correct} / 20 (${pct}%)`;
+
+  const recCard = document.getElementById("result-receipt-card");
+  recCard.classList.add("show");
+  document.getElementById("res-headline").textContent = `${seatCode} · Official Score: ${correct} / 20 (${pct}%)`;
+  const mm = String(Math.floor(timeSec / 60)).padStart(2, "0");
+  const ss = String(timeSec % 60).padStart(2, "0");
+  document.getElementById("res-subline").textContent =
+    `Time: ${mm}:${ss} · ` + (missedWords.length ? `Words to review: ${missedWords.join(", ")}` : "Flawless 20/20 Word Detective!");
+  document.getElementById("receipt-code-text").textContent = receiptCode;
+  document.getElementById("retry-missed-btn").style.display = missedWords.length ? "inline-flex" : "none";
+
+  await sendResultToGoogleSheet(officialResult);
+}
+
+function revealGradedExplanations() {
+  const letters = ["A", "B", "C", "D"];
+  QUESTIONS_20.forEach((item, qi) => {
+    const r = officialResult.perQ[qi];
+    const card = document.getElementById("assess-q-" + item.q);
+    card.classList.toggle("graded-ok", r.ok);
+    card.classList.toggle("graded-bad", !r.ok);
+
+    for (let k = 0; k < 4; k++) {
+      const row = document.getElementById(`dopt-${qi}-${k}`);
+      const rb = document.getElementById(`rbtn-${qi}-${k}`);
+      [row, rb].forEach(el => {
+        if (!el) return;
+        el.classList.remove("correct-choice", "wrong-choice");
+        if (k === r.ans) el.classList.add("correct-choice");
+        else if (k === r.picked && !r.ok) el.classList.add("wrong-choice");
+      });
+    }
+
+    const exp = document.getElementById("pexp-" + qi);
+    exp.className = "post-explain show " + (r.ok ? "ok" : "bad");
+    const ansOpt = item.options[r.ans];
+    exp.innerHTML =
+      `<div><strong>${r.ok ? "✓ Correct!" : `✗ You chose ${letters[r.picked]}, but the correct answer is ${letters[r.ans]} (Meaning ${r.ans + 1}: <em>${esc(item.word)} — ${esc(ansOpt.pos)}</em>).`}</strong></div>` +
+      `<div style="margin-top:4px">🧭 <strong>Part-of-Speech Clue:</strong> ${esc(r.posClue)}</div>` +
+      `<div style="margin-top:2px">📖 <strong>Context Check:</strong> ${esc(r.meaningNote)}</div>`;
+  });
+}
+
+function startRetryMissedMode() {
+  if (!officialResult) return;
+  isRetryPractice = true;
+  let firstMissed = -1;
+  QUESTIONS_20.forEach((item, qi) => {
+    const r = officialResult.perQ[qi];
+    if (r.ok) {
+      r.practisedFixed = true;
+      return;
+    }
+    if (firstMissed === -1) firstMissed = qi;
+    const card = document.getElementById("assess-q-" + item.q);
+    card.classList.remove("graded-bad");
+    for (let k = 0; k < 4; k++) {
+      const row = document.getElementById(`dopt-${qi}-${k}`);
+      const rb = document.getElementById(`rbtn-${qi}-${k}`);
+      [row, rb].forEach(el => {
+        if (el) el.classList.remove("selected", "correct-choice", "wrong-choice");
+      });
+    }
+    const exp = document.getElementById("pexp-" + qi);
+    exp.className = "post-explain show bad";
+    exp.innerHTML = `<strong>🔄 Practice Retry:</strong> Look at the words right before &amp; after ‘<strong>${esc(item.word)}</strong>’ to spot its part of speech, then tap the right meaning! <em>(Your official first score ${officialResult.score}/20 is safely preserved.)</em>`;
+  });
+  if (firstMissed >= 0) jumpToQuestion(firstMissed);
+}
+
+function checkSingleRetryChoice(qi, oi) {
+  const r = officialResult.perQ[qi];
+  const item = QUESTIONS_20[qi];
+  const exp = document.getElementById("pexp-" + qi);
+  const row = document.getElementById(`dopt-${qi}-${oi}`);
+  const rb = document.getElementById(`rbtn-${qi}-${oi}`);
+
+  if (oi === r.ans) {
+    r.practisedFixed = true;
+    if (row) row.classList.add("correct-choice");
+    if (rb) rb.classList.add("correct-choice");
+    exp.className = "post-explain show ok";
+    exp.innerHTML = `<strong>✓ Fixed on Retry!</strong> ${esc(r.posClue)} — ${esc(r.meaningNote)}`;
+  } else {
+    if (row) row.classList.add("wrong-choice");
+    if (rb) rb.classList.add("wrong-choice");
+    exp.className = "post-explain show bad";
+    exp.innerHTML = `<strong>✗ Not Meaning ${oi + 1} (${esc(item.options[oi].pos)}).</strong> Hint: ${esc(r.posClue)} Try again!`;
+  }
+}
+
+function copyReceiptCode() {
+  if (!officialResult) return;
+  const txt = officialResult.receiptCode;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => {
+      alert("Copied Result Code: " + txt);
+    }).catch(() => prompt("Copy your Result Code:", txt));
+  } else {
+    prompt("Copy your Result Code:", txt);
+  }
+}
+
+/* ==================== CLOUD GOOGLE SHEET SYNC + OUTBOX QUEUE ==================== */
+function loadOutbox() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_OUTBOX_KEY) || "[]") || []; }
+  catch (_) { return []; }
+}
+function saveOutbox(arr) {
+  try { localStorage.setItem(STORAGE_OUTBOX_KEY, JSON.stringify(arr)); } catch (_) {}
+  const el = document.getElementById("outbox-count");
+  if (el) el.textContent = arr.length;
+}
+
+function saveToLocalDeviceLog(rec) {
+  try {
+    const list = JSON.parse(localStorage.getItem(STORAGE_LOCAL_RESULTS_KEY) || "[]") || [];
+    list.push({
+      seatCode: rec.seatCode,
+      studentLabel: rec.studentLabel || "",
+      score: rec.score,
+      pct: rec.pct,
+      timeSec: rec.timeSec,
+      choicesIdx: rec.choicesIdx,
+      receiptCode: rec.receiptCode,
+      submittedAt: rec.submittedAt
+    });
+    localStorage.setItem(STORAGE_LOCAL_RESULTS_KEY, JSON.stringify(list));
+  } catch (_) {}
+}
+
+async function sendResultToGoogleSheet(rec) {
+  const msgEl = document.getElementById("cloud-delivery-msg");
+  const pillEl = document.getElementById("sync-status-pill");
+  const payload = {
+    action: "quiz_submit",
+    quizId: "U5_POS_20Q",
+    className: rec.className,
+    seatNumber: rec.seatNumber,
+    seatCode: rec.seatCode,
+    studentLabel: rec.studentLabel,
+    choices: rec.choicesLetters,
+    timeSec: rec.timeSec,
+    receiptCode: rec.receiptCode
+  };
+
+  msgEl.textContent = "☁️ Sending your score to Mr Cheung’s Google Sheet…";
+  pillEl.textContent = "☁️ Syncing…";
+
+  try {
+    const resp = await fetch(getActiveApiUrl(), {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    const data = await resp.json();
+    if (data && data.ok) {
+      msgEl.style.color = "#15803d";
+      msgEl.textContent = `☁️ Sent to Mr Cheung’s Google Sheet (${data.seatCode} · Attempt #${data.attemptNo || 1} recorded at ${data.recordedAt || "now"})!`;
+      pillEl.textContent = "☁️ Saved to Sheet ✓";
+      return true;
+    }
+    throw new Error((data && (data.message || data.error)) || "collector_not_updated_yet");
+  } catch (err) {
+    const q = loadOutbox();
+    if (!q.some(x => x.receiptCode === rec.receiptCode)) {
+      q.push(payload);
+      saveOutbox(q);
+    }
+    msgEl.style.color = "#b45309";
+    msgEl.textContent = "📦 Saved safely on this device & queued for Cloud Sync! Copy your Backup Result Receipt Code below if needed.";
+    pillEl.textContent = "📦 Queued locally";
+    return false;
+  }
+}
+
+async function flushPendingOutbox(showToast) {
+  const q = loadOutbox();
+  saveOutbox(q);
+  if (!q.length) {
+    if (showToast) alert("0 queued submissions waiting on this device.");
+    return;
+  }
+  const remain = [];
+  let sent = 0;
+  for (let i = 0; i < q.length; i++) {
+    try {
+      const resp = await fetch(getActiveApiUrl(), {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(q[i])
+      });
+      const data = await resp.json();
+      if (data && data.ok) sent++;
+      else remain.push(q[i]);
+    } catch (_) {
+      remain.push(q[i]);
+    }
+  }
+  saveOutbox(remain);
+  if (showToast) alert(`Synced ${sent} queued submission(s) to Google Sheet. Remaining in queue: ${remain.length}.`);
+}
+
+/* ==================== TEACHER RESULTS DASHBOARD ==================== */
+function openTeacherModal() {
+  document.getElementById("teacher-modal").classList.add("open");
+  document.getElementById("cfg-sheet-url").value = getActiveApiUrl();
+  saveOutbox(loadOutbox());
+  renderLocalCollectorDashboard();
+}
+
+function closeTeacherModal() {
+  document.getElementById("teacher-modal").classList.remove("open");
+}
+
+function switchTeacherTab(which) {
+  ["cloud", "local", "setup"].forEach(t => {
+    document.getElementById("ttab-" + t).style.display = (t === which) ? "block" : "none";
+    document.getElementById("ttab-btn-" + t).classList.toggle("active", t === which);
+  });
+  if (which === "local") renderLocalCollectorDashboard();
+}
+
+async function fetchCloudResults() {
+  const pin = (document.getElementById("teacher-pin-input").value || "").trim();
+  const msg = document.getElementById("cloud-results-msg");
+  const host = document.getElementById("cloud-dashboard-host");
+  if (!pin) {
+    msg.style.color = "#b91c1c";
+    msg.textContent = "Please enter your Teacher PIN first.";
+    return;
+  }
+  msg.style.color = "#1d4ed8";
+  msg.textContent = "Loading live results from Google Sheet…";
+
+  try {
+    const resp = await fetch(getActiveApiUrl(), {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "quiz_results", pin })
+    });
+    const data = await resp.json();
+    if (!data || !data.ok) {
+      msg.style.color = "#b91c1c";
+      msg.textContent = (data && data.error === "bad_action")
+        ? "⚠️ Your existing Google Sheet Web App is running v3.0 (Daily Reading only). Paste the updated v3.1 script (or standalone P6_U5_POS_20Q_Sheet_Collector.gs) and click Deploy -> New version, OR switch to Tab 2 (Device & Receipt Code Collector) right now!"
+        : ((data && data.message) || "Could not load results.");
+      return;
+    }
+    lastCloudPayload = data;
+    document.getElementById("cloud-csv-btn").style.display = "inline-flex";
+    msg.style.color = "#15803d";
+    msg.textContent = `✓ Live Sheet Synced (${data.refreshedAt})`;
+    host.innerHTML = buildAnalyticsHtml(data);
+  } catch (err) {
+    msg.style.color = "#b91c1c";
+    msg.textContent = "Network error reaching Google Sheet Web App: " + err.message;
+  }
+}
+
+function buildAnalyticsHtml(data) {
+  const qBars = (data.qStats || []).map(qs => {
+    const col = qs.accuracyPct >= 75 ? "#16a34a" : (qs.accuracyPct >= 55 ? "#d97706" : "#dc2626");
+    return `
+      <div class="qbar-item">
+        <div style="display:flex;justify-content:space-between;font-weight:800">
+          <span>Q${qs.qNum} · ${esc(qs.word)}</span>
+          <span style="color:${col}">${qs.accuracyPct}%</span>
+        </div>
+        <div class="qbar-track"><div class="qbar-fill" style="width:${qs.accuracyPct}%;background:${col}"></div></div>
+      </div>`;
+  }).join("");
+
+  const rows = (data.students || []).map(st => {
+    const badge = st.submitted
+      ? `<span style="color:#15803d;font-weight:900">YES ✓</span>`
+      : `<span style="color:#dc2626;font-weight:800">MISSING</span>`;
+    return `
+      <tr>
+        <td><strong>${esc(st.seatCode)}</strong></td>
+        <td>${esc(st.name || "-")}</td>
+        <td>${badge}</td>
+        <td><strong>${st.firstScore != null ? st.firstScore + " / 20" : "-"}</strong></td>
+        <td>${st.firstPct != null ? st.firstPct + "%" : "-"}</td>
+        <td>${st.bestScore != null ? st.bestScore + " / 20" : "-"}</td>
+        <td>${st.attempts || 0}</td>
+        <td>${st.timeSec != null ? st.timeSec + "s" : "-"}</td>
+        <td style="max-width:260px;overflow:hidden;text-overflow:ellipsis">${esc(st.missed || (st.submitted ? "Perfect 20/20" : ""))}</td>
+      </tr>`;
+  }).join("");
+
+  return `
+    <div class="t-stat-cards">
+      <div class="t-stat"><div class="k">6D Submitted</div><div class="v">${data.done6D} / ${data.total6D}</div></div>
+      <div class="t-stat"><div class="k">Total Graded</div><div class="v">${data.totalGraded}</div></div>
+      <div class="t-stat"><div class="k">First-Attempt Avg</div><div class="v">${data.avgScore} / 20 (${data.avgPct}%)</div></div>
+      <div class="t-stat"><div class="k">Missing 6D</div><div class="v">${(data.missing6D || []).length}</div></div>
+    </div>
+    <h4 style="margin:6px 0">Per-Question Class Accuracy (Q1–Q20)</h4>
+    <div class="qbar-grid">${qBars}</div>
+    <h4 style="margin:8px 0">Student Roster &amp; First-Attempt Scores</h4>
+    <div class="t-table-wrap">
+      <table class="t-table">
+        <thead>
+          <tr><th>Seat</th><th>Name</th><th>Status</th><th>First (/20)</th><th>%</th><th>Best</th><th>Tries</th><th>Time</th><th>Missed Words</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function exportCloudCsv() {
+  if (!lastCloudPayload) return;
+  const meta = decodeQuizMeta();
+  const letters = ["A", "B", "C", "D"];
+  const hdr = ["SeatCode", "Name", "Submitted", "FirstScore_20", "FirstPct", "BestScore_20", "Attempts", "TimeSec", "SubmittedAt", "MissedWords"];
+  QUESTIONS_20.forEach(q => hdr.push(`Q${String(q.q).padStart(2, "0")}_${q.word}`));
+
+  const lines = [hdr.join(",")];
+  (lastCloudPayload.students || []).forEach(st => {
+    const cols = [
+      st.seatCode,
+      `"${String(st.name || "").replace(/"/g, '""')}"`,
+      st.submitted ? "YES" : "MISSING",
+      st.firstScore != null ? st.firstScore : "",
+      st.firstPct != null ? st.firstPct : "",
+      st.bestScore != null ? st.bestScore : "",
+      st.attempts || 0,
+      st.timeSec != null ? st.timeSec : "",
+      `"${st.submittedAt || ""}"`,
+      `"${String(st.missed || "").replace(/"/g, '""')}"`
+    ];
+    for (let i = 0; i < 20; i++) {
+      const qp = (st.qPicks || [])[i];
+      cols.push(qp ? `${qp.pick}${qp.ok ? "" : "(ans:" + letters[meta[i].a] + ")"}` : "");
+    }
+    lines.push(cols.join(","));
+  });
+  downloadCsvFile("P6_U5_POS_20Q_Class_Results.csv", lines.join("\r\n"));
+}
+
+/* ==================== LOCAL & RECEIPT CODE BATCH COLLECTOR ==================== */
+function getMergedLocalEntries() {
+  const meta = decodeQuizMeta();
+  const letters = ["A", "B", "C", "D"];
+  let rawList = [];
+  try { rawList = JSON.parse(localStorage.getItem(STORAGE_LOCAL_RESULTS_KEY) || "[]") || []; }
+  catch (_) {}
+
+  const bySeat = {};
+  rawList.forEach(item => {
+    if (!item || !item.seatCode || !Array.isArray(item.choicesIdx)) return;
+    if (bySeat[item.seatCode]) return; // Preserve first official attempt per seat
+    let sc = 0;
+    const missed = [];
+    const qPicks = [];
+    for (let i = 0; i < 20; i++) {
+      const ok = item.choicesIdx[i] === meta[i].a;
+      if (ok) sc++;
+      else missed.push(`Q${i + 1} ${QUESTIONS_20[i].word}`);
+      qPicks.push({ pick: letters[item.choicesIdx[i]] || "-", ok });
+    }
+    bySeat[item.seatCode] = {
+      seatCode: item.seatCode,
+      name: item.studentLabel || "",
+      submitted: true,
+      firstScore: sc,
+      firstPct: Math.round((sc / 20) * 1000) / 10,
+      bestScore: sc,
+      attempts: 1,
+      timeSec: item.timeSec || 0,
+      submittedAt: item.submittedAt || "",
+      missed: missed.join(", "),
+      qPicks
+    };
+  });
+  return bySeat;
+}
+
+function importReceiptCodes() {
+  const box = document.getElementById("receipt-import-box");
+  const text = box.value || "";
+  const matches = text.toUpperCase().match(/POS20-[A-Z0-9]{3,6}-\d{1,4}-[0-9A-F]{10}-[0-9A-F]{4}/g) || [];
+  if (!matches.length) {
+    alert("No valid POS20-... receipt codes found in the text box.");
+    return;
+  }
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem(STORAGE_LOCAL_RESULTS_KEY) || "[]") || []; }
+  catch (_) {}
+
+  let added = 0;
+  matches.forEach(tok => {
+    const parsed = parseReceiptCode(tok);
+    if (!parsed) return;
+    if (!list.some(x => x.receiptCode === parsed.rawCode)) {
+      list.push({
+        seatCode: parsed.seatCode,
+        studentLabel: "Imported Receipt",
+        timeSec: parsed.timeSec,
+        choicesIdx: parsed.choices,
+        receiptCode: parsed.rawCode,
+        submittedAt: "Receipt Import"
+      });
+      added++;
+    }
+  });
+  try { localStorage.setItem(STORAGE_LOCAL_RESULTS_KEY, JSON.stringify(list)); } catch (_) {}
+  box.value = "";
+  renderLocalCollectorDashboard();
+  alert(`Decoded and merged ${added} new student receipt(s)!`);
+}
+
+function renderLocalCollectorDashboard() {
+  const bySeat = getMergedLocalEntries();
+  const seats = Object.keys(bySeat).sort();
+  const host = document.getElementById("local-dashboard-host");
+
+  if (!seats.length) {
+    host.innerHTML = `<div style="padding:14px;background:#f8fafc;border-radius:12px;color:#64748b;font-weight:700">No local submissions or imported receipt codes on this device yet.</div>`;
+    return;
+  }
+
+  let sumScore = 0;
+  const qCounts = new Array(20).fill(0);
+  seats.forEach(s => {
+    sumScore += bySeat[s].firstScore;
+    bySeat[s].qPicks.forEach((qp, idx) => { if (qp.ok) qCounts[idx]++; });
+  });
+
+  const qStats = QUESTIONS_20.map((q, qi) => ({
+    qNum: q.q,
+    word: q.word,
+    accuracyPct: Math.round((qCounts[qi] / seats.length) * 100)
+  }));
+
+  const done6D = seats.filter(s => /^6D/.test(s)).length;
+  const payload = {
+    done6D,
+    total6D: 35,
+    missing6D: [],
+    totalGraded: seats.length,
+    avgScore: Math.round((sumScore / seats.length) * 10) / 10,
+    avgPct: Math.round(((sumScore / (seats.length * 20)) * 1000)) / 10,
+    qStats,
+    students: seats.map(s => bySeat[s])
+  };
+  host.innerHTML = buildAnalyticsHtml(payload);
+}
+
+function exportLocalCollectorCsv() {
+  const bySeat = getMergedLocalEntries();
+  const seats = Object.keys(bySeat).sort();
+  if (!seats.length) { alert("No results to export yet."); return; }
+  const saved = lastCloudPayload;
+  lastCloudPayload = { students: seats.map(s => bySeat[s]) };
+  exportCloudCsv();
+  lastCloudPayload = saved;
+}
+
+function clearLocalImportedReceipts() {
+  if (!confirm("Clear local device result records?")) return;
+  try { localStorage.removeItem(STORAGE_LOCAL_RESULTS_KEY); } catch (_) {}
+  renderLocalCollectorDashboard();
+}
+
+function saveCustomSheetUrl() {
+  const v = (document.getElementById("cfg-sheet-url").value || "").trim();
+  const msg = document.getElementById("ping-result-msg");
+  if (!v) {
+    try { localStorage.removeItem(STORAGE_API_KEY); } catch (_) {}
+    msg.style.color = "#0f766e";
+    msg.textContent = "Reset to default Rotation Google Sheet URL.";
+    return;
+  }
+  try { localStorage.setItem(STORAGE_API_KEY, v); } catch (_) {}
+  msg.style.color = "#15803d";
+  msg.textContent = "✓ Saved Google Sheet Web App URL!";
+}
+
+async function pingSheetEndpoint() {
+  const msg = document.getElementById("ping-result-msg");
+  msg.style.color = "#1d4ed8";
+  msg.textContent = "Testing connection…";
+  try {
+    const url = (document.getElementById("cfg-sheet-url").value || "").trim() || getActiveApiUrl();
+    const resp = await fetch(url);
+    const data = await resp.json();
+    msg.style.color = "#15803d";
+    msg.textContent = `✓ Connected! Service: ${(data && data.service) || "Apps Script Web App OK"}`;
+  } catch (err) {
+    msg.style.color = "#b91c1c";
+    msg.textContent = "Could not connect: " + err.message;
+  }
+}
+
+function copyShareLinkWithApi() {
+  const api = (document.getElementById("cfg-sheet-url").value || "").trim() || getActiveApiUrl();
+  const base = location.origin + location.pathname;
+  const full = api === DEFAULT_SHEET_API_URL ? base : `${base}?api=${encodeURIComponent(api)}`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(full).then(() => alert("Copied student link:\n" + full));
+  } else {
+    prompt("Copy student link:", full);
+  }
+}
+
+function downloadCsvFile(filename, content) {
+  const blob = new Blob(["\uFEFF" + content], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 400);
+}
+
+/* ==================== BOOT ==================== */
+initStudentSelectors();
+renderExamples();
+renderQuiz20();
+saveOutbox(loadOutbox());
+flushPendingOutbox(false);
+
+timerInterval = setInterval(() => {
+  if (quizSubmitted) return;
+  const sec = Math.max(0, Math.floor((Date.now() - startTimestamp) / 1000));
+  const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+  const ss = String(sec % 60).padStart(2, "0");
+  const el = document.getElementById("timer-pill");
+  if (el) el.textContent = `⏱ ${mm}:${ss}`;
+}, 1000);
+</script>
+<script src="../../assets/js/usagi-shisa-pop.js?v=11"></script>
+</body>
+</html>
