@@ -7,6 +7,14 @@
   "use strict";
 
   const STORE_KEY = "hcy_p6_koupen_self_intro_v1";
+  const DEFAULT_BACKEND_URL = "https://script.google.com/macros/s/AKfycbzBOlPfJiuppgeAYwZbQapX60-Sbu0Dpluw375SGiewZyCj_Qra7A4EKcHAqsjpAhgpCg/exec";
+  const BACKEND_URL_KEY = "hcy_p6_self_intro_backend_url_v1";
+  const ACTIVE_SEAT_KEY = "hcy_p6_self_intro_active_seat_v1";
+  const DAILY_BRIDGE_KEY = "hcy_p6_self_intro_daily_bridge_v1";
+  const OUTBOX_KEY = "hcy_p6_self_intro_outbox_v1";
+  const DEVICE_LOG_KEY = "hcy_p6_self_intro_device_logs_v1";
+  const DR_BRIDGE_KEY = "hcy_6d_dr_bridge_v3";
+  const DR_TAB_BRIDGE_KEY = "hcy_6d_dr_tab_bridge_v3";
 
   const MOTIVATIONAL_QUOTES = [
     { jp: "ちゃんと練習してえら〜い！💮", en: "Practising your self-introduction today is already a big win! Every clear word builds confidence!" },
@@ -61,24 +69,111 @@
     return dt.toISOString().slice(0, 10);
   }
 
-  function loadState() {
+  function detectPortalBridge() {
+    try {
+      const tab = JSON.parse(sessionStorage.getItem(DR_TAB_BRIDGE_KEY) || "null");
+      if (tab && tab.seat) return tab;
+      const loc = JSON.parse(localStorage.getItem(DR_BRIDGE_KEY) || "null");
+      if (loc && loc.seat) return loc;
+    } catch (_) {}
+    return null;
+  }
+
+  function detectInitialSeatCode() {
+    try {
+      const sharedMode = sessionStorage.getItem("hcy_si_shared_ipad") === "1";
+      const tabSeat = sessionStorage.getItem(ACTIVE_SEAT_KEY);
+      if (tabSeat && /^6[A-E][0-9]{2}$/.test(tabSeat)) return tabSeat;
+      if (!sharedMode) {
+        const br = detectPortalBridge();
+        if (br && /^6[A-E][0-9]{2}$/.test(br.seat)) return br.seat;
+        const saved = localStorage.getItem(ACTIVE_SEAT_KEY);
+        if (saved && /^6[A-E][0-9]{2}$/.test(saved)) return saved;
+      }
+    } catch (_) {}
+    return "";
+  }
+
+  let activeSeatCode = detectInitialSeatCode();
+
+  function seatStoreKey(seat) {
+    return seat ? `${STORE_KEY}_${seat}` : STORE_KEY;
+  }
+
+  function loadStateForSeat(seat) {
     let st = {};
-    try { st = JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {}; } catch (_) { st = {}; }
+    const targetKey = seatStoreKey(seat);
+    try {
+      const raw = localStorage.getItem(targetKey);
+      if (raw) {
+        st = JSON.parse(raw) || {};
+      } else if (seat) {
+        // One-time migration from legacy unseated key if present on personal device
+        const legacyRaw = localStorage.getItem(STORE_KEY);
+        if (legacyRaw) {
+          const leg = JSON.parse(legacyRaw) || {};
+          if (leg.scriptText || (leg.stampsByDate && Object.keys(leg.stampsByDate).length)) {
+            st = leg;
+            localStorage.setItem(targetKey, JSON.stringify(st));
+            localStorage.removeItem(STORE_KEY);
+          }
+        }
+      } else {
+        st = JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {};
+      }
+    } catch (_) { st = {}; }
     if (typeof st.scriptText !== "string") st.scriptText = "";
     if (!st.stampsByDate || typeof st.stampsByDate !== "object") st.stampsByDate = {};
-    if (!Array.isArray(st.redWords)) st.redWords = []; // [{ norm, display, sentence, hits, mastered }]
+    if (!Array.isArray(st.redWords)) st.redWords = [];
     if (typeof st.koupenVoiceOn !== "boolean") st.koupenVoiceOn = true;
     if (typeof st.selectedCompanion !== "string") st.selectedCompanion = "clover";
     if (typeof st.totalReads !== "number") st.totalReads = 0;
+    if (typeof st.lastReadDate !== "string") st.lastReadDate = "";
+    if (typeof st.todayLastAcc !== "number") st.todayLastAcc = 0;
     return st;
   }
 
-  function saveState() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(siState)); } catch (_) {}
-    updateTopStampPill();
+  function writePortalDailyBridge() {
+    try {
+      const today = getTodayHkt();
+      const dates = Object.keys(siState.stampsByDate || {}).sort();
+      let streak = 0;
+      let cur = (siState.stampsByDate && siState.stampsByDate[today]) ? today : prevDateYmd(today);
+      while (cur && siState.stampsByDate && siState.stampsByDate[cur]) {
+        streak++;
+        cur = prevDateYmd(cur);
+      }
+      const stampedToday = !!(siState.stampsByDate && siState.stampsByDate[today]);
+      const practisedToday = stampedToday || siState.lastReadDate === today;
+      const bestAcc = stampedToday
+        ? Number(siState.stampsByDate[today].bestAcc || 0)
+        : (practisedToday ? Number(siState.todayLastAcc || 0) : 0);
+      const summary = {
+        seat: activeSeatCode || "",
+        today,
+        practisedToday,
+        stampedToday,
+        bestAcc,
+        totalStamps: dates.length,
+        streakDays: streak,
+        hasScript: Boolean(siState.scriptText && siState.scriptText.trim()),
+        updatedAt: Date.now()
+      };
+      localStorage.setItem(DAILY_BRIDGE_KEY, JSON.stringify(summary));
+      if (activeSeatCode) {
+        localStorage.setItem(DAILY_BRIDGE_KEY + "_" + activeSeatCode, JSON.stringify(summary));
+      }
+    } catch (_) {}
   }
 
-  let siState = loadState();
+  function saveState() {
+    try { localStorage.setItem(seatStoreKey(activeSeatCode), JSON.stringify(siState)); } catch (_) {}
+    writePortalDailyBridge();
+    updateTopStampPill();
+    updateDailyWarmupNudge();
+  }
+
+  let siState = loadStateForSeat(activeSeatCode);
   let activeSubTab = siState.scriptText.trim() ? "read" : "edit"; // 'read' | 'edit' | 'red' | 'stamps'
   let tokens = []; // [{ idx, paraIdx, display, clean, norm, isProper, status: 'idle'|'green'|'red', sentence, tip }]
   let readCursor = 0;
@@ -618,6 +713,8 @@
       return;
     }
 
+    if (!ensureSeatSelectedBeforeAction()) return;
+
     if (siReadingLive) {
       finishAndGradePassageRead();
       return;
@@ -835,6 +932,8 @@
     const total = tokens.length;
     const accPct = total > 0 ? Math.round((greenCnt / total) * 100) : 0;
     const today = getTodayHkt();
+    siState.lastReadDate = today;
+    siState.todayLastAcc = Math.max(siState.lastReadDate === today ? (siState.todayLastAcc || 0) : 0, accPct);
 
     // Award Daily Stamp when student reads at least 55% of their passage (or >= 10 green words)!
     const qualifiesForStamp = greenCnt >= Math.min(10, Math.ceil(total * 0.5)) || accPct >= 55;
@@ -854,6 +953,18 @@
     }
 
     saveState();
+    pushSelfIntroBackendLog({
+      eventType: "passage_read",
+      date: today,
+      accuracyPct: accPct,
+      greenCount: greenCnt,
+      redCount: redCnt,
+      totalWords: total,
+      durationSec: elapsedSec,
+      stampEarned: qualifiesForStamp,
+      redWordsList: siState.redWords.filter((r) => !r.mastered).map((r) => r.display),
+      engineUsed: cloudEngineUsed || "web-speech"
+    });
     renderPassageWordsDOM();
     renderReadControls();
     updateReadingLiveCounters();
@@ -1028,6 +1139,7 @@
         stopRedWordMic();
         // If student polished all red words today, also award today's Daily Stamp!
         const today = getTodayHkt();
+        let stampedNow = false;
         if (!siState.stampsByDate[today] && tokens.length >= 5) {
           siState.stampsByDate[today] = {
             bestAcc: 100,
@@ -1035,9 +1147,22 @@
             words: tokens.length,
             stampedAt: new Date().toISOString()
           };
+          stampedNow = true;
           saveState();
           renderHeroStage();
         }
+        pushSelfIntroBackendLog({
+          eventType: "all_red_words_mastered",
+          date: today,
+          accuracyPct: 100,
+          greenCount: tokens.length,
+          redCount: 0,
+          totalWords: tokens.length,
+          durationSec: 0,
+          stampEarned: stampedNow || !!(siState.stampsByDate && siState.stampsByDate[today]),
+          redWordsList: [],
+          engineUsed: "red-word-trainer"
+        });
         playHealingChime("stamp");
         playKoupenCheer(
           "sugoi",
@@ -1426,10 +1551,23 @@
       ta.focus();
       return;
     }
+    if (!ensureSeatSelectedBeforeAction()) return;
     siState.scriptText = val;
     siState.redWords = [];
     tokens = tokenizeScript(val);
     saveState();
+    pushSelfIntroBackendLog({
+      eventType: "script_saved",
+      date: getTodayHkt(),
+      accuracyPct: 0,
+      greenCount: 0,
+      redCount: 0,
+      totalWords: tokens.length,
+      durationSec: 0,
+      stampEarned: false,
+      redWordsList: [],
+      engineUsed: "script-editor"
+    });
     playKoupenCheer("iko", "Your self-introduction script is saved! Tap 'Read My Script Aloud' to test your voice! 🍀");
     switchSubTab("read");
   }
@@ -1662,6 +1800,10 @@
     if (lbl) lbl.textContent = siState.koupenVoiceOn ? "Penguin Voice: ON 🔊" : "Penguin Voice: OFF 🔇";
 
     renderHeroStage();
+    mountStudentSyncBarAndTeacherModal();
+    updateDailyWarmupNudge();
+    flushSelfIntroOutbox(false);
+    tryPullCloudProfileIfAuthenticated();
     switchSubTab(activeSubTab);
 
     // Localhost automated QA alignment verification support (zero effect on production GitHub Pages)
@@ -1694,4 +1836,577 @@
     const cur = activeList[rwIndex] || activeList[0];
     if (cur) onRedWordSpokenHit(cur);
   };
+
+  // =========================================================================
+  // STUDENT SEAT SYNC BAR, BACKEND CLOUD LOGGER & TEACHER LIVE DASHBOARD
+  // =========================================================================
+  let lastTeacherPayload = null;
+
+  function getBackendApiUrl() {
+    try {
+      const fromParam = new URLSearchParams(window.location.search).get("si_api");
+      if (fromParam && /^https:\/\/script\.google\.com\/macros\/s\//.test(fromParam.trim())) {
+        localStorage.setItem(BACKEND_URL_KEY, fromParam.trim());
+        return fromParam.trim();
+      }
+      const saved = (localStorage.getItem(BACKEND_URL_KEY) || "").trim();
+      if (saved) return saved;
+    } catch (_) {}
+    return DEFAULT_BACKEND_URL;
+  }
+
+  function hasPractisedSelfIntroToday() {
+    const today = getTodayHkt();
+    return Boolean((siState.stampsByDate && siState.stampsByDate[today]) || siState.lastReadDate === today);
+  }
+
+  function ensureSeatSelectedBeforeAction() {
+    if (activeSeatCode && /^6[A-E][0-9]{2}$/.test(activeSeatCode)) return true;
+    const bar = document.getElementById("si-student-sync-bar");
+    const noSel = document.getElementById("si-seat-no");
+    const msg = document.getElementById("si-sync-status-lbl");
+    if (msg) {
+      msg.style.color = "#B91C1C";
+      msg.textContent = "⚠️ Select your Class & Class No. first so your stamp & progress save to Mr Cheung!";
+    }
+    if (bar) {
+      bar.style.boxShadow = "0 0 0 3px rgba(220,38,38,0.28)";
+      setTimeout(() => { bar.style.boxShadow = ""; }, 2200);
+    }
+    if (noSel) noSel.focus();
+    return false;
+  }
+
+  function switchActiveSeat(newSeatCode, sharedOnly) {
+    activeSeatCode = newSeatCode || "";
+    try {
+      if (!activeSeatCode) {
+        sessionStorage.removeItem(ACTIVE_SEAT_KEY);
+        localStorage.removeItem(ACTIVE_SEAT_KEY);
+      } else if (sharedOnly) {
+        sessionStorage.setItem("hcy_si_shared_ipad", "1");
+        sessionStorage.setItem(ACTIVE_SEAT_KEY, activeSeatCode);
+        localStorage.removeItem(ACTIVE_SEAT_KEY);
+      } else {
+        sessionStorage.setItem(ACTIVE_SEAT_KEY, activeSeatCode);
+        localStorage.setItem(ACTIVE_SEAT_KEY, activeSeatCode);
+      }
+    } catch (_) {}
+
+    siState = loadStateForSeat(activeSeatCode);
+    tokens = tokenizeScript(siState.scriptText);
+    const ta = document.getElementById("si-script-textarea");
+    if (ta) {
+      ta.value = siState.scriptText;
+      updateScriptWordCounter();
+    }
+    writePortalDailyBridge();
+    updateTopStampPill();
+    renderHeroStage();
+    renderPassageWordsDOM();
+    renderSubTabBadges();
+    updateDailyWarmupNudge();
+    activeSubTab = siState.scriptText.trim() ? "read" : "edit";
+    switchSubTab(activeSubTab);
+    tryPullCloudProfileIfAuthenticated();
+  }
+
+  async function tryPullCloudProfileIfAuthenticated() {
+    if (!activeSeatCode) return;
+    const br = detectPortalBridge();
+    if (!br || br.seat !== activeSeatCode || !br.sessionToken) return;
+    try {
+      const resp = await fetch(getBackendApiUrl(), {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "self_intro_profile_load",
+          seatCode: activeSeatCode,
+          sessionToken: br.sessionToken
+        })
+      });
+      const data = await resp.json();
+      if (!data || !data.ok || !data.found) return;
+      let changed = false;
+      if (!siState.scriptText.trim() && data.scriptText && data.scriptText.trim()) {
+        siState.scriptText = data.scriptText.trim();
+        tokens = tokenizeScript(siState.scriptText);
+        const ta = document.getElementById("si-script-textarea");
+        if (ta) { ta.value = siState.scriptText; updateScriptWordCounter(); }
+        changed = true;
+      }
+      if (data.stampsByDate && typeof data.stampsByDate === "object") {
+        Object.keys(data.stampsByDate).forEach((d) => {
+          if (!siState.stampsByDate[d]) {
+            siState.stampsByDate[d] = data.stampsByDate[d];
+            changed = true;
+          }
+        });
+      }
+      if (typeof data.totalReads === "number" && data.totalReads > (siState.totalReads || 0)) {
+        siState.totalReads = data.totalReads;
+        changed = true;
+      }
+      if (changed) {
+        saveState();
+        renderHeroStage();
+        renderPassageWordsDOM();
+        renderSubTabBadges();
+        if (activeSubTab === "edit" && siState.scriptText.trim()) switchSubTab("read");
+      }
+    } catch (_) {}
+  }
+
+  function loadOutbox() {
+    try { return JSON.parse(localStorage.getItem(OUTBOX_KEY) || "[]") || []; }
+    catch (_) { return []; }
+  }
+  function saveOutbox(arr) {
+    try { localStorage.setItem(OUTBOX_KEY, JSON.stringify(arr.slice(-80))); } catch (_) {}
+    const cnt = document.getElementById("si-outbox-cnt");
+    if (cnt) cnt.textContent = arr.length;
+  }
+
+  function appendDeviceTeacherLog(payload) {
+    try {
+      const list = JSON.parse(localStorage.getItem(DEVICE_LOG_KEY) || "[]") || [];
+      list.push(Object.assign({ recordedLocalAt: new Date().toLocaleString("en-GB", { hour12: false }) }, payload));
+      localStorage.setItem(DEVICE_LOG_KEY, JSON.stringify(list.slice(-250)));
+    } catch (_) {}
+  }
+
+  async function pushSelfIntroBackendLog(ev) {
+    if (!activeSeatCode) return;
+    const payload = {
+      action: "self_intro_log",
+      seatCode: activeSeatCode,
+      date: ev.date || getTodayHkt(),
+      eventType: ev.eventType || "passage_read",
+      accuracyPct: ev.accuracyPct || 0,
+      greenCount: ev.greenCount || 0,
+      redCount: ev.redCount || 0,
+      totalWords: ev.totalWords || tokens.length || 0,
+      durationSec: ev.durationSec || 0,
+      stampEarned: Boolean(ev.stampEarned),
+      redWordsList: ev.redWordsList || [],
+      engineUsed: ev.engineUsed || "web-speech",
+      scriptText: siState.scriptText || "",
+      stampsByDate: siState.stampsByDate || {},
+      redWords: siState.redWords || [],
+      totalReads: siState.totalReads || 0,
+      selectedCompanion: siState.selectedCompanion || "clover"
+    };
+
+    appendDeviceTeacherLog(payload);
+    const lbl = document.getElementById("si-sync-status-lbl");
+    if (lbl) {
+      lbl.style.color = "#047857";
+      lbl.textContent = "☁️ Syncing to Mr Cheung’s Sheet…";
+    }
+
+    try {
+      const resp = await fetch(getBackendApiUrl(), {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const data = await resp.json();
+      if (data && data.ok) {
+        if (lbl) {
+          lbl.style.color = "#15803D";
+          lbl.textContent = `☁️ Saved (${activeSeatCode} · 💮 ${data.totalStamps} Stamp${data.totalStamps === 1 ? "" : "s"})`;
+        }
+        return true;
+      }
+      throw new Error((data && data.error) || "pending_deploy");
+    } catch (_) {
+      const q = loadOutbox();
+      q.push(payload);
+      saveOutbox(q);
+      if (lbl) {
+        lbl.style.color = "#B45309";
+        lbl.textContent = `📦 Saved on device & queued for Cloud Sync (${activeSeatCode})`;
+      }
+      return false;
+    }
+  }
+
+  async function flushSelfIntroOutbox(showAlert) {
+    const q = loadOutbox();
+    saveOutbox(q);
+    if (!q.length) {
+      if (showAlert) alert("0 queued Self-Intro logs waiting on this device.");
+      return;
+    }
+    const remain = [];
+    let sent = 0;
+    for (let i = 0; i < q.length; i++) {
+      try {
+        const resp = await fetch(getBackendApiUrl(), {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(q[i])
+        });
+        const data = await resp.json();
+        if (data && data.ok) sent++;
+        else remain.push(q[i]);
+      } catch (_) {
+        remain.push(q[i]);
+      }
+    }
+    saveOutbox(remain);
+    if (showAlert) alert(`Synced ${sent} Self-Intro record(s) to Google Sheet. Remaining in queue: ${remain.length}.`);
+  }
+
+  function updateDailyWarmupNudge() {
+    let banner = document.getElementById("si-daily-warmup-nudge");
+    const appShell = document.querySelector(".app-shell") || document.body;
+    if (!banner) {
+      banner = document.createElement("div");
+      banner.id = "si-daily-warmup-nudge";
+      banner.style.cssText = "display:none;background:linear-gradient(135deg,#ECFDF5 0%,#FEF9C3 100%);border:2px solid #22C55E;border-radius:16px;padding:9px 14px;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;box-shadow:0 4px 12px rgba(21,128,61,0.10)";
+      const deckEl = document.getElementById("deck-view");
+      if (deckEl && deckEl.parentNode) {
+        deckEl.parentNode.insertBefore(banner, deckEl);
+      } else {
+        appShell.appendChild(banner);
+      }
+    }
+
+    const doneToday = hasPractisedSelfIntroToday();
+    const inSelfIntro = typeof window.gameMode === "string" ? window.gameMode === "selfintro" : true;
+    if (!doneToday && !inSelfIntro) {
+      banner.style.display = "flex";
+      banner.innerHTML =
+        `<div style="display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:900;color:#065F46">` +
+          `<img src="penguins/clover.png" alt="" width="32" height="32" style="object-fit:contain">` +
+          `<span>🍀 Daily Speaking Habit: Read your <strong>Self-Introduction</strong> aloud once first today to collect your 💮 Daily Stamp!</span>` +
+        `</div>` +
+        `<button type="button" class="koupen-mini-btn" style="background:#16A34A;color:#fff;border-color:#15803D" onclick="switchGameMode('selfintro')">🎙️ Read My Self-Intro First →</button>`;
+    } else {
+      banner.style.display = "none";
+    }
+  }
+
+  function mountStudentSyncBarAndTeacherModal() {
+    const siView = document.getElementById("selfintro-view");
+    const subtabs = siView ? siView.querySelector(".si-subtabs") : null;
+    if (siView && !document.getElementById("si-student-sync-bar")) {
+      const bar = document.createElement("div");
+      bar.id = "si-student-sync-bar";
+      bar.style.cssText = "background:#F0FDF4;border:2px solid #86EFAC;border-radius:16px;padding:9px 13px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px";
+
+      let noOpts = `<option value="">-- Seat No. --</option>`;
+      for (let i = 1; i <= 36; i++) {
+        const c = String(i).padStart(2, "0");
+        noOpts += `<option value="${c}">${c}</option>`;
+      }
+
+      bar.innerHTML =
+        `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">` +
+          `<span style="font-size:12.5px;font-weight:900;color:#065F46">🎒 Student Seat:</span>` +
+          `<select id="si-seat-cls" style="font-family:inherit;font-weight:900;font-size:13px;padding:5px 8px;border-radius:10px;border:1.8px solid #4ADE80;background:#fff;color:#14532D">` +
+            `<option value="6D">6D</option><option value="6A">6A</option><option value="6B">6B</option><option value="6C">6C</option><option value="6E">6E</option>` +
+          `</select>` +
+          `<select id="si-seat-no" style="font-family:inherit;font-weight:900;font-size:13px;padding:5px 8px;border-radius:10px;border:1.8px solid #4ADE80;background:#fff;color:#14532D">${noOpts}</select>` +
+          `<span id="si-sync-status-lbl" style="font-size:12px;font-weight:800;color:#15803D"></span>` +
+        `</div>` +
+        `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">` +
+          `<button type="button" class="koupen-mini-btn" id="si-shared-switch-btn" title="Clear seat for the next classmate on a shared school iPad">🔄 Shared iPad Switch</button>` +
+          `<button type="button" class="koupen-mini-btn" id="si-open-teacher-btn" style="background:#14532D;color:#FEF08A;border-color:#14532D">👨‍🏫 Teacher Data</button>` +
+        `</div>`;
+
+      if (subtabs) siView.insertBefore(bar, subtabs);
+      else siView.insertBefore(bar, siView.firstChild);
+
+      const clsSel = document.getElementById("si-seat-cls");
+      const noSel = document.getElementById("si-seat-no");
+      if (activeSeatCode && /^6[A-E][0-9]{2}$/.test(activeSeatCode)) {
+        clsSel.value = activeSeatCode.slice(0, 2);
+        noSel.value = activeSeatCode.slice(2, 4);
+        document.getElementById("si-sync-status-lbl").textContent =
+          hasPractisedSelfIntroToday()
+            ? `✅ ${activeSeatCode} · Today’s Self-Intro Read!`
+            : `🍀 ${activeSeatCode} · Ready for today’s Self-Intro!`;
+      } else {
+        document.getElementById("si-sync-status-lbl").textContent = "👈 Choose your Class & Seat No. to record stamps";
+      }
+
+      const onSeatChange = () => {
+        const c = clsSel.value;
+        const n = noSel.value;
+        const nextCode = n ? (c + n) : "";
+        switchActiveSeat(nextCode, false);
+        const lbl = document.getElementById("si-sync-status-lbl");
+        if (lbl) {
+          lbl.style.color = "#15803D";
+          lbl.textContent = nextCode
+            ? (hasPractisedSelfIntroToday() ? `✅ ${nextCode} · Today’s Self-Intro Read!` : `🍀 ${nextCode} · Ready for today’s Self-Intro!`)
+            : "👈 Choose your Class & Seat No. to record stamps";
+        }
+      };
+      clsSel.addEventListener("change", onSeatChange);
+      noSel.addEventListener("change", onSeatChange);
+
+      document.getElementById("si-shared-switch-btn").onclick = () => {
+        clsSel.value = "6D";
+        noSel.value = "";
+        switchActiveSeat("", true);
+        const lbl = document.getElementById("si-sync-status-lbl");
+        if (lbl) {
+          lbl.style.color = "#047857";
+          lbl.textContent = "🔄 Cleared! Next student: choose your Class & Seat No.";
+        }
+      };
+      document.getElementById("si-open-teacher-btn").onclick = openSiTeacherModal;
+    }
+
+    // Wrap global switchGameMode once so nudge banner updates when switching to Star Cards / Sky Blaster
+    if (typeof window.switchGameMode === "function" && !window.__siWrappedSwitchMode) {
+      window.__siWrappedSwitchMode = true;
+      const origSwitch = window.switchGameMode;
+      window.switchGameMode = function (m) {
+        window.gameMode = m;
+        origSwitch(m);
+        updateDailyWarmupNudge();
+      };
+    }
+
+    if (!document.getElementById("si-teacher-modal")) {
+      const modal = document.createElement("div");
+      modal.id = "si-teacher-modal";
+      modal.style.cssText = "display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.62);backdrop-filter:blur(4px);padding:16px;overflow-y:auto;align-items:flex-start;justify-content:center";
+      modal.onclick = (e) => { if (e.target === modal) modal.style.display = "none"; };
+      modal.innerHTML =
+        `<div style="background:#fff;border:2.5px solid #14532D;border-radius:20px;max-width:1020px;width:100%;padding:18px 20px;margin:18px auto;box-shadow:0 20px 48px rgba(0,0,0,0.3)">` +
+          `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">` +
+            `<div>` +
+              `<div style="font-size:11.5px;font-weight:900;color:#15803D;text-transform:uppercase">Positive Penguin Backend · Mr Cheung</div>` +
+              `<h2 style="margin:2px 0 0;font-size:20px;color:#14532D">👨‍🏫 Daily Self-Introduction Class Progress &amp; Red-Word Analytics</h2>` +
+            `</div>` +
+            `<button type="button" class="koupen-mini-btn" onclick="document.getElementById('si-teacher-modal').style.display='none'">✕ Close</button>` +
+          `</div>` +
+          `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;border-bottom:1.5px solid #E2E8F0;padding-bottom:10px">` +
+            `<button type="button" class="koupen-mini-btn" id="sitab-btn-cloud" style="background:#14532D;color:#FEF08A" onclick="window.__siSwitchTeacherTab('cloud')">☁️ Live Google Sheet Data</button>` +
+            `<button type="button" class="koupen-mini-btn" id="sitab-btn-device" onclick="window.__siSwitchTeacherTab('device')">📱 This-Device Practice Log</button>` +
+            `<button type="button" class="koupen-mini-btn" id="sitab-btn-cfg" onclick="window.__siSwitchTeacherTab('cfg')">⚙️ Sheet API Setup</button>` +
+          `</div>` +
+          `<div id="sitab-cloud">` +
+            `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#F0FDF4;padding:10px 12px;border-radius:12px;border:1.5px solid #BBF7D0;margin-bottom:10px">` +
+              `<label style="font-weight:900;font-size:13px;color:#14532D">Teacher PIN:</label>` +
+              `<input type="password" id="si-teacher-pin" placeholder="Enter Teacher PIN" style="font-family:inherit;font-weight:800;padding:6px 10px;border-radius:9px;border:1.5px solid #86EFAC;width:155px">` +
+              `<button type="button" class="koupen-mini-btn" style="background:#16A34A;color:#fff" id="si-load-cloud-btn">🔄 Load Live Class Data</button>` +
+              `<button type="button" class="koupen-mini-btn" id="si-export-cloud-csv" style="display:none">⬇ Export Excel CSV</button>` +
+              `<button type="button" class="koupen-mini-btn" id="si-flush-outbox-btn">☁️ Sync Queued Logs (<span id="si-outbox-cnt">0</span>)</button>` +
+            `</div>` +
+            `<div id="si-cloud-msg" style="font-size:13px;font-weight:800;color:#475569;margin-bottom:10px">Enter your Teacher PIN and click Load Live Class Data to view 6D01–6D35 daily reading check-off, pronunciation accuracy, stamps, and tricky red words.</div>` +
+            `<div id="si-cloud-host"></div>` +
+          `</div>` +
+          `<div id="sitab-device" style="display:none">` +
+            `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">` +
+              `<span style="font-size:13px;font-weight:800;color:#334155">All Self-Intro reads recorded on this iPad / browser:</span>` +
+              `<button type="button" class="koupen-mini-btn" id="si-export-device-csv">⬇ Export Device CSV</button>` +
+            `</div>` +
+            `<div id="si-device-host"></div>` +
+          `</div>` +
+          `<div id="sitab-cfg" style="display:none">` +
+            `<div style="background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.55">` +
+              `<strong>Google Sheet Web App Collector URL:</strong>` +
+              `<p style="margin:4px 0 8px;color:#475569">Pre-wired to your Rotation Google Sheet Web App. Once updated with v3.1 (or standalone <code>P6_SelfIntro_Backend_Collector.gs</code>), all reads auto-populate tabs <strong><code>SelfIntro_Summary</code></strong>, <strong><code>SelfIntro_Logs</code></strong> &amp; <strong><code>SelfIntro_Profiles</code></strong>!</p>` +
+              `<input type="url" id="si-cfg-url" style="width:100%;padding:7px 10px;border-radius:9px;border:1.5px solid #94A3B8;font-size:12.5px">` +
+              `<div style="margin-top:8px;display:flex;gap:8px">` +
+                `<button type="button" class="koupen-mini-btn" style="background:#16A34A;color:#fff" id="si-save-cfg-url">💾 Save Sheet URL</button>` +
+              `</div>` +
+            `</div>` +
+          `</div>` +
+        `</div>`;
+      document.body.appendChild(modal);
+
+      document.getElementById("si-load-cloud-btn").onclick = loadSiCloudTeacherData;
+      document.getElementById("si-teacher-pin").addEventListener("keydown", (e) => { if (e.key === "Enter") loadSiCloudTeacherData(); });
+      document.getElementById("si-export-cloud-csv").onclick = exportSiCloudCsv;
+      document.getElementById("si-flush-outbox-btn").onclick = () => flushSelfIntroOutbox(true);
+      document.getElementById("si-export-device-csv").onclick = exportSiDeviceCsv;
+      document.getElementById("si-save-cfg-url").onclick = () => {
+        const v = (document.getElementById("si-cfg-url").value || "").trim();
+        try {
+          if (v) localStorage.setItem(BACKEND_URL_KEY, v);
+          else localStorage.removeItem(BACKEND_URL_KEY);
+        } catch (_) {}
+        alert("Saved Self-Intro Backend Google Sheet URL!");
+      };
+    }
+
+    writePortalDailyBridge();
+  }
+
+  window.__siSwitchTeacherTab = function (tab) {
+    ["cloud", "device", "cfg"].forEach((t) => {
+      const pane = document.getElementById("sitab-" + t);
+      const btn = document.getElementById("sitab-btn-" + t);
+      if (pane) pane.style.display = t === tab ? "block" : "none";
+      if (btn) {
+        btn.style.background = t === tab ? "#14532D" : "";
+        btn.style.color = t === tab ? "#FEF08A" : "";
+      }
+    });
+    if (tab === "device") renderSiDeviceTable();
+  };
+
+  function openSiTeacherModal() {
+    const m = document.getElementById("si-teacher-modal");
+    if (!m) return;
+    document.getElementById("si-cfg-url").value = getBackendApiUrl();
+    saveOutbox(loadOutbox());
+    renderSiDeviceTable();
+    m.style.display = "flex";
+  }
+
+  async function loadSiCloudTeacherData() {
+    const pin = (document.getElementById("si-teacher-pin").value || "").trim();
+    const msg = document.getElementById("si-cloud-msg");
+    const host = document.getElementById("si-cloud-host");
+    if (!pin) {
+      msg.style.color = "#B91C1C";
+      msg.textContent = "Please enter your Teacher PIN first.";
+      return;
+    }
+    msg.style.color = "#15803D";
+    msg.textContent = "Loading live Self-Introduction class data from Google Sheets…";
+    try {
+      const resp = await fetch(getBackendApiUrl(), {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "self_intro_teacher", pin })
+      });
+      const data = await resp.json();
+      if (!data || !data.ok) {
+        msg.style.color = "#B91C1C";
+        msg.textContent = (data && data.error === "bad_action")
+          ? "⚠️ Your Google Sheet Web App is still on v3.0. Paste the updated DailyReading_AppsScript_v3.gs and click Deploy -> Manage deployments -> Edit -> New version to activate live Self-Intro tabs!"
+          : ((data && data.message) || "Failed to load data.");
+        return;
+      }
+      lastTeacherPayload = data;
+      document.getElementById("si-export-cloud-csv").style.display = "inline-flex";
+      msg.style.color = "#15803D";
+      msg.textContent = `✓ Live Sheet Synced (${data.refreshedAt}) · Today: ${data.today}`;
+
+      const redChips = (data.topRedWords || []).length
+        ? data.topRedWords.map((r) => `<span style="background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:900">🔴 ${esc(r.word)} (${r.count})</span>`).join(" ")
+        : `<span style="color:#64748B;font-size:12.5px;font-weight:700">No active red words yet</span>`;
+
+      const rows = (data.students || []).map((s) => {
+        const badge = s.stampedToday
+          ? `<span style="color:#15803D;font-weight:900">STAMPED 💮</span>`
+          : s.practisedToday
+            ? `<span style="color:#0284C7;font-weight:900">READ ✓</span>`
+            : `<span style="color:#DC2626;font-weight:800">NOT YET</span>`;
+        return `<tr>` +
+          `<td><strong>${esc(s.seatCode)}</strong></td>` +
+          `<td>${esc(s.name || "-")}</td>` +
+          `<td>${badge}</td>` +
+          `<td><strong>${s.practisedToday ? s.todayBestAcc + "%" : "-"}</strong></td>` +
+          `<td>💮 ${s.totalStamps}</td>` +
+          `<td>🔥 ${s.streakDays}</td>` +
+          `<td>${s.totalReads}</td>` +
+          `<td style="max-width:190px;overflow:hidden;text-overflow:ellipsis;color:#B91C1C;font-weight:700">${esc(s.redWords || "-")}</td>` +
+          `<td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;color:#475569">${esc(s.scriptPreview || "-")}</td>` +
+        `</tr>`;
+      }).join("");
+
+      host.innerHTML =
+        `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-bottom:12px">` +
+          `<div style="background:#F0FDF4;border:1.5px solid #86EFAC;border-radius:12px;padding:10px 12px"><div style="font-size:11px;font-weight:900;color:#15803D">6D PRACTISED TODAY</div><div style="font-size:22px;font-weight:900;color:#14532D">${data.doneToday6D} / ${data.total6D}</div></div>` +
+          `<div style="background:#FEF2F2;border:1.5px solid #FECACA;border-radius:12px;padding:10px 12px"><div style="font-size:11px;font-weight:900;color:#B91C1C">MISSING TODAY</div><div style="font-size:22px;font-weight:900;color:#991B1B">${(data.missingToday6D || []).length}</div></div>` +
+          `<div style="background:#EFF6FF;border:1.5px solid #BFDBFE;border-radius:12px;padding:10px 12px"><div style="font-size:11px;font-weight:900;color:#1D4ED8">TODAY AVG ACCURACY</div><div style="font-size:22px;font-weight:900;color:#1E3A8A">${data.avgAccToday}%</div></div>` +
+        `</div>` +
+        `<div style="margin-bottom:12px"><div style="font-size:12.5px;font-weight:900;color:#14532D;margin-bottom:5px">🎯 Top Words Needing Practice Across Class (Red Words):</div><div style="display:flex;flex-wrap:wrap;gap:6px">${redChips}</div></div>` +
+        `<div style="overflow-x:auto;max-height:360px;border:1.5px solid #E2E8F0;border-radius:12px">` +
+          `<table style="width:100%;border-collapse:collapse;font-size:12.5px;text-align:left;white-space:nowrap">` +
+            `<thead style="background:#F1F5F9;position:sticky;top:0"><tr><th style="padding:7px 9px">Seat</th><th style="padding:7px 9px">Name</th><th style="padding:7px 9px">Today</th><th style="padding:7px 9px">Best %</th><th style="padding:7px 9px">Stamps</th><th style="padding:7px 9px">Streak</th><th style="padding:7px 9px">Reads</th><th style="padding:7px 9px">Red Words</th><th style="padding:7px 9px">Script Preview</th></tr></thead>` +
+            `<tbody>${rows}</tbody>` +
+          `</table>` +
+        `</div>`;
+    } catch (err) {
+      msg.style.color = "#B91C1C";
+      msg.textContent = "Network error: " + err.message;
+    }
+  }
+
+  function renderSiDeviceTable() {
+    const host = document.getElementById("si-device-host");
+    if (!host) return;
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(DEVICE_LOG_KEY) || "[]") || []; } catch (_) {}
+    if (!list.length) {
+      host.innerHTML = `<div style="padding:12px;background:#F8FAFC;border-radius:10px;color:#64748B;font-weight:700;font-size:13px">No Self-Introduction reads logged on this device yet.</div>`;
+      return;
+    }
+    const rows = list.slice().reverse().map((r) =>
+      `<tr>` +
+        `<td style="padding:6px 8px">${esc(r.recordedLocalAt || r.date)}</td>` +
+        `<td style="padding:6px 8px"><strong>${esc(r.seatCode)}</strong></td>` +
+        `<td style="padding:6px 8px">${esc(r.eventType)}</td>` +
+        `<td style="padding:6px 8px"><strong>${r.accuracyPct}%</strong> (${r.greenCount}/${r.totalWords})</td>` +
+        `<td style="padding:6px 8px">${r.stampEarned ? "💮 Yes" : "-"}</td>` +
+        `<td style="padding:6px 8px;color:#B91C1C">${esc((r.redWordsList || []).join(", "))}</td>` +
+      `</tr>`
+    ).join("");
+    host.innerHTML = `<div style="overflow-x:auto;max-height:340px;border:1.5px solid #E2E8F0;border-radius:12px"><table style="width:100%;border-collapse:collapse;font-size:12.5px;text-align:left;white-space:nowrap"><thead style="background:#F1F5F9"><tr><th style="padding:6px 8px">Time</th><th style="padding:6px 8px">Seat</th><th style="padding:6px 8px">Event</th><th style="padding:6px 8px">Accuracy</th><th style="padding:6px 8px">Stamp</th><th style="padding:6px 8px">Red Words</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+
+  function downloadSiCsv(filename, csvText) {
+    const blob = new Blob(["\uFEFF" + csvText], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 400);
+  }
+
+  function exportSiCloudCsv() {
+    if (!lastTeacherPayload) return;
+    const lines = ["SeatCode,Name,PractisedToday,StampedToday,TodayBestAccPct,TotalStamps,StreakDays,TotalReads,ActiveRedWords,ScriptWords,ScriptPreview"];
+    (lastTeacherPayload.students || []).forEach((s) => {
+      lines.push([
+        s.seatCode,
+        `"${String(s.name || "").replace(/"/g, '""')}"`,
+        s.practisedToday ? "YES" : "NO",
+        s.stampedToday ? "YES" : "NO",
+        s.todayBestAcc,
+        s.totalStamps,
+        s.streakDays,
+        s.totalReads,
+        `"${String(s.redWords || "").replace(/"/g, '""')}"`,
+        s.scriptWordCount,
+        `"${String(s.scriptPreview || "").replace(/"/g, '""')}"`
+      ].join(","));
+    });
+    downloadSiCsv(`P6_SelfIntro_Class_Progress_${lastTeacherPayload.today}.csv`, lines.join("\r\n"));
+  }
+
+  function exportSiDeviceCsv() {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(DEVICE_LOG_KEY) || "[]") || []; } catch (_) {}
+    if (!list.length) { alert("No device logs yet."); return; }
+    const lines = ["Time,SeatCode,EventType,AccuracyPct,GreenCount,RedCount,TotalWords,DurationSec,StampEarned,RedWords"];
+    list.forEach((r) => {
+      lines.push([
+        `"${r.recordedLocalAt || r.date}"`,
+        r.seatCode,
+        r.eventType,
+        r.accuracyPct,
+        r.greenCount,
+        r.redCount,
+        r.totalWords,
+        r.durationSec,
+        r.stampEarned ? "YES" : "NO",
+        `"${String((r.redWordsList || []).join(", ")).replace(/"/g, '""')}"`
+      ].join(","));
+    });
+    downloadSiCsv("P6_SelfIntro_Device_Logs.csv", lines.join("\r\n"));
+  }
 })();

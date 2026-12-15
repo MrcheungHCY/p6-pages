@@ -15,6 +15,8 @@
   const DR_BRIDGE_KEY = "hcy_6d_dr_bridge_v3";
   const DR_TAB_BRIDGE_KEY = "hcy_6d_dr_tab_bridge_v3";
   const DR_SNOOZE_KEY = "hcy_6d_dr_snooze_v1";
+  const SI_DAILY_BRIDGE_KEY = "hcy_p6_self_intro_daily_bridge_v1";
+  const SI_LEGACY_STORE_KEY = "hcy_p6_koupen_self_intro_v1";
   const DR_API_URL = "https://script.google.com/macros/s/AKfycbzBOlPfJiuppgeAYwZbQapX60-Sbu0Dpluw375SGiewZyCj_Qra7A4EKcHAqsjpAhgpCg/exec";
 
   const IS_LOCALHOST = location.hostname === "localhost" || location.hostname === "127.0.0.1";
@@ -34,6 +36,10 @@
   function dailyReadingPortalUrl() {
     if (IS_LOCALHOST && location.port === "8771") return "http://localhost:8772/";
     return ROOT + "daily-reading/";
+  }
+
+  function selfIntroStudioUrl() {
+    return ROOT + "games/star-card-u1-u5/?mode=selfintro";
   }
 
   function hkTodayStr() {
@@ -1634,17 +1640,25 @@
   // MOUNT TOP-NAV SNOW TOGGLE + PERSONALIZED DAILY READING PILL
   // =========================================================================
   let navDrPill = null;
+  let navSiPill = null;
   function mountTopNavUtilities() {
     const navInner = document.querySelector(".topnav-inner");
     if (!navInner) return;
     const utilWrap = document.createElement("span");
     utilWrap.className = "vp-nav-utils";
 
+    navSiPill = document.createElement("a");
+    navSiPill.href = selfIntroStudioUrl();
+    navSiPill.className = "vp-dr-nav-pill";
+    navSiPill.style.cssText = "text-decoration:none;background:#ecfdf5;border-color:#22c55e;color:#14532d";
+    navSiPill.textContent = "🍀 Self-Intro";
+    navSiPill.title = "Daily Speaking Habit: Read Your Self-Introduction Aloud First!";
+
     navDrPill = document.createElement("button");
     navDrPill.type = "button";
     navDrPill.className = "vp-dr-nav-pill";
     navDrPill.textContent = "📖 Reading";
-    navDrPill.title = "Check My Daily Reading Status";
+    navDrPill.title = "Check My Daily Self-Intro & Reading Status";
     navDrPill.addEventListener("click", () => {
       openDailyReadingModal();
       playPopChord("pop");
@@ -1679,7 +1693,7 @@
       playPopChord("pop");
     });
 
-    utilWrap.append(navDrPill, snowBtn, iwbBtn);
+    utilWrap.append(navSiPill, navDrPill, snowBtn, iwbBtn);
     navInner.appendChild(utilWrap);
   }
   mountTopNavUtilities();
@@ -1897,8 +1911,67 @@
     student: null,   // { seat, name, streakGood, completedCount, totalPool }
     targetPack: null,// { packId, titleEn, difficulty, completed, scorePct, isCatchup }
     todayPack: null,
-    catchupPack: null
+    catchupPack: null,
+    serverSelfIntro: null
   };
+
+  function getSelfIntroTodayStatus() {
+    const today = hkTodayStr();
+    const activeSeat = (drState.student && drState.student.seat)
+      || (loadDrBridge() && loadDrBridge().seat)
+      || "";
+    let localBr = null;
+    try {
+      if (activeSeat) {
+        localBr = JSON.parse(localStorage.getItem(SI_DAILY_BRIDGE_KEY + "_" + activeSeat) || "null");
+      }
+      if (!localBr) {
+        const g = JSON.parse(localStorage.getItem(SI_DAILY_BRIDGE_KEY) || "null");
+        if (g && (!activeSeat || !g.seat || g.seat === activeSeat)) localBr = g;
+      }
+      // Also inspect raw Self-Intro store key directly in case student practiced before v4 bridge write
+      if (!localBr || !localBr.practisedToday || localBr.today !== today) {
+        const rawKey = activeSeat ? `${SI_LEGACY_STORE_KEY}_${activeSeat}` : SI_LEGACY_STORE_KEY;
+        const rawSt = JSON.parse(localStorage.getItem(rawKey) || localStorage.getItem(SI_LEGACY_STORE_KEY) || "null");
+        if (rawSt && rawSt.stampsByDate && rawSt.stampsByDate[today]) {
+          localBr = {
+            today,
+            practisedToday: true,
+            stampedToday: true,
+            bestAcc: Number(rawSt.stampsByDate[today].bestAcc || 100),
+            totalStamps: Object.keys(rawSt.stampsByDate).length,
+            streakDays: 1,
+            hasScript: Boolean(rawSt.scriptText && rawSt.scriptText.trim())
+          };
+        }
+      }
+    } catch (_) {}
+
+    const srv = drState.serverSelfIntro || null;
+    const localDoneToday = Boolean(localBr && localBr.today === today && localBr.practisedToday);
+    const srvDoneToday = Boolean(srv && srv.practisedToday);
+    const practisedToday = localDoneToday || srvDoneToday;
+    const stampedToday = Boolean((localBr && localBr.today === today && localBr.stampedToday) || (srv && srv.stampedToday));
+    const todayBestAcc = Math.max(
+      localDoneToday ? Number(localBr.bestAcc || 0) : 0,
+      srvDoneToday ? Number(srv.todayBestAcc || 0) : 0
+    );
+    const totalStamps = Math.max(
+      localBr ? Number(localBr.totalStamps || 0) : 0,
+      srv ? Number(srv.totalStamps || 0) : 0
+    );
+    const streakDays = Math.max(
+      localBr ? Number(localBr.streakDays || 0) : 0,
+      srv ? Number(srv.streakDays || 0) : 0
+    );
+    return {
+      practisedToday,
+      stampedToday,
+      todayBestAcc,
+      totalStamps,
+      streakDays
+    };
+  }
 
   let drBannerEl = null;
   const drModalBack = document.createElement("div");
@@ -1941,11 +2014,10 @@
   function snoozeDailyReadingModal(minutes) {
     const sn = loadDrSnooze();
     const today = hkTodayStr();
+    sn.date = today;
+    sn.until = Date.now() + (minutes || 40) * 60 * 1000;
     if (drState.mode === "unlinked") {
       sn.unlinkedDismissedDate = today;
-    } else {
-      sn.date = today;
-      sn.until = Date.now() + (minutes || 40) * 60 * 1000;
     }
     saveDrSnooze(sn);
     drModalBack.classList.remove("open");
@@ -1953,14 +2025,22 @@
 
   function shouldAutoOpenDrModal() {
     if (iwbModeEnabled) return false;
+    // Do not pop modal on top of Positive Penguin Voice Studio itself (student is already there!)
+    if (location.pathname.includes("star-card-u1-u5")) return false;
     const sn = loadDrSnooze();
     const today = hkTodayStr();
+    if (sn.date === today && sn.until && Date.now() < sn.until) return false;
+
+    const si = getSelfIntroTodayStatus();
+    // 1) ALWAYS encourage reading Self-Introduction FIRST every day across the website!
+    if (!si.practisedToday) {
+      return true;
+    }
+    // 2) If Self-Intro is done today, still remind if Daily Reading is pending
     if (drState.mode === "pending") {
-      if (sn.date === today && sn.until && Date.now() < sn.until) return false;
       return true;
     }
     if (drState.mode === "unlinked") {
-      // Prompt once per day on the main Hub so students link their seat on first visit
       const isHub = !document.body.getAttribute("data-unit") && !location.pathname.includes("/games");
       if (!isHub) return false;
       return sn.unlinkedDismissedDate !== today;
@@ -1988,7 +2068,8 @@
       student: stu,
       targetPack: pendingPack || tp || cp,
       todayPack: tp,
-      catchupPack: cp
+      catchupPack: cp,
+      serverSelfIntro: data.selfIntro || null
     };
   }
 
@@ -2002,6 +2083,23 @@
     }
 
     const drUrl = dailyReadingPortalUrl();
+    const siUrl = selfIntroStudioUrl();
+    const si = getSelfIntroTodayStatus();
+
+    if (navSiPill) {
+      navSiPill.href = siUrl;
+      if (si.practisedToday) {
+        navSiPill.style.cssText = "text-decoration:none;background:#dcfce7;border-color:#16a34a;color:#14532d";
+        navSiPill.textContent = `✅ Self-Intro 💮${si.totalStamps ? " " + si.totalStamps : ""}`;
+      } else {
+        navSiPill.style.cssText = "text-decoration:none;background:#fef9c3;border-color:#16a34a;color:#14532d;font-weight:900";
+        navSiPill.textContent = "🍀 Speak Self-Intro First!";
+      }
+    }
+
+    const siCtaBtn = !si.practisedToday
+      ? `<a class="vp-dr-cta green" href="${siUrl}" style="background:#16a34a;border-color:#15803d;color:#fff">🍀 Read My Self-Intro First →</a>`
+      : `<a class="vp-dr-subbtn" href="${siUrl}" style="border-color:#86efac;color:#15803d">💮 Self-Intro Done${si.todayBestAcc ? " (" + si.todayBestAcc + "%)" : ""}</a>`;
 
     if (drState.mode === "pending" && drState.student) {
       const stu = drState.student;
@@ -2012,22 +2110,26 @@
       }
       if (drBannerEl) {
         drBannerEl.className = "vp-dr-banner";
+        const headline = !si.practisedToday
+          ? `🍀 Hi ${escHtml(stu.name)} (${escHtml(stu.seat)})! Step 1: Read your Self-Introduction aloud first, then complete Daily Reading!`
+          : `💮 Awesome Self-Intro today, ${escHtml(stu.name)} (${escHtml(stu.seat)})! Now complete Step 2: Daily Reading 📖`;
         drBannerEl.innerHTML =
           `<div class="vp-dr-b-left">` +
             `<img class="vp-dr-b-ava" src="${spriteUrl("kani_excited.png")}" alt="Kani"/>` +
             `<div class="vp-dr-b-copy">` +
-              `<div class="vp-dr-b-title">🎄 Hi ${escHtml(stu.name)} (${escHtml(stu.seat)})! Complete your Daily Reading first today 📖</div>` +
-              `<div class="vp-dr-b-sub">${pk ? `${pk.isCatchup ? "📌 Catch-up" : "📖 Today"}: <strong>${escHtml(pk.packId)} · ${escHtml(pk.titleEn)}</strong> [${escHtml(pk.difficulty || "Mid")}] · ` : ""}🔥 Streak: ${stu.streakGood} · 📚 ${stu.completedCount}/${stu.totalPool} Done</div>` +
+              `<div class="vp-dr-b-title">${headline}</div>` +
+              `<div class="vp-dr-b-sub">${si.practisedToday ? `✅ Self-Intro Stamped (💮 ${si.totalStamps}) · ` : `⏳ Step 1: Self-Intro Not Read Yet · `}${pk ? `${pk.isCatchup ? "📌 Catch-up" : "📖 Step 2"}: <strong>${escHtml(pk.packId)} · ${escHtml(pk.titleEn)}</strong> · ` : ""}🔥 Reading Streak: ${stu.streakGood}</div>` +
             `</div>` +
           `</div>` +
           `<div class="vp-dr-b-actions">` +
-            `<a class="vp-dr-cta" href="${drUrl}">📖 Complete My Daily Reading First →</a>` +
+            siCtaBtn +
+            `<a class="vp-dr-cta" href="${drUrl}">📖 Daily Reading →</a>` +
             `<button type="button" class="vp-dr-subbtn" id="vp-dr-switch-btn">Switch Seat</button>` +
           `</div>`;
         const sw = document.getElementById("vp-dr-switch-btn");
         if (sw) sw.onclick = () => {
           saveDrBridge(null);
-          drState = { mode: "unlinked", student: null, targetPack: null, todayPack: null, catchupPack: null };
+          drState = { mode: "unlinked", student: null, targetPack: null, todayPack: null, catchupPack: null, serverSelfIntro: null };
           renderDrBannerAndNav();
           openDailyReadingModal();
         };
@@ -2040,26 +2142,30 @@
         navDrPill.textContent = `✅ ${stu.name} · Reading Done`;
       }
       if (drBannerEl) {
-        drBannerEl.className = "vp-dr-banner done";
+        drBannerEl.className = si.practisedToday ? "vp-dr-banner done" : "vp-dr-banner";
         const scoreBit = (tp && tp.completed && tp.scorePct != null)
-          ? `Today's Passage <strong>${escHtml(tp.packId)}</strong> Completed (${tp.scorePct}%) · `
-          : `All assigned passages completed · `;
+          ? `Reading <strong>${escHtml(tp.packId)}</strong> Done (${tp.scorePct}%) · `
+          : `Daily Reading Done · `;
+        const titleTxt = si.practisedToday
+          ? `🌟 Double Daily Win, ${escHtml(stu.name)} (${escHtml(stu.seat)})! ✅ Self-Intro Stamped &amp; ✅ Daily Reading Complete!`
+          : `🍀 Hi ${escHtml(stu.name)} (${escHtml(stu.seat)})! Daily Reading is done — remember to read your Self-Introduction aloud today too!`;
         drBannerEl.innerHTML =
           `<div class="vp-dr-b-left">` +
             `<img class="vp-dr-b-ava" src="${spriteUrl("trio_march.png")}" alt="Chiikawa Trio"/>` +
             `<div class="vp-dr-b-copy">` +
-              `<div class="vp-dr-b-title">🌟 Great job, ${escHtml(stu.name)} (${escHtml(stu.seat)})! ✅ Daily Reading Complete!</div>` +
-              `<div class="vp-dr-b-sub">${scoreBit}🔥 Streak: ${stu.streakGood} · 📚 ${stu.completedCount}/${stu.totalPool} Passages Completed</div>` +
+              `<div class="vp-dr-b-title">${titleTxt}</div>` +
+              `<div class="vp-dr-b-sub">${si.practisedToday ? `💮 Self-Intro Stamps: ${si.totalStamps} · ` : `⏳ Today’s Self-Intro Stamp waiting! · `}${scoreBit}🔥 Streak: ${stu.streakGood}</div>` +
             `</div>` +
           `</div>` +
           `<div class="vp-dr-b-actions">` +
-            `<a class="vp-dr-cta green" href="${drUrl}">📚 Review My Passages →</a>` +
+            siCtaBtn +
+            `<a class="vp-dr-subbtn" href="${drUrl}">📚 Review Passages</a>` +
             `<button type="button" class="vp-dr-subbtn" id="vp-dr-switch-btn">Switch Seat</button>` +
           `</div>`;
         const sw = document.getElementById("vp-dr-switch-btn");
         if (sw) sw.onclick = () => {
           saveDrBridge(null);
-          drState = { mode: "unlinked", student: null, targetPack: null, todayPack: null, catchupPack: null };
+          drState = { mode: "unlinked", student: null, targetPack: null, todayPack: null, catchupPack: null, serverSelfIntro: null };
           renderDrBannerAndNav();
           openDailyReadingModal();
         };
@@ -2067,21 +2173,21 @@
     } else {
       if (navDrPill) {
         navDrPill.className = "vp-dr-nav-pill";
-        navDrPill.textContent = "📖 Daily Reading";
+        navDrPill.textContent = "📖 Daily Check-In";
       }
       if (drBannerEl) {
-        drBannerEl.className = "vp-dr-banner unlinked";
+        drBannerEl.className = si.practisedToday ? "vp-dr-banner done" : "vp-dr-banner unlinked";
         drBannerEl.innerHTML =
           `<div class="vp-dr-b-left">` +
             `<img class="vp-dr-b-ava" src="${spriteUrl("kani_happy.png")}" alt="Bookshop Kani"/>` +
             `<div class="vp-dr-b-copy">` +
-              `<div class="vp-dr-b-title">📖 Daily Reading First! Link your Class 6D Seat for your personal daily reminder ✨</div>` +
-              `<div class="vp-dr-b-sub">Sign in once on your iPad / computer so Usagi, Shisa &amp; Kani check your daily passage every day!</div>` +
+              `<div class="vp-dr-b-title">${!si.practisedToday ? "🍀 Start Today by Reading Your Self-Introduction Aloud First! 💮" : "💮 Self-Intro Practised Today! Now check your Daily Reading 📖"}</div>` +
+              `<div class="vp-dr-b-sub">Step 1: Read your personal Self-Introduction aloud for today’s 💮 Hanamaru Stamp · Step 2: Complete your Daily Reading passage!</div>` +
             `</div>` +
           `</div>` +
           `<div class="vp-dr-b-actions">` +
-            `<button type="button" class="vp-dr-cta blue" id="vp-dr-link-btn">✨ Personalize My Seat (6D01–6D35)</button>` +
-            `<a class="vp-dr-subbtn" href="${drUrl}">Open Reading Portal →</a>` +
+            siCtaBtn +
+            `<button type="button" class="vp-dr-cta blue" id="vp-dr-link-btn">📖 Check Daily Reading (6D01–6D35)</button>` +
           `</div>`;
         const lb = document.getElementById("vp-dr-link-btn");
         if (lb) lb.onclick = () => openDailyReadingModal();
@@ -2093,34 +2199,42 @@
     const card = document.getElementById("vp-dr-modal-card");
     if (!card) return;
     const drUrl = dailyReadingPortalUrl();
+    const siUrl = selfIntroStudioUrl();
+    const si = getSelfIntroTodayStatus();
+
+    const step1SelfIntroBox = !si.practisedToday
+      ? `<div style="background:linear-gradient(135deg,#ecfdf5 0%,#fef9c3 100%);border:2.5px solid #16a34a;border-radius:14px;padding:11px 13px;margin-bottom:10px">` +
+          `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">` +
+            `<span style="font-size:0.8rem;font-weight:900;color:#15803d;text-transform:uppercase">🍀 Step 1 (Do This First Every Day!)</span>` +
+            `<span style="font-size:0.78rem;font-weight:900;color:#b45309">⏳ Today’s 💮 Stamp Waiting</span>` +
+          `</div>` +
+          `<div style="font-size:1.02rem;font-weight:900;color:#14532d;margin-bottom:4px">🎙️ Read Your Self-Introduction Aloud First!</div>` +
+          `<div style="font-size:0.85rem;color:#166534;font-weight:700;margin-bottom:9px">Warm up your English speaking voice every day — turn words 🟢 Green, train 🔴 Red words, and collect your daily Hanamaru Stamp!</div>` +
+          `<a class="vp-dr-cta green" href="${siUrl}" style="width:100%;justify-content:center;background:#16a34a;border-color:#15803d;color:#fff;font-size:0.97rem;padding:0.55rem 1rem">🍀 Start Step 1: Read My Self-Introduction Now →</a>` +
+        `</div>`
+      : `<div style="background:#f0fdf4;border:2px solid #86efac;border-radius:13px;padding:9px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">` +
+          `<div style="font-size:0.9rem;font-weight:900;color:#15803d">✅ Step 1 Complete · Today’s Self-Introduction Read! ${si.todayBestAcc ? `(${si.todayBestAcc}% · 💮 ${si.totalStamps})` : ""}</div>` +
+          `<a class="vp-dr-subbtn" href="${siUrl}" style="font-size:0.8rem">Practise Again →</a>` +
+        `</div>`;
 
     if (drState.mode === "pending" && drState.student) {
       const stu = drState.student;
       const pk = drState.targetPack;
       card.innerHTML =
         `<div class="vp-modal-head">` +
-          `<h3>🎄 Hi ${escHtml(stu.name)} (${escHtml(stu.seat)})!</h3>` +
+          `<h3>🍀 Hi ${escHtml(stu.name)} (${escHtml(stu.seat)})! Daily Warm-Up</h3>` +
           `<button type="button" class="vp-close-btn" id="vp-dr-close-x">✕</button>` +
         `</div>` +
-        `<div class="vp-dr-hero-row">` +
-          `<div class="vp-dr-duo-art">` +
-            `<img src="${spriteUrl("duo_heart.png")}" alt="Chiikawa & Hachiware"/>` +
-            `<img src="${spriteUrl("kani_cheer.png")}" alt="Kani"/>` +
-          `</div>` +
-          `<div>` +
-            `<div style="font-weight:900;font-size:1.06rem;color:#9a3412;margin-bottom:3px">📖 Remember to complete your Daily Reading first today!</div>` +
-            `<div style="font-size:0.88rem;color:#475569;font-weight:700">Finish today's personal passage before playing games so your 🔥 reading streak keeps growing!</div>` +
-          `</div>` +
-        `</div>` +
+        step1SelfIntroBox +
         `<div class="vp-dr-pack-box">` +
           `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">` +
-            `<span style="font-size:0.78rem;font-weight:900;color:#b45309;text-transform:uppercase">${pk && pk.isCatchup ? "📌 Your Assigned Catch-up Passage" : "📖 Your Assigned Passage Today"}</span>` +
+            `<span style="font-size:0.78rem;font-weight:900;color:#b45309;text-transform:uppercase">${pk && pk.isCatchup ? "📌 Step 2 · Catch-up Reading" : "📖 Step 2 · Today’s Daily Reading"}</span>` +
             `<span style="font-size:0.8rem;font-weight:900;color:#15803d">🔥 Streak: ${stu.streakGood} · 📚 ${stu.completedCount}/${stu.totalPool}</span>` +
           `</div>` +
-          `<div style="font-size:1.08rem;font-weight:900;color:#1e293b">${pk ? `${escHtml(pk.packId)} · ${escHtml(pk.titleEn)}` : "Today's Personal Reading Passage"}</div>` +
+          `<div style="font-size:1.03rem;font-weight:900;color:#1e293b">${pk ? `${escHtml(pk.packId)} · ${escHtml(pk.titleEn)}` : "Today's Personal Reading Passage"}</div>` +
         `</div>` +
         `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">` +
-          `<a class="vp-dr-cta" href="${drUrl}" style="flex:1;justify-content:center;font-size:0.96rem;padding:0.55rem 1.1rem">📖 Complete My Daily Reading First →</a>` +
+          `<a class="vp-dr-cta" href="${drUrl}" style="flex:1;justify-content:center;font-size:0.93rem;padding:0.5rem 1rem">📖 Step 2: Open My Daily Reading →</a>` +
           `<button type="button" class="vp-dr-subbtn" id="vp-dr-snooze-btn">⏰ In Lesson (Snooze 40m)</button>` +
         `</div>`;
       document.getElementById("vp-dr-close-x").onclick = () => snoozeDailyReadingModal(40);
@@ -2133,32 +2247,24 @@
       const tp = drState.todayPack;
       card.innerHTML =
         `<div class="vp-modal-head">` +
-          `<h3>🌟 Awesome, ${escHtml(stu.name)} (${escHtml(stu.seat)})!</h3>` +
+          `<h3>🌟 Hi ${escHtml(stu.name)} (${escHtml(stu.seat)})!</h3>` +
           `<button type="button" class="vp-close-btn" id="vp-dr-close-x">✕</button>` +
         `</div>` +
-        `<div class="vp-dr-hero-row">` +
-          `<div class="vp-dr-duo-art" style="border-color:#86efac">` +
-            `<img src="${spriteUrl("trio_march.png")}" alt="Chiikawa Trio"/>` +
-          `</div>` +
-          `<div>` +
-            `<div style="font-weight:900;font-size:1.05rem;color:#15803d;margin-bottom:3px">✅ You already completed your Daily Reading today!</div>` +
-            `<div style="font-size:0.88rem;color:#475569;font-weight:700">Enjoy exploring Unit Notes, Relative Clauses, Positive Penguin Voice Studio &amp; Unit Games!</div>` +
-          `</div>` +
-        `</div>` +
+        step1SelfIntroBox +
         `<div class="vp-dr-pack-box done">` +
-          `<div style="font-weight:900;color:#166534;font-size:0.95rem">${tp ? `✅ ${escHtml(tp.packId)} · ${escHtml(tp.titleEn)} (${tp.scorePct != null ? tp.scorePct + "%" : "Completed"})` : "✅ All Assigned Passages Completed"}</div>` +
-          `<div style="font-size:0.84rem;font-weight:800;color:#15803d;margin-top:4px">🔥 Current Streak: ${stu.streakGood} · 📚 Total Completed: ${stu.completedCount} / ${stu.totalPool}</div>` +
+          `<div style="font-weight:900;color:#166534;font-size:0.94rem">✅ Step 2 Complete · ${tp ? `${escHtml(tp.packId)} · ${escHtml(tp.titleEn)} (${tp.scorePct != null ? tp.scorePct + "%" : "Done"})` : "All Assigned Passages Completed"}</div>` +
+          `<div style="font-size:0.83rem;font-weight:800;color:#15803d;margin-top:4px">🔥 Reading Streak: ${stu.streakGood} · 📚 Total Completed: ${stu.completedCount} / ${stu.totalPool}</div>` +
         `</div>` +
         `<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between">` +
-          `<a class="vp-dr-cta green" href="${drUrl}">📚 Open My Completed Revision →</a>` +
+          `<a class="vp-dr-subbtn" href="${drUrl}">📚 Review Completed Passages</a>` +
           `<button type="button" class="vp-dr-subbtn" id="vp-dr-done-close">Continue to Portal ✨</button>` +
         `</div>`;
-      document.getElementById("vp-dr-close-x").onclick = () => drModalBack.classList.remove("open");
-      document.getElementById("vp-dr-done-close").onclick = () => drModalBack.classList.remove("open");
+      document.getElementById("vp-dr-close-x").onclick = () => snoozeDailyReadingModal(40);
+      document.getElementById("vp-dr-done-close").onclick = () => snoozeDailyReadingModal(40);
       return;
     }
 
-    // Unlinked First-Visit Check-In Form (Seat 6D01..6D35 + 6-Char Personal Passcode)
+    // Unlinked First-Visit Check-In Form: Step 1 Self-Intro FIRST + Step 2 Seat Link!
     let seatOpts = `<option value="">Seat (6D01–6D35)</option>`;
     for (let i = 1; i <= 35; i++) {
       const s = "6D" + String(i).padStart(2, "0");
@@ -2166,35 +2272,30 @@
     }
     card.innerHTML =
       `<div class="vp-modal-head">` +
-        `<h3>🎄 Daily Reading Personal Check-In</h3>` +
+        `<h3>🍀 Daily English Check-In · Start with Self-Intro!</h3>` +
         `<button type="button" class="vp-close-btn" id="vp-dr-close-x">✕</button>` +
       `</div>` +
-      `<div class="vp-dr-hero-row">` +
-        `<div class="vp-dr-duo-art">` +
-          `<img src="${spriteUrl("usagi_party.png")}" alt="Party Usagi"/>` +
-          `<img src="${spriteUrl("kani_happy.png")}" alt="Bookshop Kani"/>` +
-        `</div>` +
-        `<div>` +
-          `<div style="font-weight:900;font-size:1.02rem;color:#1e293b;margin-bottom:3px">📖 Complete your Daily Reading first every day!</div>` +
-          `<div style="font-size:0.86rem;color:#475569;font-weight:700">Enter your Class 6D Seat &amp; 6-character Personal Passcode once so this device greets you by name and checks today's passage automatically.</div>` +
-        `</div>` +
-      `</div>` +
-      `<form id="vp-dr-login-form">` +
-        `<div class="vp-dr-login-row">` +
-          `<select class="vp-dr-select" id="vp-dr-seat" required>${seatOpts}</select>` +
-          `<input class="vp-dr-input" id="vp-dr-pass" type="password" maxlength="12" placeholder="6-Char Passcode" autocomplete="off" required/>` +
-        `</div>` +
-        `<label style="display:inline-flex;align-items:center;gap:6px;font-size:0.81rem;font-weight:800;color:#475569;margin:4px 0 2px;cursor:pointer">` +
-          `<input type="checkbox" id="vp-dr-shared-ipad" style="width:16px;height:16px;accent-color:#2563eb;cursor:pointer"/>` +
-          `<span>Shared school iPad (auto sign-out when tab closes)</span>` +
-        `</label>` +
-        `<div class="vp-dr-err" id="vp-dr-err"></div>` +
-        `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center;justify-content:space-between">` +
-          `<button type="submit" class="vp-dr-cta blue" id="vp-dr-submit-btn">✨ Personalize &amp; Check My Reading</button>` +
-          `<a class="vp-dr-subbtn" href="${drUrl}">Open Reading Portal →</a>` +
-          `<button type="button" class="vp-dr-subbtn" id="vp-dr-skip-btn">Later</button>` +
-        `</div>` +
-      `</form>`;
+      step1SelfIntroBox +
+      `<div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:13px;padding:10px 12px">` +
+        `<div style="font-weight:900;font-size:0.93rem;color:#1e293b;margin-bottom:3px">📖 Step 2 · Link Your Class 6D Seat for Daily Reading</div>` +
+        `<div style="font-size:0.82rem;color:#475569;font-weight:700;margin-bottom:8px">Enter your 6D Seat &amp; 6-character Personal Passcode once to check today’s reading passage and sync your Self-Intro stamps across devices.</div>` +
+        `<form id="vp-dr-login-form">` +
+          `<div class="vp-dr-login-row">` +
+            `<select class="vp-dr-select" id="vp-dr-seat" required>${seatOpts}</select>` +
+            `<input class="vp-dr-input" id="vp-dr-pass" type="password" maxlength="12" placeholder="6-Char Passcode" autocomplete="off" required/>` +
+          `</div>` +
+          `<label style="display:inline-flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:800;color:#475569;margin:4px 0 2px;cursor:pointer">` +
+            `<input type="checkbox" id="vp-dr-shared-ipad" style="width:16px;height:16px;accent-color:#2563eb;cursor:pointer"/>` +
+            `<span>Shared school iPad (auto sign-out when tab closes)</span>` +
+          `</label>` +
+          `<div class="vp-dr-err" id="vp-dr-err"></div>` +
+          `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center;justify-content:space-between">` +
+            `<button type="submit" class="vp-dr-cta blue" id="vp-dr-submit-btn">✨ Link My 6D Seat</button>` +
+            `<a class="vp-dr-subbtn" href="${drUrl}">Open Reading Portal →</a>` +
+            `<button type="button" class="vp-dr-subbtn" id="vp-dr-skip-btn">⏰ Later (40m)</button>` +
+          `</div>` +
+        `</form>` +
+      `</div>`;
 
     document.getElementById("vp-dr-close-x").onclick = () => snoozeDailyReadingModal(40);
     document.getElementById("vp-dr-skip-btn").onclick = () => snoozeDailyReadingModal(40);
