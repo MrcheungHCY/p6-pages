@@ -182,6 +182,7 @@
   let siManualCheckMode = false;
   let siRecognizer = null;
   let siPassageRecorder = null;
+  let siLastAudioBlobUrl = "";
   let siStartTime = 0;
   let siTimerInterval = null;
   let siFullTtsPlaying = false;
@@ -240,7 +241,8 @@
   }
 
   const CONTRACTION_EXPANSIONS = {
-    "i'm": ["im", "i", "am"],
+    "i'm": ["im", "i", "am", "l'm", "lm"],
+    "l'm": ["im", "i", "am", "i'm"],
     "it's": ["its", "it", "is"],
     "don't": ["dont", "do", "not"],
     "can't": ["cant", "cannot", "can"],
@@ -252,31 +254,84 @@
     "there's": ["theres", "there", "is"]
   };
 
-  function wordMatchesToken(spokenRaw, tok) {
-    const sw = canonWord(spokenRaw);
-    const tw = tok.norm;
+  const HK_PHONETIC_EQUIV = {
+    "tsuen": ["tsun", "chuen", "cheun", "tusen", "swan", "soon", "train"],
+    "tusen": ["tsuen", "tsun", "chuen", "swan", "soon"],
+    "wan": ["one", "won", "when"],
+    "ho": ["whole", "oh", "hoe", "who", "home"],
+    "chuen": ["chun", "cheun", "tsuen", "train", "chin", "jun"],
+    "cheun": ["chuen", "chun", "tsuen", "train"],
+    "yiu": ["you", "yew", "yao", "year", "yu", "u"],
+    "cheung": ["chang", "zhang", "chunk", "jung"],
+    "shan": ["sun", "shine", "san", "sean"],
+    "memorial": ["memory", "memories"],
+    "pe": ["p", "physical"],
+    "math": ["maths", "mass", "maps"],
+    "maths": ["math", "mass", "maps"]
+  };
+
+  function normalizeScriptSpacing(rawText) {
+    return String(rawText || "")
+      .replace(/\r\n/g, "\n")
+      .replace(/[\u2018\u2019`]/g, "'")
+      .replace(/[\u201C\u201D「」『』]/g, '"')
+      .replace(/，|、/g, ", ")
+      .replace(/。|．/g, ". ")
+      .replace(/！/g, "! ")
+      .replace(/？/g, "? ")
+      .replace(/；/g, "; ")
+      .replace(/：/g, ": ")
+      .replace(/（/g, " (")
+      .replace(/）/g, ") ")
+      // Fix missing space after English period/comma/exclamation/question between letters (e.g. "morning.My", "mum,my", "old.I")
+      .replace(/([A-Za-z0-9])([.,!?;:])([A-Za-z])/g, "$1$2 $3")
+      // Fix leading dot glued to word (e.g. "School .There")
+      .replace(/\s+([.,!?;:])([A-Za-z])/g, "$1 $2")
+      // Split hyphenated compounds (e.g. "national-level" -> "national level") so SpeechRecognition matches each spoken word
+      .replace(/([A-Za-z])[-–—]+([A-Za-z])/g, "$1 $2");
+  }
+
+  function singleWordMatchesNorm(sw, tw, isProper) {
     if (!sw || !tw) return false;
     if (sw === tw) return true;
-    if (sw.replace(/'/g, "") === tw.replace(/'/g, "")) return true;
-
-    if (CONTRACTION_EXPANSIONS[tw] && CONTRACTION_EXPANSIONS[tw].includes(sw)) return true;
-    if (tw.includes(" ") && tw.split(" ").includes(sw)) return true;
-
-    // Gentle tolerance for multi-syllable words & Romanized HK proper names (Chuen, Yiu, Tsuen, etc.)
     const a = sw.replace(/'/g, "");
     const b = tw.replace(/'/g, "");
+    if (a === b) return true;
+
+    if (CONTRACTION_EXPANSIONS[tw] && CONTRACTION_EXPANSIONS[tw].includes(sw)) return true;
+    if (HK_PHONETIC_EQUIV[b] && HK_PHONETIC_EQUIV[b].includes(a)) return true;
+    if (tw.includes(" ") && tw.split(" ").includes(sw)) return true;
+
+    // Gentle tolerance for multi-syllable words & Romanized HK proper names (Chuen, Yiu, Tsuen, personal names)
     if (b.length >= 4 && a.length >= 3) {
       const dist = levenshtein(a, b);
-      if (tok.isProper && dist <= 2) return true;
+      if (isProper && dist <= 2) return true;
       if (b.length >= 8 && dist <= 2) return true;
       if (b.length >= 5 && dist <= 1) return true;
+      // Prefix / stem match for inflected endings when Web Speech drops -s / -ed
+      if (b.length >= 6 && a.length >= 5 && (b.startsWith(a) || a.startsWith(b)) && Math.abs(b.length - a.length) <= 2) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function wordMatchesToken(spokenRaw, tok) {
+    const sw = canonWord(spokenRaw);
+    if (!sw || !tok || !tok.norm) return false;
+    if (singleWordMatchesNorm(sw, tok.norm, tok.isProper)) return true;
+    if (Array.isArray(tok.altNorms)) {
+      for (let i = 0; i < tok.altNorms.length; i++) {
+        if (singleWordMatchesNorm(sw, tok.altNorms[i], tok.isProper)) return true;
+      }
     }
     return false;
   }
 
   function tokenizeScript(text) {
     const out = [];
-    const paras = String(text || "").replace(/\r\n/g, "\n").split(/\n+/);
+    const normalizedText = normalizeScriptSpacing(text);
+    const paras = normalizedText.split(/\n+/);
     let globalIdx = 0;
 
     // Map existing red words for visual memory if not freshly reset
@@ -285,22 +340,29 @@
     paras.forEach((para, pIdx) => {
       const trimmed = para.trim();
       if (!trimmed) return;
-      // Split sentences to attach context sentences to words
       const sentences = trimmed.match(/[^.!?]+[.!?]*/g) || [trimmed];
       sentences.forEach((sent) => {
         const cleanSent = sent.trim();
         const rawWords = cleanSent.split(/\s+/).filter(Boolean);
         rawWords.forEach((rw, wInSent) => {
-          const norm = canonWord(rw);
+          // Support slash alternatives like "morning/afternoon!" -> saying EITHER "morning" OR "afternoon" turns it green!
+          let altNorms = null;
+          if (rw.includes("/")) {
+            const slashParts = rw.split("/").map((p) => canonWord(p)).filter(Boolean);
+            if (slashParts.length >= 2) altNorms = slashParts;
+          }
+          const norm = altNorms ? altNorms[0] : canonWord(rw);
           if (!norm) return;
           const stripped = rw.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, "");
-          const isProper = wInSent > 0 && /^[A-Z][a-z]{2,}/.test(stripped);
+          const speakWord = altNorms ? rw.split("/")[0].replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, "") : (stripped || rw);
+          const isProper = wInSent > 0 && /^[A-Z][a-z]{1,}/.test(stripped);
           out.push({
             idx: globalIdx++,
             paraIdx: pIdx,
             display: rw,
-            clean: stripped || rw,
+            clean: speakWord || stripped || rw,
             norm: norm,
+            altNorms: altNorms,
             isProper: isProper,
             sentence: cleanSent,
             status: redSet.has(norm) ? "red-hint" : "idle"
@@ -659,9 +721,9 @@
       const sw = spokenWordsArray[s];
       if (!sw) continue;
 
-      // Search window: allow 2 words lookback (for self-correction!) and up to 7 words lookahead
-      const winStart = Math.max(0, readCursor - 2);
-      const winEnd = Math.min(tokens.length - 1, readCursor + 7);
+      // 1) Primary window: 3 words lookback (self-correction) and 14 words lookahead
+      const winStart = Math.max(0, readCursor - 3);
+      const winEnd = Math.min(tokens.length - 1, readCursor + 14);
       let matchedIdx = -1;
 
       for (let k = winStart; k <= winEnd; k++) {
@@ -669,6 +731,30 @@
         if (wordMatchesToken(sw, tokens[k])) {
           matchedIdx = k;
           break;
+        }
+      }
+
+      // 2) Elastic Jump-Ahead Recovery: never let 1 skipped clause or school-name cluster freeze the cursor!
+      if (matchedIdx === -1 && readCursor + 15 < tokens.length) {
+        const nextSw = s + 1 < spokenWordsArray.length ? spokenWordsArray[s + 1] : "";
+        if (nextSw) {
+          for (let j = readCursor + 15; j < tokens.length - 1; j++) {
+            if (tokens[j].status !== "green" &&
+                wordMatchesToken(sw, tokens[j]) &&
+                wordMatchesToken(nextSw, tokens[j + 1])) {
+              matchedIdx = j;
+              break;
+            }
+          }
+        }
+        if (matchedIdx === -1 && canonWord(sw).length >= 6) {
+          const farEnd = Math.min(tokens.length - 1, readCursor + 34);
+          for (let j = readCursor + 15; j <= farEnd; j++) {
+            if (tokens[j].status !== "green" && wordMatchesToken(sw, tokens[j])) {
+              matchedIdx = j;
+              break;
+            }
+          }
         }
       }
 
@@ -685,7 +771,6 @@
       playHealingChime("word_ok");
       renderPassageWordsDOM();
       updateReadingLiveCounters();
-      // Auto-finish if every single word in the passage is already green!
       if (tokens.every((t) => t.status === "green")) {
         finishAndGradePassageRead();
       }
@@ -727,41 +812,84 @@
     document.getElementById("si-read-summary-box").classList.add("hidden");
 
     const cloudReady = Boolean(window.KoupenCloudVoice && window.KoupenCloudVoice.isConfigured());
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const isIosThirdPartyBrowser = /\b(CriOS|FxiOS|EdgiOS)\b/i.test(navigator.userAgent || "");
+    const SR = isIosThirdPartyBrowser ? null : (window.SpeechRecognition || window.webkitSpeechRecognition);
+    let lastHeardPreview = "";
 
-    // Start MediaRecorder whenever Cloud AI is active (works on iPad Chrome, iPad Safari, Mac & Windows!)
-    if (cloudReady && window.KoupenCloudVoice.createPassageRecorder) {
+    function renderLiveRecordingPill(levelPct) {
+      const pill = document.getElementById("si-live-heard-pill");
+      if (!pill || !siReadingLive) return;
+      const bars = Math.max(1, Math.min(8, Math.round((levelPct || 0) / 12.5)));
+      const meter = "▮".repeat(bars) + "▯".repeat(8 - bars);
+      if (lastHeardPreview) {
+        pill.textContent = `🎙️ Mic [${meter}] Heard: “${lastHeardPreview.slice(-46)}”`;
+      } else if (siPassageRecorder && cloudReady) {
+        pill.textContent = `☁️ AI Recording [${meter}] Speak your script clearly, then tap Finish!`;
+      } else {
+        pill.textContent = `🎙️ Mic [${meter}] Read your self-introduction aloud, then tap Finish!`;
+      }
+    }
+
+    // ALWAYS try starting MediaRecorder so iPad Chrome / iPad Safari / Desktop record real student audio (for Frontier Cloud AI grading + local voice replay!)
+    if (window.KoupenCloudVoice && window.KoupenCloudVoice.createPassageRecorder) {
       try {
-        siPassageRecorder = await window.KoupenCloudVoice.createPassageRecorder();
+        siPassageRecorder = await window.KoupenCloudVoice.createPassageRecorder((pct) => {
+          renderLiveRecordingPill(pct);
+        });
       } catch (_) {
         siPassageRecorder = null;
       }
     }
 
-    if (!SR && !siPassageRecorder) {
-      // Graceful Guided Self-Check fallback only when NEITHER Cloud AI MediaRecorder NOR Web Speech exists
-      siManualCheckMode = true;
-      tokens.forEach((t) => { t.status = "green"; });
+    function activateGuidedSelfCheckWithMic(noteText, keepNeutralForCloudAi) {
+      siManualCheckMode = !keepNeutralForCloudAi;
+      siReadingLive = true;
+      siStartTime = siStartTime || Date.now();
+      if (!keepNeutralForCloudAi) {
+        tokens.forEach((t) => { t.status = "green"; });
+      }
       renderPassageWordsDOM();
+      renderReadControls();
+      updateReadingLiveCounters();
       const livePill = document.getElementById("si-live-heard-pill");
       if (livePill) {
-        livePill.textContent = "👆 Read aloud, tap any tricky word to mark it Red, then tap Finish! (Link Cloud AI in ⚙️ for full iPad audio grading)";
+        livePill.textContent = noteText || "🎙️ Recording your voice! Read aloud clearly, then tap Finish!";
       }
-      const btn = document.getElementById("si-read-main-btn");
-      if (btn) {
-        btn.textContent = "✅ Finish & Collect Stamp";
-        btn.onclick = () => finishAndGradePassageRead();
+      if (!siTimerInterval) {
+        siTimerInterval = setInterval(() => {
+          const el = document.getElementById("si-timer-lbl");
+          if (el && siReadingLive) {
+            const sec = Math.round((Date.now() - siStartTime) / 1000);
+            el.textContent = `⏱️ ${sec}s`;
+          }
+        }, 500);
       }
+    }
+
+    if (!SR && !siPassageRecorder) {
+      activateGuidedSelfCheckWithMic("👆 Read aloud, tap any tricky word to mark it Red, then tap Finish!", false);
+      return;
+    }
+
+    // On iPad Chrome (CriOS), Apple blocks WebKit SpeechRecognition — record real audio via MediaRecorder for Frontier Cloud AI grading!
+    if (!SR && siPassageRecorder) {
+      activateGuidedSelfCheckWithMic(
+        cloudReady
+          ? "☁️ AI Recording on iPad… Read your script aloud, then tap Finish for AI Pronunciation Check!"
+          : "🎙️ iPad Mic Recording! Read your script aloud, tap any tricky word to mark Red, then tap Finish!",
+        cloudReady
+      );
       return;
     }
 
     let processedFinalCount = 0;
     let processedFinalWordsInSlot = {};
+    let srLang = "en-HK";
 
     if (SR) {
       try {
         siRecognizer = new SR();
-        siRecognizer.lang = "en-GB";
+        siRecognizer.lang = srLang;
         siRecognizer.continuous = true;
         siRecognizer.interimResults = true;
 
@@ -791,9 +919,9 @@
             }
           }
 
-          const pill = document.getElementById("si-live-heard-pill");
-          if (pill && latestDisplay) {
-            pill.textContent = (siPassageRecorder ? "☁️ Recording + Live: “" : "🎙️ Heard: “") + latestDisplay.slice(-50) + "”";
+          if (latestDisplay) {
+            lastHeardPreview = latestDisplay;
+            renderLiveRecordingPill(55);
           }
           if (freshWords.length) {
             alignSpokenWordsToPassage(freshWords);
@@ -802,28 +930,46 @@
 
         siRecognizer.onend = () => {
           processedFinalWordsInSlot = {};
-          if (siReadingLive && siRecognizer) {
+          if (siReadingLive && siRecognizer && !siManualCheckMode) {
             try { siRecognizer.start(); } catch (_) {}
           }
         };
 
         siRecognizer.onerror = (ev) => {
-          if (ev && (ev.error === "no-speech" || ev.error === "aborted")) return;
-          if (ev && ev.error === "not-allowed" && !siPassageRecorder) {
+          const code = ev && ev.error ? String(ev.error) : "";
+          if (code === "no-speech" || code === "aborted") return;
+          if (code === "language-not-supported" && srLang === "en-HK") {
+            srLang = "en-GB";
+            try { siRecognizer.lang = "en-GB"; siRecognizer.start(); return; } catch (_) {}
+          }
+          if (code === "not-allowed" || code === "service-not-allowed") {
+            if (siPassageRecorder) {
+              try { siRecognizer.onend = null; siRecognizer.stop(); } catch (_) {}
+              siRecognizer = null;
+              activateGuidedSelfCheckWithMic(
+                cloudReady
+                  ? "☁️ AI Recording… Read your script aloud, then tap Finish for AI Pronunciation Check!"
+                  : "🎙️ Recording your voice! Read aloud, tap any tricky word to mark Red, then tap Finish!",
+                cloudReady
+              );
+              return;
+            }
             stopPassageMic();
             const pill = document.getElementById("si-live-heard-pill");
-            if (pill) pill.textContent = "⚠️ Please allow Microphone access in your browser bar to detect green & red words.";
+            if (pill) pill.textContent = "⚠️ Please allow Microphone access in Safari / browser settings, or open in Safari on iPad.";
             renderReadControls();
           }
         };
 
         siRecognizer.start();
       } catch (err) {
-        if (!siPassageRecorder) {
-          stopPassageMic();
-          renderReadControls();
+        if (siPassageRecorder) {
+          activateGuidedSelfCheckWithMic("🎙️ Recording your voice! Read aloud, tap any tricky word to mark Red, then tap Finish!");
           return;
         }
+        stopPassageMic();
+        renderReadControls();
+        return;
       }
     }
 
@@ -861,44 +1007,65 @@
     let cloudCoachNote = "";
     let cloudEngineUsed = "";
 
-    // If Cloud AI audio was recorded, perform authoritative acoustic pronunciation grading!
-    if (activeRec && window.KoupenCloudVoice && window.KoupenCloudVoice.isConfigured()) {
+    // Collect recorded audio blob (for both Replay My Voice AND Cloud AI acoustic pronunciation grading!)
+    let recordedAudioBlob = null;
+    if (activeRec) {
+      try {
+        recordedAudioBlob = await activeRec.stopAndCollect();
+        if (recordedAudioBlob && recordedAudioBlob.size >= 400) {
+          if (siLastAudioBlobUrl) {
+            try { URL.revokeObjectURL(siLastAudioBlobUrl); } catch (_) {}
+          }
+          siLastAudioBlobUrl = URL.createObjectURL(recordedAudioBlob);
+        }
+      } catch (_) {}
+    }
+
+    if (recordedAudioBlob && recordedAudioBlob.size >= 600 && window.KoupenCloudVoice && window.KoupenCloudVoice.isConfigured()) {
       siGradingBusy = true;
       renderReadControls();
       const pill = document.getElementById("si-live-heard-pill");
       if (pill) pill.textContent = "☁️ Positive Penguin AI Coach is checking every word of your recording…";
       setHeroPenguinAnimation("penguins/apng/magic_hanamaru.png", "☁️ AI Checking Voice…", 8000);
       try {
-        const audioBlob = await activeRec.stopAndCollect();
-        if (audioBlob && audioBlob.size >= 600) {
-          const cloudRes = await window.KoupenCloudVoice.gradePassageAudio(audioBlob, tokens, siState.scriptText);
-          if (cloudRes && cloudRes.ok) {
-            cloudEngineUsed = cloudRes.engine || "Cloud AI";
-            cloudCoachNote = cloudRes.coachNote || "";
-            if (Array.isArray(cloudRes.wordStatuses) && cloudRes.wordStatuses.length === tokens.length) {
-              tokens.forEach((t, i) => {
-                t.status = cloudRes.wordStatuses[i] === "green" ? "green" : "red";
-                const tip = cloudRes.tipsByIndex && (cloudRes.tipsByIndex[String(i)] || cloudRes.tipsByIndex[i]);
-                t.tip = tip ? String(tip) : "";
-              });
-            } else if (typeof cloudRes.transcript === "string") {
-              // Deterministic full-passage Whisper alignment
-              tokens.forEach((t) => { t.status = "idle"; });
-              readCursor = 0;
-              alignSpokenWordsToPassage(cloudRes.transcript.split(/\s+/).filter(Boolean));
-            }
-            if (pill && cloudRes.transcript) {
-              pill.textContent = `☁️ AI Heard: “${cloudRes.transcript.slice(-62)}”`;
-            }
+        const cloudRes = await window.KoupenCloudVoice.gradePassageAudio(recordedAudioBlob, tokens, siState.scriptText);
+        if (cloudRes && cloudRes.ok) {
+          cloudEngineUsed = cloudRes.engine || "Cloud AI";
+          cloudCoachNote = cloudRes.coachNote || "";
+          if (Array.isArray(cloudRes.wordStatuses) && cloudRes.wordStatuses.length === tokens.length) {
+            tokens.forEach((t, i) => {
+              t.status = cloudRes.wordStatuses[i] === "green" ? "green" : "red";
+              const tip = cloudRes.tipsByIndex && (cloudRes.tipsByIndex[String(i)] || cloudRes.tipsByIndex[i]);
+              t.tip = tip ? String(tip) : "";
+            });
+          } else if (typeof cloudRes.transcript === "string") {
+            tokens.forEach((t) => { t.status = "idle"; });
+            readCursor = 0;
+            alignSpokenWordsToPassage(cloudRes.transcript.split(/\s+/).filter(Boolean));
+          }
+          if (pill && cloudRes.transcript) {
+            pill.textContent = `☁️ AI Heard: “${cloudRes.transcript.slice(-62)}”`;
           }
         }
       } catch (_) {
-        // Gracefully keep live Web Speech token statuses if offline
+        // If iPad Chrome had no Web Speech (0 green tokens) AND Cloud AI proxy wasn't authorized yet, rescue into guided review instead of 0% all-red!
+        if (!tokens.some((t) => t.status === "green") && recordedAudioBlob && recordedAudioBlob.size >= 1500) {
+          siGradingBusy = false;
+          siManualCheckMode = true;
+          siReadingLive = true;
+          tokens.forEach((t) => { t.status = "green"; });
+          renderPassageWordsDOM();
+          renderReadControls();
+          updateReadingLiveCounters();
+          const pill = document.getElementById("si-live-heard-pill");
+          if (pill) {
+            pill.textContent = "🎙️ Voice recorded! Tap any tricky word to mark it Red, then tap Finish again to save your Stamp!";
+          }
+          return;
+        }
       } finally {
         siGradingBusy = false;
       }
-    } else if (activeRec) {
-      try { await activeRec.stopAndCollect(); } catch (_) {}
     }
 
     // Mark every non-green word as RED (Room for Improvement)!
@@ -989,6 +1156,10 @@
       ? `<div style="margin-top:6px;font-size:13px;font-weight:800;color:#15803D">☁️ Penguin Voice Note: ${esc(cloudCoachNote)}</div>`
       : "";
 
+    const replayVoiceBtn = siLastAudioBlobUrl
+      ? `<button type="button" class="koupen-btn secondary" id="si-replay-my-voice-btn">▶️ Replay My Voice</button> `
+      : "";
+
     sumBox.innerHTML =
       `<div class="si-sum-top">` +
         `<div>` +
@@ -1000,9 +1171,20 @@
           `</div>` +
           coachLine +
         `</div>` +
-        `<div class="si-sum-cta">${redActionBtn}</div>` +
+        `<div class="si-sum-cta" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${replayVoiceBtn}${redActionBtn}</div>` +
       `</div>` +
       stampLine;
+
+    const replayBtn = document.getElementById("si-replay-my-voice-btn");
+    if (replayBtn && siLastAudioBlobUrl) {
+      replayBtn.onclick = () => {
+        try {
+          const a = new Audio(siLastAudioBlobUrl);
+          a.playsInline = true;
+          a.play();
+        } catch (_) {}
+      };
+    }
 
     const jumpBtn = document.getElementById("si-jump-red-btn");
     if (jumpBtn) {
@@ -1512,7 +1694,16 @@
           togglePinWordToRedList(tok);
           return;
         }
-        speakModelSafe(tok.clean, siSlowPace ? 0.68 : 0.86);
+        // On iPadOS, active SpeechRecognition locks AVAudioSession to mic input and mutes TTS — pause recognizer briefly while speaking word!
+        const shouldResumeRec = Boolean(siReadingLive && siRecognizer && !siManualCheckMode);
+        if (shouldResumeRec) {
+          try { siRecognizer.abort(); } catch (_) {}
+        }
+        speakModelSafe(tok.clean, siSlowPace ? 0.68 : 0.86, () => {
+          if (shouldResumeRec && siReadingLive && siRecognizer && !siManualCheckMode) {
+            try { siRecognizer.start(); } catch (_) {}
+          }
+        });
         const inspector = document.getElementById("si-word-inspector");
         if (inspector) {
           const inRed = getActiveRedWords().some((r) => r.norm === tok.norm);

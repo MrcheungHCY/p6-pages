@@ -14,7 +14,7 @@
   "use strict";
 
   const CFG_KEY = "hcy_koupen_voice_api_cfg_v1";
-  const DEFAULT_PROXY_URL = "";
+  const DEFAULT_PROXY_URL = "https://script.google.com/macros/s/AKfycbzBOlPfJiuppgeAYwZbQapX60-Sbu0Dpluw375SGiewZyCj_Qra7A4EKcHAqsjpAhgpCg/exec";
 
   const FRONTIER_PASSAGE_CASCADE = [
     "gemini-4-carbon",
@@ -242,7 +242,11 @@
       body: JSON.stringify(payload)
     });
     if (!res.ok) throw new Error("Proxy HTTP " + res.status);
-    return await res.json();
+    const data = await res.json();
+    if (!data || data.ok === false) {
+      throw new Error((data && data.error) || "proxy_unavailable");
+    }
+    return data;
   }
 
   async function gradePassageDirect(audioB64, mimeType, tokens, scriptText, key, preferredModel) {
@@ -466,7 +470,7 @@
     return null;
   }
 
-  async function createPassageRecorder() {
+  async function createPassageRecorder(onLevel) {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
       return null;
     }
@@ -478,6 +482,36 @@
     const rec = new MediaRecorder(stream, opts);
     const chunks = [];
 
+    // Attach lightweight Web Audio RMS level meter so students on iPad Chrome & Safari visually see their voice recording live!
+    let levelRaf = null;
+    let levelSrc = null;
+    if (typeof onLevel === "function") {
+      try {
+        const ctx = (window.__koupenVadCtx = window.__koupenVadCtx || new (window.AudioContext || window.webkitAudioContext)());
+        if (ctx.state === "suspended") ctx.resume();
+        levelSrc = ctx.createMediaStreamSource(stream);
+        const an = ctx.createAnalyser();
+        an.fftSize = 256;
+        levelSrc.connect(an);
+        const buf = new Uint8Array(an.frequencyBinCount);
+        const pollLevel = () => {
+          if (rec.state === "inactive") return;
+          an.getByteFrequencyData(buf);
+          let sum = 0;
+          for (let i = 2; i < 44; i++) sum += buf[i];
+          const pct = Math.min(100, Math.round((sum / (42 * 115)) * 100));
+          onLevel(pct);
+          levelRaf = requestAnimationFrame(pollLevel);
+        };
+        levelRaf = requestAnimationFrame(pollLevel);
+      } catch (_) {}
+    }
+
+    function stopMeter() {
+      if (levelRaf) { cancelAnimationFrame(levelRaf); levelRaf = null; }
+      if (levelSrc) { try { levelSrc.disconnect(); } catch (_) {} levelSrc = null; }
+    }
+
     rec.ondataavailable = (ev) => {
       if (!ev.data || ev.data.size === 0) return;
       if (typeof window.isMicGatedByModelVoice === "function" && window.isMicGatedByModelVoice()) return;
@@ -487,6 +521,7 @@
 
     return {
       stopAndCollect: () => new Promise((resolve) => {
+        stopMeter();
         if (rec.state === "inactive") {
           stream.getTracks().forEach((t) => t.stop());
           resolve(chunks.length ? new Blob(chunks, { type: rec.mimeType || mime || "audio/webm" }) : null);
@@ -502,6 +537,7 @@
         }
       }),
       cancel: () => {
+        stopMeter();
         try { if (rec.state !== "inactive") rec.stop(); } catch (_) {}
         stream.getTracks().forEach((t) => t.stop());
       }
