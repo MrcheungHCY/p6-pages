@@ -256,15 +256,20 @@
     if (provider === "gemini") {
       const indexed = tokens.map((t, i) => `${i}:${t.clean}`).join(" | ");
       const prompt =
-        "You are an encouraging, phonetically precise Primary 6 English speaking examiner & coach in Hong Kong.\n" +
+        "You are an encouraging, phonetically precise Hong Kong Primary 6 secondary-school interview speaking examiner & coach.\n" +
         "Listen carefully to the attached student audio reading this Self-Introduction script.\n\n" +
         "REFERENCE TOKENS (index:word):\n" + indexed + "\n\n" +
-        "STRICT ACOUSTIC GRADING RULES:\n" +
+        "STRICT HK CANTONESE & PUTONGHUA-ACCENT INTERVIEW GRADING RULES:\n" +
         "1. NEVER hallucinate or auto-complete unread words. Any word the student skipped, stopped before reaching, or did not say aloud MUST be in `redIndices`.\n" +
-        "2. Put a token index in `redIndices` if the student mispronounced vowel/consonant sounds, dropped plural/past endings (-s, -es, -ed), swallowed syllables, or stumbled unclearly.\n" +
-        "3. Keep clearly spoken words out of `redIndices` (they become green). Accept natural Hong Kong, British, or American accents and reasonable pronunciation of HK proper names (Tsuen Wan, Ho Chuen Yiu, personal names).\n" +
-        "4. For up to 14 red words, add a short 4-10 word pronunciation tip in `tips` keyed by token index string.\n" +
-        "5. Provide `transcript` (verbatim words heard) and `coachNote` (1 warm encouraging English sentence).\n" +
+        "2. MUST flag in `redIndices` all genuine pronunciation, Cantonese-accent, and Putonghua-accent phonetic mistakes:\n" +
+        "   - Putonghua-accented over-dragged / buzzing 'szzzz' sibilant tails or added '-si/-zi' apical vowel syllables on -s, -es, -ce, -se, -x (e.g. is->iszzzz, years->yearszzzz, once->onceszzzz, importance->importanceszzzz, nice->naiszzzz, dance->danszzzz, books->bookszzzz)\n" +
+        "   - th substitutions: Cantonese th->f/d (math->maf, thank->fank, think->fink, fifth->fif, with->wif, three->free, although->aldough) AND Putonghua th->s/z (thank->sank, think->sink, three->sree, this->zis, with->wiszzz, them->zem)\n" +
+        "   - v->w/f confusion (develop->dewelop, everywhere->ewerywhere, very->wery) and dropped r/l in clusters (practising->pactising, professional->pofessional, problems->poblem, library->libary)\n" +
+        "   - dropped plural -s/-es, past -ed, or final -t/-d/-k consonants (years->year, participated->participate, learned->learn, difficult->difficul), OR heavy added '-uh/-de' vowel tails after final stops\n" +
+        "   - wrong vowel/homograph pronunciation (e.g. verb live spoken as /laiv/ instead of /liv/).\n" +
+        "3. Keep clearly pronounced words GREEN even if the student has natural Cantonese or Putonghua rhythm/intonation (when phonemes and crisp short final -s are accurate), and accept natural pronunciation of HK/Chinese proper names (Tsuen Wan, Ho Chuen Yiu, Shek Wai Kok, personal names).\n" +
+        "4. For up to 14 red words, add a short 4-10 word pronunciation tip in `tips` keyed by token index string (for 'szzzz' dragging, say: \"Keep final -s short and light — don't drag szzzz!\").\n" +
+        "5. Provide `transcript` (verbatim words/sounds heard) and `coachNote` (1 warm encouraging English sentence).\n" +
         "Return ONLY JSON: {\"transcript\":\"...\",\"redIndices\":[],\"tips\":{},\"coachNote\":\"...\"}";
 
       const out = await callGeminiFrontierCascade(
@@ -329,11 +334,11 @@
 
     if (provider === "gemini") {
       const prompt =
-        "Listen carefully to this short English student audio clip.\n" +
+        "Listen carefully to this short Hong Kong Primary 6 English student audio clip.\n" +
         (targets && targets.length ? `Candidate items on screen: ${JSON.stringify(targets.slice(0, 16))}\n` : "") +
         "1. Put ONLY genuinely spoken English words in `transcript` (empty string if silence/noise).\n" +
-        "2. If the student clearly pronounced one of the candidate items (including plural -s/-es or past -ed if present), set `matchedTarget` to that exact candidate string and `clear` to true.\n" +
-        "3. If they attempted a candidate item with unclear pronunciation or dropped ending, set `clear` to false and give a short 4-8 word `tip`.\n" +
+        "2. If the student clearly pronounced one of the candidate items (with crisp endings — NO dropped -s/-ed, NO th->f/d/s/z or v->w error, and NO Putonghua over-dragged 'szzzz' / '-si' tail on final -s/-ce/-se), set `matchedTarget` to that exact candidate string and `clear` to true.\n" +
+        "3. If they attempted a candidate item with unclear pronunciation, dropped ending, or dragged 'szzzz' tail, set `clear` to false and give a short 4-8 word `tip`.\n" +
         "Return ONLY JSON: {\"transcript\":\"...\",\"matchedTarget\":\"...\",\"clear\":true,\"tip\":\"\"}";
 
       const out = await callGeminiFrontierCascade(
