@@ -182,7 +182,9 @@
   let siManualCheckMode = false;
   let siRecognizer = null;
   let siPassageRecorder = null;
+  let siLastRecordedBlob = null;
   let siLastAudioBlobUrl = "";
+  let siExplicitManualFallback = false;
   let siStartTime = 0;
   let siTimerInterval = null;
   let siFullTtsPlaying = false;
@@ -684,6 +686,9 @@
 
   function stopPassageMic(keepRecorder) {
     siReadingLive = false;
+    if (!keepRecorder) {
+      siStartTime = 0;
+    }
     if (siTimerInterval) {
       clearInterval(siTimerInterval);
       siTimerInterval = null;
@@ -789,6 +794,72 @@
     return "Listen once to Hear Model, then speak each vowel clearly!";
   }
 
+  function showMicrophonePermissionRescueCard(errObj) {
+    stopPassageMic(false);
+    siManualCheckMode = false;
+    tokens.forEach((t) => { t.status = "idle"; });
+    renderPassageWordsDOM();
+    renderReadControls();
+    updateReadingLiveCounters();
+
+    const errName = String((errObj && errObj.name) || "");
+    const ua = navigator.userAgent || "";
+    const isCriOS = /\bCriOS\b/i.test(ua);
+    const isBusy = errName === "NotReadableError" || errName === "TrackStartError" || errName === "AbortError";
+
+    const pill = document.getElementById("si-live-heard-pill");
+    if (pill) {
+      pill.textContent = isBusy
+        ? "⚠️ Microphone is busy (another app or iPad Screen Recording is using the mic). Close it & tap Read My Script Aloud!"
+        : "⚠️ Microphone permission is turned OFF! Enable Microphone in iPad Settings → Chrome / Safari, then retry.";
+    }
+
+    const sumBox = document.getElementById("si-read-summary-box");
+    if (!sumBox) return;
+    sumBox.classList.remove("hidden");
+
+    const guideHtml = isBusy
+      ? `<div style="font-size:13.5px;line-height:1.55;color:#7C2D12;margin-top:6px">` +
+          `<strong>原因 (Why):</strong> iPad 麥克風正被其他分頁／App 或「螢幕錄影連收音」佔用（<code>${esc(errName || "Mic Busy")}</code>）。<br>` +
+          `<strong>解決方法 (Fix):</strong> 請先關閉其他收音分頁或停止螢幕錄影，然後撳下面 <strong>🔄 Retry Microphone</strong>。` +
+        `</div>`
+      : `<div style="font-size:13.5px;line-height:1.55;color:#7C2D12;margin-top:6px">` +
+          `<strong>原因 (Why):</strong> 瀏覽器未獲授權使用麥克風（<code>${esc(errName || "Permission Blocked")}</code>）。<br>` +
+          `<strong>iPad 2 步開啟方法 (2-Step Fix):</strong><br>` +
+          `1️⃣ 打開 iPad <strong>「設定 Settings」→「${isCriOS ? "Chrome" : "Safari / Chrome"}」→ 開啟「麥克風 Microphone」</strong>（並喺網址列撳「允許 Allow」）；或直接改用 <strong>iPad Safari</strong> 開啟本頁。<br>` +
+          `2️⃣ 返嚟呢頁撳下面 <strong>🔄 Retry Microphone</strong> 即可正常錄音及 AI 批改紅綠字！` +
+        `</div>`;
+
+    sumBox.innerHTML =
+      `<div style="background:#FFF7ED;border:2px solid #FB923C;border-radius:16px;padding:12px 14px">` +
+        `<div style="font-size:15.5px;font-weight:900;color:#9A3412">🎙️ Microphone Not Active Yet — No Voice Was Recorded</div>` +
+        guideHtml +
+        `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">` +
+          `<button type="button" class="koupen-btn primary" id="si-retry-mic-btn">🔄 Retry Microphone Now</button>` +
+          `<button type="button" class="koupen-btn secondary" id="si-explicit-manual-btn">👆 Self-Check Without Mic (Practice Only · No Stamp)</button>` +
+        `</div>` +
+      `</div>`;
+
+    const retryBtn = document.getElementById("si-retry-mic-btn");
+    if (retryBtn) retryBtn.onclick = () => startPassageReadingAloud();
+
+    const manBtn = document.getElementById("si-explicit-manual-btn");
+    if (manBtn) {
+      manBtn.onclick = () => {
+        sumBox.classList.add("hidden");
+        siExplicitManualFallback = true;
+        siManualCheckMode = true;
+        siReadingLive = true;
+        siStartTime = Date.now();
+        tokens.forEach((t) => { t.status = "green"; });
+        renderPassageWordsDOM();
+        renderReadControls();
+        updateReadingLiveCounters();
+        if (pill) pill.textContent = "👆 Practice-Only Self-Check (No Mic): Tap any tricky word to mark it Red, then tap Finish.";
+      };
+    }
+  }
+
   async function startPassageReadingAloud() {
     if (siGradingBusy) return;
     stopFullScriptTts();
@@ -805,15 +876,34 @@
       return;
     }
 
-    // Reset tokens for a fresh read
+    // Unlock iOS/iPadOS AudioContext & play-and-record session synchronously inside user tap gesture!
+    if (window.KoupenCloudVoice && window.KoupenCloudVoice.unlockAudioForRecording) {
+      window.KoupenCloudVoice.unlockAudioForRecording();
+    }
+
+    // Reset tokens & timer cleanly for a fresh read (fixes accumulating timer across retries!)
     tokens.forEach((t) => { t.status = "idle"; t.tip = ""; });
     readCursor = 0;
     siManualCheckMode = false;
+    siExplicitManualFallback = false;
+    siStartTime = Date.now();
+    const timerEl0 = document.getElementById("si-timer-lbl");
+    if (timerEl0) timerEl0.textContent = "⏱️ 0s";
     document.getElementById("si-read-summary-box").classList.add("hidden");
 
     const cloudReady = Boolean(window.KoupenCloudVoice && window.KoupenCloudVoice.isConfigured());
+    const isAppleMobile = Boolean(
+      (window.KoupenCloudVoice && window.KoupenCloudVoice.isAppleMobileDevice && window.KoupenCloudVoice.isAppleMobileDevice())
+      || /\b(iPad|iPhone|iPod|CriOS|FxiOS|EdgiOS)\b/i.test(navigator.userAgent || "")
+    );
     const isIosThirdPartyBrowser = /\b(CriOS|FxiOS|EdgiOS)\b/i.test(navigator.userAgent || "");
-    const SR = isIosThirdPartyBrowser ? null : (window.SpeechRecognition || window.webkitSpeechRecognition);
+    // CRITICAL iPadOS Fix:
+    // On iPad Safari & iPad Chrome, running webkitSpeechRecognition AND getUserMedia simultaneously
+    // deadlocks iOS AVAudioSession! When Cloud AI (Gemini 4) is active on any iPad/iPhone, use the
+    // single clean AudioRecorder -> Gemini 4 pipeline exclusively!
+    const SR = (isIosThirdPartyBrowser || (isAppleMobile && cloudReady))
+      ? null
+      : (window.SpeechRecognition || window.webkitSpeechRecognition);
     let lastHeardPreview = "";
 
     function renderLiveRecordingPill(levelPct) {
@@ -824,19 +914,21 @@
       if (lastHeardPreview) {
         pill.textContent = `🎙️ Mic [${meter}] Heard: “${lastHeardPreview.slice(-46)}”`;
       } else if (siPassageRecorder && cloudReady) {
-        pill.textContent = `☁️ AI Recording [${meter}] Speak your script clearly, then tap Finish!`;
+        pill.textContent = `☁️ AI Recording [${meter}] Read your script aloud clearly, then tap Finish!`;
       } else {
         pill.textContent = `🎙️ Mic [${meter}] Read your self-introduction aloud, then tap Finish!`;
       }
     }
 
-    // ALWAYS try starting MediaRecorder so iPad Chrome / iPad Safari / Desktop record real student audio (for Frontier Cloud AI grading + local voice replay!)
+    // Start real voice recorder (Native AAC/WebM + Parallel 16kHz WAV fallback for 100% iPad Chrome & Safari reliability)
+    let recorderErr = null;
     if (window.KoupenCloudVoice && window.KoupenCloudVoice.createPassageRecorder) {
       try {
         siPassageRecorder = await window.KoupenCloudVoice.createPassageRecorder((pct) => {
           renderLiveRecordingPill(pct);
         });
-      } catch (_) {
+      } catch (err) {
+        recorderErr = err;
         siPassageRecorder = null;
       }
     }
@@ -844,7 +936,9 @@
     function activateGuidedSelfCheckWithMic(noteText, keepNeutralForCloudAi) {
       siManualCheckMode = !keepNeutralForCloudAi;
       siReadingLive = true;
-      siStartTime = siStartTime || Date.now();
+      siStartTime = Date.now();
+      const tEl = document.getElementById("si-timer-lbl");
+      if (tEl) tEl.textContent = "⏱️ 0s";
       if (!keepNeutralForCloudAi) {
         tokens.forEach((t) => { t.status = "green"; });
       }
@@ -855,28 +949,29 @@
       if (livePill) {
         livePill.textContent = noteText || "🎙️ Recording your voice! Read aloud clearly, then tap Finish!";
       }
-      if (!siTimerInterval) {
-        siTimerInterval = setInterval(() => {
-          const el = document.getElementById("si-timer-lbl");
-          if (el && siReadingLive) {
-            const sec = Math.round((Date.now() - siStartTime) / 1000);
-            el.textContent = `⏱️ ${sec}s`;
-          }
-        }, 500);
-      }
+      if (siTimerInterval) clearInterval(siTimerInterval);
+      siTimerInterval = setInterval(() => {
+        const el = document.getElementById("si-timer-lbl");
+        if (el && siReadingLive) {
+          const sec = Math.round((Date.now() - siStartTime) / 1000);
+          el.textContent = `⏱️ ${sec}s`;
+        }
+      }, 500);
     }
 
+    // If neither SpeechRecognition nor Microphone Recorder started, NEVER silently turn all words 100% Green!
+    // Show a clear iPad/browser microphone permission guide with 1-tap retry instead.
     if (!SR && !siPassageRecorder) {
-      activateGuidedSelfCheckWithMic("👆 Read aloud, tap any tricky word to mark it Red, then tap Finish!", false);
+      showMicrophonePermissionRescueCard(recorderErr);
       return;
     }
 
-    // On iPad Chrome (CriOS), Apple blocks WebKit SpeechRecognition — record real audio via MediaRecorder for Frontier Cloud AI grading!
+    // On iPad Chrome & iPad Safari (when Cloud AI is active), record clean single-stream audio for Gemini 4 Frontier grading!
     if (!SR && siPassageRecorder) {
       activateGuidedSelfCheckWithMic(
         cloudReady
-          ? "☁️ AI Recording on iPad… Read your script aloud, then tap Finish for AI Pronunciation Check!"
-          : "🎙️ iPad Mic Recording! Read your script aloud, tap any tricky word to mark Red, then tap Finish!",
+          ? "☁️ AI Recording Live… Read your whole script aloud clearly, then tap Finish for Green / Red Check!"
+          : "🎙️ Mic Recording! Read your script aloud, tap any tricky word to mark Red, then tap Finish!",
         cloudReady
       );
       return;
@@ -994,31 +1089,34 @@
     }, 500);
   }
 
-  async function finishAndGradePassageRead() {
+  async function finishAndGradePassageRead(reuseSavedBlob, prevElapsedSec) {
     if (siGradingBusy) return;
-    const elapsedSec = siStartTime ? Math.max(1, Math.round((Date.now() - siStartTime) / 1000)) : 30;
+    const elapsedSec = prevElapsedSec || (siStartTime ? Math.max(1, Math.round((Date.now() - siStartTime) / 1000)) : 30);
+    const wasManualOnly = siExplicitManualFallback;
     const activeRec = siPassageRecorder;
     siPassageRecorder = null;
     stopPassageMic(true);
+    siStartTime = 0;
     siManualCheckMode = false;
 
     if (!tokens.length) return;
 
     let cloudCoachNote = "";
-    let cloudEngineUsed = "";
+    let cloudEngineUsed = wasManualOnly ? "manual-self-check" : "";
 
     // Collect recorded audio blob (for both Replay My Voice AND Cloud AI acoustic pronunciation grading!)
-    let recordedAudioBlob = null;
-    if (activeRec) {
+    let recordedAudioBlob = reuseSavedBlob || null;
+    if (!recordedAudioBlob && activeRec) {
       try {
         recordedAudioBlob = await activeRec.stopAndCollect();
-        if (recordedAudioBlob && recordedAudioBlob.size >= 400) {
-          if (siLastAudioBlobUrl) {
-            try { URL.revokeObjectURL(siLastAudioBlobUrl); } catch (_) {}
-          }
-          siLastAudioBlobUrl = URL.createObjectURL(recordedAudioBlob);
-        }
       } catch (_) {}
+    }
+    if (recordedAudioBlob && recordedAudioBlob.size >= 400) {
+      siLastRecordedBlob = recordedAudioBlob;
+      if (siLastAudioBlobUrl) {
+        try { URL.revokeObjectURL(siLastAudioBlobUrl); } catch (_) {}
+      }
+      siLastAudioBlobUrl = URL.createObjectURL(recordedAudioBlob);
     }
 
     if (recordedAudioBlob && recordedAudioBlob.size >= 600 && window.KoupenCloudVoice && window.KoupenCloudVoice.isConfigured()) {
@@ -1028,44 +1126,82 @@
       if (pill) pill.textContent = "☁️ Positive Penguin AI Coach is checking every word of your recording…";
       setHeroPenguinAnimation("penguins/apng/magic_hanamaru.png", "☁️ AI Checking Voice…", 8000);
       try {
-        const cloudRes = await window.KoupenCloudVoice.gradePassageAudio(recordedAudioBlob, tokens, siState.scriptText);
-        if (cloudRes && cloudRes.ok) {
-          cloudEngineUsed = cloudRes.engine || "Cloud AI";
-          cloudCoachNote = cloudRes.coachNote || "";
-          if (Array.isArray(cloudRes.wordStatuses) && cloudRes.wordStatuses.length === tokens.length) {
-            tokens.forEach((t, i) => {
-              t.status = cloudRes.wordStatuses[i] === "green" ? "green" : "red";
-              const tip = cloudRes.tipsByIndex && (cloudRes.tipsByIndex[String(i)] || cloudRes.tipsByIndex[i]);
-              t.tip = tip ? String(tip) : "";
-            });
-          } else if (typeof cloudRes.transcript === "string") {
-            tokens.forEach((t) => { t.status = "idle"; });
-            readCursor = 0;
-            alignSpokenWordsToPassage(cloudRes.transcript.split(/\s+/).filter(Boolean));
-          }
-          if (pill && cloudRes.transcript) {
-            pill.textContent = `☁️ AI Heard: “${cloudRes.transcript.slice(-62)}”`;
+        let cloudRes = null;
+        let lastCloudErr = null;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            if (attempt === 1) {
+              if (pill) pill.textContent = "☁️ Reconnecting to AI Coach for your recording…";
+              await new Promise((r) => setTimeout(r, 900));
+            }
+            cloudRes = await window.KoupenCloudVoice.gradePassageAudio(recordedAudioBlob, tokens, siState.scriptText);
+            if (cloudRes && cloudRes.ok) break;
+          } catch (e) {
+            lastCloudErr = e;
           }
         }
-      } catch (_) {
-        // If iPad Chrome had no Web Speech (0 green tokens) AND Cloud AI proxy wasn't authorized yet, rescue into guided review instead of 0% all-red!
-        if (!tokens.some((t) => t.status === "green") && recordedAudioBlob && recordedAudioBlob.size >= 1500) {
+        if (!cloudRes || !cloudRes.ok) {
+          throw lastCloudErr || new Error("cloud_ai_unreachable");
+        }
+        cloudEngineUsed = cloudRes.engine || "Cloud AI";
+        cloudCoachNote = cloudRes.coachNote || "";
+        if (Array.isArray(cloudRes.wordStatuses) && cloudRes.wordStatuses.length === tokens.length) {
+          tokens.forEach((t, i) => {
+            t.status = cloudRes.wordStatuses[i] === "green" ? "green" : "red";
+            const tip = cloudRes.tipsByIndex && (cloudRes.tipsByIndex[String(i)] || cloudRes.tipsByIndex[i]);
+            t.tip = tip ? String(tip) : "";
+          });
+        } else if (typeof cloudRes.transcript === "string") {
+          tokens.forEach((t) => { t.status = "idle"; });
+          readCursor = 0;
+          alignSpokenWordsToPassage(cloudRes.transcript.split(/\s+/).filter(Boolean));
+        }
+        if (pill) {
+          pill.textContent = cloudRes.transcript
+            ? `☁️ AI Heard: “${cloudRes.transcript.slice(-62)}”`
+            : "☁️ Recording checked — no clear spoken English words detected. Check your mic & try reading closer!";
+        }
+      } catch (cloudErr) {
+        // If no live Web Speech tokens were captured (e.g. iPad recording mode), keep the student's recording safe
+        // and offer 1-tap "Retry AI Check" instead of faking 100% Green!
+        if (!tokens.some((t) => t.status === "green")) {
           siGradingBusy = false;
-          siManualCheckMode = true;
-          siReadingLive = true;
-          tokens.forEach((t) => { t.status = "green"; });
           renderPassageWordsDOM();
           renderReadControls();
           updateReadingLiveCounters();
-          const pill = document.getElementById("si-live-heard-pill");
-          if (pill) {
-            pill.textContent = "🎙️ Voice recorded! Tap any tricky word to mark it Red, then tap Finish again to save your Stamp!";
+          const pill2 = document.getElementById("si-live-heard-pill");
+          if (pill2) pill2.textContent = "⚠️ Wi-Fi hiccup while checking your recording — your voice clip is saved! Tap Retry AI Check below.";
+          const sumBoxErr = document.getElementById("si-read-summary-box");
+          if (sumBoxErr) {
+            sumBoxErr.classList.remove("hidden");
+            sumBoxErr.innerHTML =
+              `<div style="background:#FFF7ED;border:2px solid #FB923C;border-radius:16px;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">` +
+                `<div style="font-size:13.5px;font-weight:800;color:#9A3412">☁️ Your ${elapsedSec}s voice recording is saved, but Wi-Fi blinked before AI finished checking (${esc((cloudErr && cloudErr.message) || "network error")}).</div>` +
+                `<div style="display:flex;gap:8px;flex-wrap:wrap">` +
+                  (siLastAudioBlobUrl ? `<button type="button" class="koupen-btn secondary" id="si-err-replay-btn">▶️ Replay My Voice</button>` : "") +
+                  `<button type="button" class="koupen-btn primary" id="si-err-retry-ai-btn">🔄 Retry AI Pronunciation Check</button>` +
+                `</div>` +
+              `</div>`;
+            const rep = document.getElementById("si-err-replay-btn");
+            if (rep && siLastAudioBlobUrl) {
+              rep.onclick = () => { try { const a = new Audio(siLastAudioBlobUrl); a.playsInline = true; a.play(); } catch (_) {} };
+            }
+            const ret = document.getElementById("si-err-retry-ai-btn");
+            if (ret && siLastRecordedBlob) {
+              ret.onclick = () => finishAndGradePassageRead(siLastRecordedBlob, elapsedSec);
+            }
           }
           return;
         }
       } finally {
         siGradingBusy = false;
       }
+    } else if (!wasManualOnly && !tokens.some((t) => t.status === "green") && (!recordedAudioBlob || recordedAudioBlob.size < 600)) {
+      // Zero audio bytes captured and 0 words heard -> tell student clearly instead of silent 0% or fake 100%!
+      renderReadControls();
+      const pillEmpty = document.getElementById("si-live-heard-pill");
+      if (pillEmpty) pillEmpty.textContent = "⚠️ Recording was too short or silent (< 1s). Hold iPad closer, tap Read My Script Aloud, read aloud, then tap Finish!";
+      return;
     }
 
     // Mark every non-green word as RED (Room for Improvement)!
@@ -1102,8 +1238,8 @@
     siState.lastReadDate = today;
     siState.todayLastAcc = Math.max(siState.lastReadDate === today ? (siState.todayLastAcc || 0) : 0, accPct);
 
-    // Award Daily Stamp when student reads at least 55% of their passage (or >= 10 green words)!
-    const qualifiesForStamp = greenCnt >= Math.min(10, Math.ceil(total * 0.5)) || accPct >= 55;
+    // Award Daily Stamp when student reads at least 55% of their passage with real voice (never on no-mic manual fallback)!
+    const qualifiesForStamp = !wasManualOnly && (greenCnt >= Math.min(10, Math.ceil(total * 0.5)) || accPct >= 55);
     let newlyStampedToday = false;
     if (qualifiesForStamp) {
       const prevRec = siState.stampsByDate[today];
@@ -1379,6 +1515,10 @@
       stopRedWordMic();
       renderRedWordTrainer();
       return;
+    }
+
+    if (window.KoupenCloudVoice && window.KoupenCloudVoice.unlockAudioForRecording) {
+      window.KoupenCloudVoice.unlockAudioForRecording();
     }
 
     let lastHitTs = 0;

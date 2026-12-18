@@ -180,23 +180,145 @@
     throw new Error(lastErr);
   }
 
-  function pickSupportedAudioMime() {
-    if (typeof MediaRecorder === "undefined") return "";
-    const candidates = [
-      "audio/webm;codecs=opus",
-      "audio/webm",
-      "audio/mp4;codecs=mp4a.40.2",
-      "audio/mp4",
-      "audio/ogg;codecs=opus"
-    ];
-    for (let i = 0; i < candidates.length; i++) {
+  function isAppleMobileDevice() {
+    const ua = (typeof navigator !== "undefined" && navigator.userAgent) ? navigator.userAgent : "";
+    return /\b(iPad|iPhone|iPod|CriOS|FxiOS|EdgiOS)\b/i.test(ua)
+      || (/Macintosh/i.test(ua) && typeof navigator !== "undefined" && Number(navigator.maxTouchPoints || 0) > 1);
+  }
+
+  function unlockAudioForRecording() {
+    try {
+      if (typeof navigator !== "undefined" && navigator.audioSession) {
+        navigator.audioSession.type = "play-and-record";
+      }
+    } catch (_) {}
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        const ctx = (window.__koupenVadCtx = window.__koupenVadCtx || new AC());
+        if (ctx.state === "suspended") ctx.resume();
+      }
+    } catch (_) {}
+  }
+
+  async function requestMicStream() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      const err = new Error("Microphone API unavailable (please open over https:// in Safari or Chrome).");
+      err.name = "InsecureOrUnsupportedError";
+      throw err;
+    }
+    try {
+      return await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+      });
+    } catch (err) {
+      const nm = String((err && err.name) || "");
+      if (nm === "OverconstrainedError" || nm === "ConstraintNotSatisfiedError" || nm === "TypeError") {
+        return await navigator.mediaDevices.getUserMedia({ audio: true });
+      }
+      throw err;
+    }
+  }
+
+  function downsampleFloat32ToInt16(floatBuf, inRate, outRate) {
+    if (!floatBuf || !floatBuf.length) return new Int16Array(0);
+    if (!inRate || inRate <= outRate) {
+      const direct = new Int16Array(floatBuf.length);
+      for (let i = 0; i < floatBuf.length; i++) {
+        const s = Math.max(-1, Math.min(1, floatBuf[i]));
+        direct[i] = s < 0 ? Math.round(s * 32768) : Math.round(s * 32767);
+      }
+      return direct;
+    }
+    const ratio = inRate / outRate;
+    const outLen = Math.max(1, Math.floor(floatBuf.length / ratio));
+    const out = new Int16Array(outLen);
+    let inOffset = 0;
+    for (let i = 0; i < outLen; i++) {
+      const nextOffset = Math.min(floatBuf.length, Math.round((i + 1) * ratio));
+      let acc = 0;
+      let cnt = 0;
+      for (let j = inOffset; j < nextOffset; j++) {
+        acc += floatBuf[j];
+        cnt++;
+      }
+      const sample = cnt > 0 ? (acc / cnt) : floatBuf[Math.min(floatBuf.length - 1, inOffset)];
+      const clamped = Math.max(-1, Math.min(1, sample));
+      out[i] = clamped < 0 ? Math.round(clamped * 32768) : Math.round(clamped * 32767);
+      inOffset = nextOffset;
+    }
+    return out;
+  }
+
+  function encodeWavInt16Chunks(chunks, sampleRate) {
+    let totalSamples = 0;
+    for (let i = 0; i < chunks.length; i++) totalSamples += chunks[i].length;
+    const dataBytes = totalSamples * 2;
+    const buf = new ArrayBuffer(44 + dataBytes);
+    const view = new DataView(buf);
+    const writeStr = (off, str) => {
+      for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+    };
+    writeStr(0, "RIFF");
+    view.setUint32(4, 36 + dataBytes, true);
+    writeStr(8, "WAVE");
+    writeStr(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true); // PCM
+    view.setUint16(22, 1, true); // Mono
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, "data");
+    view.setUint32(40, dataBytes, true);
+    let byteOff = 44;
+    for (let c = 0; c < chunks.length; c++) {
+      const arr = chunks[c];
+      for (let k = 0; k < arr.length; k++) {
+        view.setInt16(byteOff, arr[k], true);
+        byteOff += 2;
+      }
+    }
+    return new Blob([buf], { type: "audio/wav" });
+  }
+
+  function createSafeMediaRecorder(stream) {
+    if (typeof MediaRecorder === "undefined") return null;
+    const appleMobile = isAppleMobileDevice();
+    // CRITICAL iPadOS WebKit Fix:
+    // Never pass `audioBitsPerSecond: 32000` with MP4/AAC — Apple's CoreAudio AAC hardware encoder
+    // rejects 32 kbps at 44.1/48 kHz and throws NotSupportedError / InvalidModificationError!
+    // Try zero-option browser default first on Apple WebKit so CoreAudio picks its exact hardware profile.
+    const optionTrials = [];
+    if (!appleMobile) {
       try {
-        if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(candidates[i])) {
-          return candidates[i];
+        if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) {
+          optionTrials.push({ mimeType: "audio/webm;codecs=opus", audioBitsPerSecond: 48000 });
+        } else if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported("audio/webm")) {
+          optionTrials.push({ mimeType: "audio/webm" });
         }
       } catch (_) {}
     }
-    return "";
+    optionTrials.push(undefined);
+    try {
+      if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported("audio/mp4")) {
+        optionTrials.push({ mimeType: "audio/mp4" });
+      }
+    } catch (_) {}
+    try {
+      if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported("audio/webm")) {
+        optionTrials.push({ mimeType: "audio/webm" });
+      }
+    } catch (_) {}
+
+    for (let i = 0; i < optionTrials.length; i++) {
+      try {
+        const rec = optionTrials[i] ? new MediaRecorder(stream, optionTrials[i]) : new MediaRecorder(stream);
+        return rec;
+      } catch (_) {}
+    }
+    return null;
   }
 
   function normalizeBaseAudioMime(mime) {
@@ -476,178 +598,277 @@
   }
 
   async function createPassageRecorder(onLevel) {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
-      return null;
-    }
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
-    });
-    const mime = pickSupportedAudioMime();
-    const opts = mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 };
-    const rec = new MediaRecorder(stream, opts);
+    unlockAudioForRecording();
+    const stream = await requestMicStream();
+
+    let rec = null;
     const chunks = [];
+    const pcmChunks = [];
+    let pcmSamples = 0;
+    const TARGET_WAV_RATE = 16000;
+    const MAX_WAV_SAMPLES = TARGET_WAV_RATE * 180; // 3-minute safety ceiling
 
-    // Attach lightweight Web Audio RMS level meter so students on iPad Chrome & Safari visually see their voice recording live!
+    let audioSrc = null;
+    let procNode = null;
+    let muteGain = null;
     let levelRaf = null;
-    let levelSrc = null;
-    if (typeof onLevel === "function") {
-      try {
-        const ctx = (window.__koupenVadCtx = window.__koupenVadCtx || new (window.AudioContext || window.webkitAudioContext)());
-        if (ctx.state === "suspended") ctx.resume();
-        levelSrc = ctx.createMediaStreamSource(stream);
-        const an = ctx.createAnalyser();
-        an.fftSize = 256;
-        levelSrc.connect(an);
-        const buf = new Uint8Array(an.frequencyBinCount);
-        const pollLevel = () => {
-          if (rec.state === "inactive") return;
-          an.getByteFrequencyData(buf);
-          let sum = 0;
-          for (let i = 2; i < 44; i++) sum += buf[i];
-          const pct = Math.min(100, Math.round((sum / (42 * 115)) * 100));
-          onLevel(pct);
-          levelRaf = requestAnimationFrame(pollLevel);
+    let analyser = null;
+    let stopped = false;
+
+    try {
+      // 1) Parallel Web Audio 16 kHz Mono WAV Capture + Live Voice-Level Meter
+      //    Guarantees 100% real voice capture on iPad Chrome (WKWebView) & iPad Safari
+      //    even if MediaRecorder throws or yields 0-byte MP4 chunks!
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        try {
+          const ctx = (window.__koupenVadCtx = window.__koupenVadCtx || new AC());
+          if (ctx.state === "suspended") {
+            try { await ctx.resume(); } catch (_) {}
+          }
+          audioSrc = ctx.createMediaStreamSource(stream);
+          analyser = ctx.createAnalyser();
+          analyser.fftSize = 256;
+          audioSrc.connect(analyser);
+
+          if (ctx.createScriptProcessor) {
+            procNode = ctx.createScriptProcessor(4096, 1, 1);
+            muteGain = ctx.createGain();
+            muteGain.gain.value = 0;
+            audioSrc.connect(procNode);
+            procNode.connect(muteGain);
+            muteGain.connect(ctx.destination);
+
+            procNode.onaudioprocess = (ev) => {
+              if (stopped) return;
+              const chan = ev.inputBuffer.getChannelData(0);
+              let sq = 0;
+              for (let i = 0; i < chan.length; i += 4) sq += chan[i] * chan[i];
+              const rms = Math.sqrt(sq / Math.max(1, Math.ceil(chan.length / 4)));
+              if (typeof onLevel === "function") {
+                const pct = Math.min(100, Math.round(rms * 420));
+                onLevel(pct);
+              }
+              if (typeof window.isMicGatedByModelVoice === "function" && window.isMicGatedByModelVoice()) return;
+              if (pcmSamples < MAX_WAV_SAMPLES) {
+                const i16 = downsampleFloat32ToInt16(chan, ctx.sampleRate || 48000, TARGET_WAV_RATE);
+                if (i16.length) {
+                  pcmChunks.push(i16);
+                  pcmSamples += i16.length;
+                }
+              }
+            };
+          } else if (typeof onLevel === "function") {
+            const buf = new Uint8Array(analyser.frequencyBinCount);
+            const pollLevel = () => {
+              if (stopped) return;
+              analyser.getByteFrequencyData(buf);
+              let sum = 0;
+              for (let i = 2; i < 44; i++) sum += buf[i];
+              onLevel(Math.min(100, Math.round((sum / (42 * 115)) * 100)));
+              levelRaf = requestAnimationFrame(pollLevel);
+            };
+            levelRaf = requestAnimationFrame(pollLevel);
+          }
+        } catch (_) {}
+      }
+
+      // 2) Safe Native MediaRecorder (Zero forced 32kbps AAC crash on iPadOS WebKit!)
+      rec = createSafeMediaRecorder(stream);
+      if (rec) {
+        rec.ondataavailable = (ev) => {
+          if (!ev.data || ev.data.size === 0) return;
+          if (typeof window.isMicGatedByModelVoice === "function" && window.isMicGatedByModelVoice()) return;
+          chunks.push(ev.data);
         };
-        levelRaf = requestAnimationFrame(pollLevel);
-      } catch (_) {}
+        try {
+          rec.start(500);
+        } catch (_) {
+          try { rec.start(); } catch (_2) { rec = null; }
+        }
+      }
+
+      if (!rec && !procNode) {
+        stream.getTracks().forEach((t) => t.stop());
+        const err = new Error("Audio recording engine could not initialize on this browser.");
+        err.name = "RecorderUnavailableError";
+        throw err;
+      }
+    } catch (setupErr) {
+      stream.getTracks().forEach((t) => t.stop());
+      throw setupErr;
     }
 
-    function stopMeter() {
+    function teardownGraph() {
+      stopped = true;
       if (levelRaf) { cancelAnimationFrame(levelRaf); levelRaf = null; }
-      if (levelSrc) { try { levelSrc.disconnect(); } catch (_) {} levelSrc = null; }
+      if (procNode) {
+        try { procNode.onaudioprocess = null; procNode.disconnect(); } catch (_) {}
+        procNode = null;
+      }
+      if (muteGain) { try { muteGain.disconnect(); } catch (_) {} muteGain = null; }
+      if (analyser) { try { analyser.disconnect(); } catch (_) {} analyser = null; }
+      if (audioSrc) { try { audioSrc.disconnect(); } catch (_) {} audioSrc = null; }
     }
 
-    rec.ondataavailable = (ev) => {
-      if (!ev.data || ev.data.size === 0) return;
-      if (typeof window.isMicGatedByModelVoice === "function" && window.isMicGatedByModelVoice()) return;
-      chunks.push(ev.data);
-    };
-    rec.start(350);
+    function buildBestBlob() {
+      const recMime = (rec && rec.mimeType) ? rec.mimeType : (isAppleMobileDevice() ? "audio/mp4" : "audio/webm");
+      const mediaBlob = chunks.length ? new Blob(chunks, { type: recMime }) : null;
+      if (mediaBlob && mediaBlob.size >= 1400) return mediaBlob;
+      const wavBlob = pcmSamples >= 2400 ? encodeWavInt16Chunks(pcmChunks, TARGET_WAV_RATE) : null;
+      if (wavBlob && wavBlob.size >= 1400) return wavBlob;
+      return (wavBlob && wavBlob.size > (mediaBlob ? mediaBlob.size : 0)) ? wavBlob : (mediaBlob || wavBlob || null);
+    }
 
     return {
       stopAndCollect: () => new Promise((resolve) => {
-        stopMeter();
-        if (rec.state === "inactive") {
-          stream.getTracks().forEach((t) => t.stop());
-          resolve(chunks.length ? new Blob(chunks, { type: rec.mimeType || mime || "audio/webm" }) : null);
+        teardownGraph();
+        let settled = false;
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          try { stream.getTracks().forEach((t) => t.stop()); } catch (_) {}
+          resolve(buildBestBlob());
+        };
+
+        if (!rec || rec.state === "inactive") {
+          finish();
           return;
         }
+        const safetyTimer = setTimeout(finish, 900);
         rec.onstop = () => {
-          stream.getTracks().forEach((t) => t.stop());
-          resolve(chunks.length ? new Blob(chunks, { type: rec.mimeType || mime || "audio/webm" }) : null);
+          clearTimeout(safetyTimer);
+          finish();
         };
-        try { rec.stop(); } catch (_) {
-          stream.getTracks().forEach((t) => t.stop());
-          resolve(null);
+        try {
+          if (rec.state === "recording" && typeof rec.requestData === "function") {
+            try { rec.requestData(); } catch (_) {}
+          }
+          rec.stop();
+        } catch (_) {
+          clearTimeout(safetyTimer);
+          finish();
         }
       }),
       cancel: () => {
-        stopMeter();
-        try { if (rec.state !== "inactive") rec.stop(); } catch (_) {}
-        stream.getTracks().forEach((t) => t.stop());
+        teardownGraph();
+        try { if (rec && rec.state !== "inactive") rec.stop(); } catch (_) {}
+        try { stream.getTracks().forEach((t) => t.stop()); } catch (_) {}
       }
     };
   }
 
   async function startVadUtteranceWatcher(options) {
-    if (!isConfigured() || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+    if (!isConfigured()) return null;
+    unlockAudioForRecording();
+    const stream = await requestMicStream();
+
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) {
+      stream.getTracks().forEach((t) => t.stop());
       return null;
     }
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
-    });
-    const ctx = (window.__koupenVadCtx = window.__koupenVadCtx || new (window.AudioContext || window.webkitAudioContext)());
-    if (ctx.state === "suspended") await ctx.resume();
-    const src = ctx.createMediaStreamSource(stream);
-    const analyser = ctx.createAnalyser();
-    analyser.fftSize = 512;
-    src.connect(analyser);
+    const ctx = (window.__koupenVadCtx = window.__koupenVadCtx || new AC());
+    if (ctx.state === "suspended") {
+      try { await ctx.resume(); } catch (_) {}
+    }
 
-    const mime = pickSupportedAudioMime();
+    const src = ctx.createMediaStreamSource(stream);
+    const proc = ctx.createScriptProcessor(2048, 1, 1);
+    const mute = ctx.createGain();
+    mute.gain.value = 0;
+    src.connect(proc);
+    proc.connect(mute);
+    mute.connect(ctx.destination);
+
+    const TARGET_RATE = 16000;
+    const PRE_ROLL_MAX_CHUNKS = 3; // ~250ms pre-roll so initial th- / s- / p- consonants are never clipped!
+    let preRoll = [];
+    let uttChunks = [];
+    let uttSamples = 0;
     let active = true;
-    let clipRec = null;
-    let clipChunks = [];
     let speaking = false;
     let speechStartTs = 0;
     let lastLoudTs = 0;
-    let rafId = null;
 
-    function beginClip() {
-      if (!active || clipRec) return;
-      clipChunks = [];
+    async function shipUtterance(chunksToSend) {
+      if (!active || !chunksToSend.length) return;
+      const wavBlob = encodeWavInt16Chunks(chunksToSend, TARGET_RATE);
+      if (wavBlob.size < 900) return;
       try {
-        clipRec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 });
-        clipRec.ondataavailable = (e) => { if (e.data && e.data.size > 0) clipChunks.push(e.data); };
-        clipRec.start(150);
-      } catch (_) { clipRec = null; }
+        if (options && options.onStatus) options.onStatus("☁️ Frontier AI checking pronunciation…");
+        const targets = (options && options.getTargets) ? options.getTargets() : [];
+        const res = await verifySpokenUtterance(wavBlob, targets);
+        if (!active || !res || !res.ok) return;
+        if (options && options.onResult) options.onResult(res);
+      } catch (_) {}
     }
 
-    function finalizeClip(discardOnly) {
-      const r = clipRec;
-      const localChunks = clipChunks.slice();
-      clipRec = null;
-      clipChunks = [];
-      speaking = false;
-      if (!r) return;
-      r.onstop = async () => {
-        if (discardOnly || !active || !localChunks.length) return;
-        const blob = new Blob(localChunks, { type: r.mimeType || mime || "audio/webm" });
-        if (blob.size < 500) return;
-        try {
-          if (options.onStatus) options.onStatus("☁️ Frontier AI checking pronunciation…");
-          const targets = options.getTargets ? options.getTargets() : [];
-          const res = await verifySpokenUtterance(blob, targets);
-          if (!active || !res || !res.ok) return;
-          if (options.onResult) options.onResult(res);
-        } catch (_) {}
-      };
-      try { if (r.state !== "inactive") r.stop(); } catch (_) {}
-    }
-
-    const freqBuf = new Uint8Array(analyser.frequencyBinCount);
-    function tick() {
+    proc.onaudioprocess = (ev) => {
       if (!active) return;
-      const now = performance.now();
       const gated = typeof window.isMicGatedByModelVoice === "function" && window.isMicGatedByModelVoice();
       if (gated) {
-        if (speaking || clipRec) finalizeClip(true);
-        rafId = requestAnimationFrame(tick);
+        speaking = false;
+        uttChunks = [];
+        uttSamples = 0;
+        preRoll = [];
         return;
       }
 
-      analyser.getByteFrequencyData(freqBuf);
-      let sum = 0;
-      for (let i = 2; i < 52; i++) sum += freqBuf[i];
-      const avg = sum / 50;
+      const chan = ev.inputBuffer.getChannelData(0);
+      let sq = 0;
+      for (let i = 0; i < chan.length; i += 2) sq += chan[i] * chan[i];
+      const rms = Math.sqrt(sq / Math.max(1, Math.ceil(chan.length / 2)));
+      const i16 = downsampleFloat32ToInt16(chan, ctx.sampleRate || 48000, TARGET_RATE);
+      const now = performance.now();
 
       if (!speaking) {
-        if (avg >= 30) {
+        if (rms >= 0.017) {
           speaking = true;
           speechStartTs = now;
           lastLoudTs = now;
-          beginClip();
+          uttChunks = preRoll.slice();
+          uttSamples = 0;
+          for (let p = 0; p < uttChunks.length; p++) uttSamples += uttChunks[p].length;
+          uttChunks.push(i16);
+          uttSamples += i16.length;
+          preRoll = [];
+        } else {
+          preRoll.push(i16);
+          if (preRoll.length > PRE_ROLL_MAX_CHUNKS) preRoll.shift();
         }
       } else {
-        if (avg >= 23) lastLoudTs = now;
+        uttChunks.push(i16);
+        uttSamples += i16.length;
+        if (rms >= 0.012) lastLoudTs = now;
         const silenceMs = now - lastLoudTs;
         const durMs = now - speechStartTs;
-        if ((silenceMs >= 480 && durMs >= 360) || durMs >= 3600) {
-          finalizeClip(false);
-        } else if (silenceMs >= 480 && durMs < 360) {
-          finalizeClip(true);
+        if ((silenceMs >= 460 && durMs >= 320) || durMs >= 3600) {
+          const captured = uttChunks.slice();
+          speaking = false;
+          uttChunks = [];
+          uttSamples = 0;
+          if (captured.length && durMs >= 320) {
+            shipUtterance(captured);
+          }
+        } else if (silenceMs >= 460 && durMs < 320) {
+          speaking = false;
+          uttChunks = [];
+          uttSamples = 0;
         }
       }
-      rafId = requestAnimationFrame(tick);
-    }
-    rafId = requestAnimationFrame(tick);
+    };
 
     return {
       stop: () => {
         active = false;
-        if (rafId) cancelAnimationFrame(rafId);
-        if (clipRec) finalizeClip(true);
+        speaking = false;
+        uttChunks = [];
+        preRoll = [];
+        try { proc.onaudioprocess = null; proc.disconnect(); } catch (_) {}
+        try { mute.disconnect(); } catch (_) {}
         try { src.disconnect(); } catch (_) {}
-        stream.getTracks().forEach((t) => t.stop());
+        try { stream.getTracks().forEach((t) => t.stop()); } catch (_) {}
       }
     };
   }
@@ -656,6 +877,8 @@
     loadCfg,
     saveCfg,
     isConfigured,
+    isAppleMobileDevice,
+    unlockAudioForRecording,
     getEngineSummary,
     refreshStatusBadges,
     gradePassageAudio,

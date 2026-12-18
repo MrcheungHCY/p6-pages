@@ -1936,7 +1936,7 @@
 </div>
 
 <script src="koupen-voices.js?v=1"></script>
-<script src="cloud-voice-client.js?v=20261217g4b"></script>
+<script src="cloud-voice-client.js?v=20261218ipad"></script>
 <script>
 const MASCOTS = {
   mix: "penguins/apng/clover_wave.png",
@@ -4078,13 +4078,19 @@ function toggleSpeechMic() {
     updateShooterBottomBar();
     return;
   }
+  if (window.KoupenCloudVoice && window.KoupenCloudVoice.unlockAudioForRecording) {
+    window.KoupenCloudVoice.unlockAudioForRecording();
+  }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const cloudOn = Boolean(window.KoupenCloudVoice && window.KoupenCloudVoice.isConfigured());
-  const isIosThirdParty = /\b(CriOS|FxiOS|EdgiOS)\b/i.test(navigator.userAgent || "");
+  const isAppleMobile = Boolean(
+    (window.KoupenCloudVoice && window.KoupenCloudVoice.isAppleMobileDevice && window.KoupenCloudVoice.isAppleMobileDevice())
+    || /\b(iPad|iPhone|iPod|CriOS|FxiOS|EdgiOS)\b/i.test(navigator.userAgent || "")
+  );
   if (!SR && !cloudOn) return;
   speechListening = true;
   if (cloudOn) startCloudGameVadIfConfigured();
-  if (SR && !(isIosThirdParty && cloudOn)) startSpeechRecognizerSession();
+  if (SR && !(isAppleMobile && cloudOn)) startSpeechRecognizerSession();
   updateDock();
   updateShooterBottomBar();
 }
@@ -4613,7 +4619,7 @@ window.hcyMarkGameCleared = function(gameId, gameTitle) {
 };
 /* === HCY P.6 LEGENDARY QUEST STAGE-CLEAR STAMP END === */
 </script>
-<script src="self-intro-studio.js?v=20261217g4"></script>
+<script src="self-intro-studio.js?v=20261218ipad"></script>
 <script>
 if (window.initSelfIntroStudio) window.initSelfIntroStudio();
 if (window.KoupenCloudVoice) window.KoupenCloudVoice.refreshStatusBadges();
